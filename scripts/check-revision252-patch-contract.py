@@ -8,8 +8,8 @@ required_250 = [
     'wrong_undo_guard = "revision250UndoInProgress = false;"',
     'editor = editor.replace(wrong_undo_guard, "settingsBackupRestoreInProgress = false;", 1)',
     'Editor Undo does not reset the guard it acquires; refusing to package a no-op Undo button.',
-    'if(editor.count("revision250UndoInProgress")',
-    'if(!/window\\.confirm/.test',
+    "if editor.count(wrong_undo_guard) > 1:",
+    "assert.ok(!panel.includes('window.confirm')",
     'if(written!==true)throw new Error',
     'RunEvent::Exit',
 ]

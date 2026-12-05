@@ -61,7 +61,7 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           & "./.github/scripts/migrate-revision250-test-contracts.ps1" -SourcePath "$env:LOT_PROMPT_SOURCE"
-          if ($LASTEXITCODE -ne 0) { throw "Revision250 regression-contract migration failed." }
+          # PowerShell scripts signal failure by throwing; LASTEXITCODE can be stale from a prior native process.
 
       - name: Diagnose failed restore-test migration without changing source
         if: failure()

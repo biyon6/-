@@ -7,6 +7,7 @@ patch252 = (root / ".github/scripts/patch-revision252-trigger-tab-name-part-save
 patch253 = (root / ".github/scripts/patch-revision253-neutral-aux-colors.py").read_text(encoding="utf-8")
 patch254 = (root / ".github/scripts/patch-revision254-pane-hierarchy-startup.py").read_text(encoding="utf-8")
 patch255 = (root / ".github/scripts/patch-revision255-library-cross-pane-drag-selection.py").read_text(encoding="utf-8")
+patch256 = (root / ".github/scripts/patch-revision256-toolbar-hover-pane-title.py").read_text(encoding="utf-8")
 
 required_250 = [
     'wrong_undo_guard = "revision250UndoInProgress = false;"',
@@ -90,4 +91,19 @@ for needle in required_255:
     if needle not in patch255:
         raise SystemExit(f"Revision255 cross-pane selection regression guard is missing: {needle}")
 
-print("Revision255 static contract PASS: backup/restore guards, tab names, editor colors, pane hierarchy restoration, and cross-pane selection scoping.")
+required_256 = [
+    'Revision256: separate Library toolbar base and hover states',
+    '.app-shell button.set-panel-import:hover',
+    'background: #1e232b !important;',
+    'background: #272f3a !important;',
+    '.app-shell.library-shell .library-controls .secondary-actions > button.editor-open:hover',
+    'background: #272e38 !important;',
+    "paneCategoryPathsById[pane.id]?.[paneCategoryPathsById[pane.id].length-1]?.name??'すべてのパーツ'",
+    'check:revision256-toolbar-hover-pane-title',
+    'docs/REVISION256-REGRESSION-LOG.md',
+]
+for needle in required_256:
+    if needle not in patch256:
+        raise SystemExit(f"Revision256 toolbar/pane-title regression guard is missing: {needle}")
+
+print("Revision256 static contract PASS: backup/restore guards, tab names, auxiliary palettes, pane hierarchy restoration, cross-pane selection, toolbar hover states, and reactive pane titles.")

@@ -40,6 +40,10 @@ function Replace-LineContaining([string]$RelativePath, [string[]]$Needles, [stri
     Write-Source $RelativePath ($lines -join [Environment]::NewLine)
 }
 
+# Revision235's close-time expectation is obsolete: individual windows now stage only internal UI state.
+$relative = "scripts/check-revision235-slot-safe-versioned-recovery.mjs"
+Replace-LineContaining $relative @('recovery.includes("await updateRecoveryBackup(true)")') 'assert.ok(recovery.includes("saveRecoveryUiStateForWindowClose(currentWindow.label)"), "individual close stages UI internally without rewriting the external recovery backup");' "Revision235 exit-only recovery contract"
+
 # Restore/Undo commit native data, then emit one commit event. The external rolling recovery file
 # is not rewritten by restore or Undo; only manual update or whole-application shutdown writes it.
 $nativeCommitAssertion = 'assert.ok(library.indexOf("import_backup")>=0 && library.indexOf("backup-restore-committed")>library.indexOf("import_backup") && !library.includes("uiState:restoredUiState,force:true"), "native restore commits after import without overwriting the external rolling recovery backup");'

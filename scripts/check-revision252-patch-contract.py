@@ -6,6 +6,7 @@ patch251 = (root / ".github/scripts/patch-revision251-manual-backup-merge.py").r
 patch252 = (root / ".github/scripts/patch-revision252-trigger-tab-name-part-save.py").read_text(encoding="utf-8")
 patch253 = (root / ".github/scripts/patch-revision253-neutral-aux-colors.py").read_text(encoding="utf-8")
 patch254 = (root / ".github/scripts/patch-revision254-pane-hierarchy-startup.py").read_text(encoding="utf-8")
+patch255 = (root / ".github/scripts/patch-revision255-library-cross-pane-drag-selection.py").read_text(encoding="utf-8")
 
 required_250 = [
     'wrong_undo_guard = "revision250UndoInProgress = false;"',
@@ -76,4 +77,17 @@ for needle in required_254:
     if needle not in patch254:
         raise SystemExit(f"Revision254 startup hierarchy regression guard is missing: {needle}")
 
-print("Revision254 static contract PASS: backup/restore guards, tab naming, Negative-based editor colors, toolbar baselines, and active-layout pane hierarchy restoration.")
+required_255 = [
+    'clear cross-pane selections when ordinary marquee starts',
+    'beginPartRangeSelection',
+    'setPanePartSelection(paneSelectedPartIds, paneId, current, true)',
+    'syncSelectedPartIdsFromPanes();',
+    'check:revision255-library-cross-pane-drag-selection',
+    'docs/REVISION255-REGRESSION-LOG.md',
+    'Ctrl/Meta-drag',
+]
+for needle in required_255:
+    if needle not in patch255:
+        raise SystemExit(f"Revision255 cross-pane selection regression guard is missing: {needle}")
+
+print("Revision255 static contract PASS: backup/restore guards, tab names, editor colors, pane hierarchy restoration, and cross-pane selection scoping.")

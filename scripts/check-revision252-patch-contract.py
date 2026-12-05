@@ -24,7 +24,7 @@ required_251 = [
     'Mini-mode Undo must restore content without importing presentation state',
     'Undo must not overwrite the rolling recovery backup file',
     'manual update merges staged snapshots from all windows',
-    'native per-slot prompt/tab bodies override stale UI mirrors',
+    'native per-slot tab bodies override stale UI mirrors',
     'dark rule targets the actual Library wrapper',
 ]
 for needle in required_251:

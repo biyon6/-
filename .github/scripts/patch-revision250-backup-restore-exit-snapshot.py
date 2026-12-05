@@ -580,7 +580,8 @@ fn merge_durable_private_editor_states(data_dir: &Path, target: &mut BTreeMap<St
         let entry = entry.map_err(|error| error.to_string())?;
         if !entry.file_type().map_err(|error| error.to_string())?.is_file() { continue; }
         if entry.path().extension().and_then(|extension| extension.to_str()) != Some("json") { continue; }
-        let label = match entry.path().file_stem().and_then(|stem| stem.to_str()) { Some(value) if !value.is_empty() => value, _ => continue };
+        let path = entry.path();
+        let label = match path.file_stem().and_then(|stem| stem.to_str()) { Some(value) if !value.is_empty() => value, _ => continue };
         let body = match fs::read_to_string(entry.path()) { Ok(body) if valid_private_editor_state_json(&body) => body, _ => continue };
         target.insert(format!("lot-prompt-private-editor-v1:{label}"), body);
     }

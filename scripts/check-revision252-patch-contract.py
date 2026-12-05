@@ -39,7 +39,7 @@ required_252 = [
     "defaultAuxPartSaveName('trigger',triggerTabs,activeTriggerTabId)",
     'border-left: 0 !important;',
     'check:revision252-trigger-tab-name-part-save',
-    'selected-text names stay selection-based',
+    'Selection-range save continues to use the selected non-empty substring as both default name and saved text.',
 ]
 for needle in required_252:
     if needle not in patch252:

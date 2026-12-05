@@ -1,4 +1,4 @@
-'name: Salvage complete LotPrompt source Revision250-251
+name: Salvage complete LotPrompt source Revision250-251
 
 on:
   workflow_dispatch:

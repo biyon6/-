@@ -53,7 +53,7 @@ $t = Replace-Once $t "const libraryRestore=library.slice(library.indexOf('async 
 Write-Source $relative $t
 Replace-LineContaining $relative @('assert.equal(libraryRestore.split("window.confirm")') 'assert.equal((libraryRestore.match(/window\.confirm/g)||[]).length,0);' "Revision244 duplicate confirm expectation"
 Replace-LineContaining $relative @('libraryRestore.indexOf("try_begin_backup_restore")','window.confirm') 'assert.ok(libraryRestore.includes("try_begin_backup_restore") && libraryRestore.includes("import_backup"));' "Revision244 lock/import expectation"
-Replace-LineContaining $relative @('libraryRestore.indexOf("await call<boolean>','update_recovery_backup','window.location.reload()') 'assert.ok(libraryRestore.includes("backup-restore-committed") && !libraryRestore.includes("uiState:restoredUiState,force:true"));' "Revision244 rolling backup expectation"
+Replace-LineContaining $relative @('libraryRestore.indexOf("await call<boolean>','update_recovery_backup','backup-restore-committed') 'assert.ok(libraryRestore.includes("backup-restore-committed") && !libraryRestore.includes("uiState:restoredUiState,force:true"));' "Revision244 rolling backup expectation"
 Replace-LineContaining $relative @('assert.ok(editor.includes("await call<boolean>','update_recovery_backup','restoredUiState') 'assert.ok(!editor.includes("uiState:restoredUiState,force:true"));' "Revision244 Editor rolling backup expectation"
 
 # Revision245

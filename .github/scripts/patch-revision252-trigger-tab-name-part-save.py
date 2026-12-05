@@ -30,18 +30,16 @@ def once(source, old, new, label):
 path = "src/lib/promptTabCaption.ts"
 src = read(path)
 src = once(src, "  manualNameOverride?: boolean;\n};",
-    "  manualNameOverride?: boolean;\n  /** Legacy serialized title-lock flag, cleared on the next overwrite. */\n  namePinned?: boolean;\n};",
-    "accept persisted legacy namePinned")
-src = once(src, "  if (tab.manualNameOverride === true) return tab.name;",
-    "  if (tab.namePinned === true || tab.manualNameOverride === true) return tab.name;",
-    "use a legacy fixed tab's own name for its current visible caption")
+    "  manualNameOverride?: boolean;\n};",
+    "keep frontend PromptTab type free of removed pin UI field")
+
 src = once(src,
     "export function applyOverwriteTabCaption<T extends { name: string; manualNameOverride?: boolean }>(tab: T, caption: unknown): T {\n  const normalized = typeof caption === 'string' ? caption.trim() : '';\n  return normalized && tab.manualNameOverride !== true ? { ...tab, name: normalized } : tab;\n}",
-    "export function applyOverwriteTabCaption<T extends { name: string; manualNameOverride?: boolean; namePinned?: boolean; sourcePartName?: string | null }>(tab: T, caption: unknown): T {\n  const normalized = typeof caption === 'string' ? caption.trim() : '';\n  if (!normalized) return tab;\n  return { ...tab, name: normalized, manualNameOverride: false, namePinned: false, sourcePartName: null } as T;\n}",
+    "export function applyOverwriteTabCaption<T extends { name: string; manualNameOverride?: boolean; sourcePartName?: string | null }>(tab: T, caption: unknown): T {\n  const normalized = typeof caption === 'string' ? caption.trim() : '';\n  if (!normalized) return tab;\n  return { ...tab, name: normalized, manualNameOverride: false, sourcePartName: null } as T;\n}",
     "make Negative/Trigger overwrites update names and remove stale title locks")
 src = once(src,
     "export function applyPositiveOverwriteCaption<T extends { name: string; manualNameOverride?: boolean; sourcePartCaption?: string | null }>(tab: T, caption: unknown): T {\n  const normalized = typeof caption === 'string' ? caption.trim() : '';\n  return {\n    ...tab,\n    ...(normalized && tab.manualNameOverride !== true ? { name: normalized } : {}),\n    // Keep the source/save caption independent from the visible tab caption.\n    sourcePartCaption: normalized || null,\n  };\n}",
-    "export function applyPositiveOverwriteCaption<T extends { name: string; manualNameOverride?: boolean; namePinned?: boolean; sourcePartCaption?: string | null }>(tab: T, caption: unknown): T {\n  const normalized = typeof caption === 'string' ? caption.trim() : '';\n  return {\n    ...tab,\n    ...(normalized ? { name: normalized, manualNameOverride: false, namePinned: false } : {}),\n    // Keep the source/save caption independent from the visible tab caption.\n    sourcePartCaption: normalized || null,\n  } as T;\n}",
+    "export function applyPositiveOverwriteCaption<T extends { name: string; manualNameOverride?: boolean; sourcePartCaption?: string | null }>(tab: T, caption: unknown): T {\n  const normalized = typeof caption === 'string' ? caption.trim() : '';\n  return {\n    ...tab,\n    ...(normalized ? { name: normalized, manualNameOverride: false } : {}),\n    // Keep the source/save caption independent from the visible tab caption.\n    sourcePartCaption: normalized || null,\n  } as T;\n}",
     "make Positive overwrites update the current tab title and clear stale locks")
 src = src.replace("/** Default part-save name for the currently active Negative/Trigger tab. */",
                   "/** Default part-save name is the visible tab title, including a legacy locked title. */")
@@ -51,7 +49,7 @@ write(path, src)
 path = "src/lib/types.ts"
 src = read(path)
 src = once(src, "  manualNameOverride?: boolean;\n}",
-    "  manualNameOverride?: boolean;\n  /** Legacy persisted name lock; cleared when a valid overwrite caption is applied. */\n  namePinned?: boolean;\n}",
+    "  manualNameOverride?: boolean;\n}",
     "type legacy title lock")
 write(path, src)
 
@@ -82,10 +80,10 @@ src = read(path)
 old = "if(overwriteCaption&&target.manualNameOverride!==true)target.name=overwriteCaption;"
 if src.count(old) != 2:
     raise RuntimeError(f"Expected 2 browser overwrite guards, found {src.count(old)}")
-src = src.replace(old, "if(overwriteCaption){target.name=overwriteCaption;target.manualNameOverride=false;target.namePinned=false;}")
+src = src.replace(old, "if(overwriteCaption){target.name=overwriteCaption;target.manualNameOverride=false;}")
 src = once(src,
     "if(replace){if(target.manualNameOverride!==true)target.name=overwriteCaption||target.name;target.sourcePartId=null;",
-    "if(replace){if(overwriteCaption){target.name=overwriteCaption;target.manualNameOverride=false;target.namePinned=false;}target.sourcePartId=null;",
+    "if(replace){if(overwriteCaption){target.name=overwriteCaption;target.manualNameOverride=false;}target.sourcePartId=null;",
     "Positive-R browser overwrite lock")
 write(path, src)
 
@@ -157,25 +155,22 @@ const types = read('src/lib/types.ts');
 const pkg = JSON.parse(read('package.json'));
 assert.equal(pkg.version, '0.3.219');
 
-const legacyTrigger = { id: 'trigger-2', name: '表情差分', namePinned: true, sourcePartName: '古い元パーツ名' };
+const legacyTrigger = { id: 'trigger-2', name: '表情差分', manualNameOverride: true, sourcePartName: '古い元パーツ名' };
 assert.equal(promptTabVisibleTitle(legacyTrigger), '表情差分');
 assert.equal(defaultAuxPartSaveName('trigger', [legacyTrigger], 'trigger-2'), '表情差分');
 const overwrittenTrigger = applyOverwriteTabCaption(legacyTrigger, '新しいパーツ名');
 assert.equal(overwrittenTrigger.name, '新しいパーツ名');
-assert.equal(overwrittenTrigger.namePinned, false);
 assert.equal(overwrittenTrigger.manualNameOverride, false);
 assert.equal(defaultAuxPartSaveName('trigger', [overwrittenTrigger], 'trigger-2'), '新しいパーツ名');
 
-const legacyNegative = { id: 'negative-2', name: 'Negative custom', namePinned: true, manualNameOverride: true };
+const legacyNegative = { id: 'negative-2', name: 'Negative custom', manualNameOverride: true };
 const overwrittenNegative = applyOverwriteTabCaption(legacyNegative, 'Negative overwrite');
 assert.equal(overwrittenNegative.name, 'Negative overwrite');
-assert.equal(overwrittenNegative.namePinned, false);
 assert.equal(overwrittenNegative.manualNameOverride, false);
 
-const legacyPositive = { id: 'positive-2', name: 'My Positive Tab', namePinned: true, manualNameOverride: true, sourcePartCaption: 'old caption' };
+const legacyPositive = { id: 'positive-2', name: 'My Positive Tab', manualNameOverride: true, sourcePartCaption: 'old caption' };
 const overwrittenPositive = applyPositiveOverwriteCaption(legacyPositive, 'Positive overwrite');
 assert.equal(overwrittenPositive.name, 'Positive overwrite');
-assert.equal(overwrittenPositive.namePinned, false);
 assert.equal(overwrittenPositive.manualNameOverride, false);
 assert.equal(overwrittenPositive.sourcePartCaption, 'Positive overwrite');
 
@@ -187,8 +182,8 @@ assert.ok(editor.includes("defaultAuxPartSaveName('trigger',triggerTabs,activeTr
 assert.equal((rust.match(/target\\.name_pinned = false;/g) || []).length, 4);
 assert.ok(!rust.includes('if !target.name_pinned { target.name = caption.clone(); }'));
 assert.ok(!backend.includes('target.manualNameOverride!==true)target.name'));
-assert.ok(backend.includes('target.namePinned=false'));
-assert.ok(types.includes('namePinned?: boolean'));
+assert.ok(!backend.includes('namePinned'));
+assert.ok(!types.includes('namePinned'));
 assert.ok(css.includes('.trigger-field-actions {\\n  padding-left: 0 !important;\\n  border-left: 0 !important;'));
 assert.ok(css.includes('button.set-panel-import:hover'));
 assert.ok(css.includes('.app-shell.library-shell .library-controls .secondary-actions > button.editor-open:hover'));
@@ -228,7 +223,7 @@ Target is Lot Prompt v0.3.219. Source pipeline: validated v0.3.217 / Revision249
 - Expected: manually named/legacy-pinned tabs keep their current title until a real overwrite; the next overwrite changes the title exactly like neighboring tabs.
 
 2. Part-save name defaults
-- Cause: no-selection Positive saves chose the destination category or New Part placeholder, and the title helper did not honor legacy namePinned when resolving the visible title.
+- Cause: no-selection Positive saves chose the destination category or New Part placeholder, and the title helper did not honor the current visible tab title.
 - Fix: whole-field saves in Positive L/R, Negative and Trigger default to the current visible tab title. Selection-range save continues to use the selected non-empty substring as both default name and saved text. LoRA still uses category fallback because it has no tab.
 
 3. Trigger character count divider
@@ -240,7 +235,7 @@ Target is Lot Prompt v0.3.219. Source pipeline: validated v0.3.217 / Revision249
 - Fix: force the normal charcoal surface for default, hover, focus, focus-visible and active states. Neighboring bulk-add and always-on-top controls are not changed.
 
 ## Regression prevention checklist
-- [ ] Legacy namePinned=true on Trigger tab 2 does not block overwrite; the namePinned flag is cleared on success.
+- [ ] Native name_pinned=true on Trigger tab 2 does not block overwrite; the namePinned flag is cleared on success.
 - [ ] Positive L/R, Negative, Trigger, and browser mock follow the same overwrite rule.
 - [ ] No-selection part saving defaults to the displayed current tab title.
 - [ ] Selected text continues to determine the default name and saved text.
@@ -251,6 +246,44 @@ Target is Lot Prompt v0.3.219. Source pipeline: validated v0.3.217 / Revision249
 - [ ] Changes to native Rust, shared frontend helper, browser mock, tests and this log are submitted together.
 """
 write("docs/REVISION252-REGRESSION-LOG.md", docs)
+
+
+# Update historical contracts that encoded the pre-fix overwrite lock.
+path = "scripts/check-revision228-remove-tab-pin-title-width.mjs"
+contract = read(path)
+contract = once(contract,
+    r"assert.match(caption, /return normalized && tab\.manualNameOverride !== true \? \{ \.\.\.tab, name: normalized \} : tab;/);",
+    r"assert.match(caption, /return \{ \.\.\.tab, name: normalized, manualNameOverride: false, sourcePartName: null \} as T;/);",
+    "Revision228 overwrite contract updated")
+contract = once(contract,
+    r"assert.match(caption, /\.\.\.(normalized && tab\.manualNameOverride !== true \? \{ name: normalized \} : \{\}\)/);",
+    r"assert.match(caption, /\.\.\.(normalized \? \{ name: normalized, manualNameOverride: false \} : \{\}\)/);",
+    "Revision228 Positive overwrite contract updated")
+contract = once(contract,
+    r"assert.match(backend, /if\(overwriteCaption&&target\.manualNameOverride!==true\)target\.name=overwriteCaption;/);",
+    r"assert.match(backend, /if\(overwriteCaption\)\{target\.name=overwriteCaption;target\.manualNameOverride=false;\}/);",
+    "Revision228 browser mock overwrite contract updated")
+write(path, contract)
+
+path = "scripts/check-revision230-tab-rename-source-caption.mjs"
+contract = read(path)
+contract = once(contract,
+    r"assert.match(caption, /normalized && tab\.manualNameOverride !== true \? \{ \.\.\.tab, name: normalized \} : tab/);",
+    r"assert.match(caption, /name: normalized, manualNameOverride: false, sourcePartName: null/);",
+    "Revision230 aux overwrite contract updated")
+contract = once(contract,
+    r"assert.match(caption, /normalized && tab\.manualNameOverride !== true \? \{ name: normalized \} : \{\}/);",
+    r"assert.match(caption, /normalized \? \{ name: normalized, manualNameOverride: false \} : \{\}/);",
+    "Revision230 Positive overwrite contract updated")
+contract = once(contract,
+    r"assert.match(backend, /if\(overwriteCaption&&target\.manualNameOverride!==true\)target\.name=overwriteCaption;/);",
+    r"assert.match(backend, /if\(overwriteCaption\)\{target\.name=overwriteCaption;target\.manualNameOverride=false;\}/);",
+    "Revision230 generic mock contract updated")
+contract = once(contract,
+    r"assert.match(backend, /if\(target\.manualNameOverride!==true\)target\.name=overwriteCaption\|\|target\.name;/);",
+    r"assert.match(backend, /if\(replace\)\{if\(overwriteCaption\)\{target\.name=overwriteCaption;target\.manualNameOverride=false;\}target\.sourcePartId=null;/);",
+    "Revision230 Positive-R mock contract updated")
+write(path, contract)
 
 # Version bump from the Revision251 source produced by the previous patch stage.
 pkg_path = "package.json"
@@ -307,7 +340,10 @@ for path in (root / "src").rglob("*.svelte"):
 for path in (root / "scripts").glob("*.mjs"):
     before = path.read_text(encoding="utf-8")
     after = before.replace(OLD, NEW)
+    # Historical test contracts embed escaped version regexes such as 0\.3\.218.
+    after = re.sub(r'0(\\*)\.3(\\*)\.218', lambda match: "0" + match.group(1) + ".3" + match.group(2) + ".219", after)
     if after != before:
         write(path.relative_to(root).as_posix(), after)
+
 
 print("Revision252 applied: legacy tab-name locks, tab-title part-save defaults, Trigger count divider and neutral Library button states fixed.")

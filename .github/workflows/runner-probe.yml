@@ -1,6 +1,6 @@
-'name: Public repo runner probe
+name: Public repo runner probe
 
-on:
+'on':
   push:
     paths:
       - ".github/workflows/runner-probe.yml"

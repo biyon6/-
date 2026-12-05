@@ -42,12 +42,14 @@ function Replace-LineContaining([string]$RelativePath, [string[]]$Needles, [stri
 
 function Replace-AssertionContaining([string]$RelativePath, [string]$Needle, [string]$Replacement, [string]$Label) {
     $content = Read-Source $RelativePath
-    if ($content.Contains($Replacement)) {
-        Write-Host "$Label already has the exact migrated assertion."
-        return
-    }
     $index = $content.IndexOf($Needle)
-    if ($index -lt 0) { throw "$Label could not locate its old assertion message." }
+    if ($index -lt 0) {
+        if ($content.Contains($Replacement)) {
+            Write-Host "$Label already has the exact migrated assertion."
+            return
+        }
+        throw "$Label could not locate its old assertion message."
+    }
     if ($content.IndexOf($Needle, $index + $Needle.Length) -ge 0) { throw "$Label found more than one old assertion message." }
     $start = $content.LastIndexOf("assert.ok(", $index)
     $end = $content.IndexOf(");", $index)
@@ -63,6 +65,7 @@ Replace-LineContaining $relative @('recovery.includes("await updateRecoveryBacku
 # Restore/Undo commit native data, then emit one commit event. The external rolling recovery file
 # is not rewritten by restore or Undo; only manual update or whole-application shutdown writes it.
 $nativeCommitAssertion = 'assert.ok(library.indexOf("import_backup")>=0 && library.indexOf("backup-restore-committed")>library.indexOf("import_backup") && !library.includes("uiState:restoredUiState,force:true"), "native restore commits after import without overwriting the external rolling recovery backup");'
+Replace-AssertionContaining "scripts/check-revision241-backup-restore-persistence.mjs" "rolling recovery JSON must be refreshed before commit notification" 'assert.ok(library.includes("backup-restore-committed") && !library.includes("uiState:restoredUiState,force:true"), "restore commit event does not overwrite the rolling recovery JSON");' "Revision241 exit-only backup policy"
 Replace-AssertionContaining "scripts/check-revision241-backup-restore-persistence.mjs" "imported UI state must finish through the single committed restore event" 'assert.ok(editor.includes("backup-restore-committed") && !editor.includes("uiState:restoredUiState,force:true"), "imported UI state must finish through the single committed restore event without rewriting the rolling backup");' "Revision241 exit-only recovery contract"
 Replace-AssertionContaining "scripts/check-revision242-safe-backup-restore.mjs" "recovery persistence must finish before the single restore commit notification" $nativeCommitAssertion "Revision242 exit-only recovery contract"
 

@@ -10,8 +10,14 @@ function Write-Source([string]$RelativePath, [string]$Content) {
     [System.IO.File]::WriteAllText((Join-Path $SourcePath $RelativePath), $Content, [System.Text.UTF8Encoding]::new($false))
 }
 function Replace-Once([string]$Content, [string]$Old, [string]$New, [string]$Label) {
-    $count = [System.Text.RegularExpressions.Regex]::Matches($Content, [System.Text.RegularExpressions.Regex]::Escape($Old)).Count
-    if ($count -ne 1) { throw "$Label expected one match, found $count" }
+    $oldCount = [System.Text.RegularExpressions.Regex]::Matches($Content, [System.Text.RegularExpressions.Regex]::Escape($Old)).Count
+    $newCount = [System.Text.RegularExpressions.Regex]::Matches($Content, [System.Text.RegularExpressions.Regex]::Escape($New)).Count
+    if ($oldCount -eq 0 -and $newCount -eq 1) {
+        Write-Host "$Label already has the exact expected migrated form."
+        return $Content
+    }
+    if ($oldCount -ne 1) { throw "$Label expected one old anchor or one already-migrated anchor; found old=$oldCount new=$newCount" }
+    if ($newCount -ne 0) { throw "$Label has both old and migrated forms; refusing an ambiguous duplicate migration." }
     return $Content.Replace($Old, $New)
 }
 function Replace-LineContaining([string]$RelativePath, [string[]]$Needles, [string]$Replacement, [string]$Label) {
@@ -23,7 +29,13 @@ function Replace-LineContaining([string]$RelativePath, [string[]]$Needles, [stri
         foreach ($needle in $Needles) { if (-not $lines[$i].Contains($needle)) { $all = $false; break } }
         if ($all) { $indices += $i }
     }
-    if ($indices.Count -ne 1) { throw "$Label expected one obsolete assertion line, found $($indices.Count)" }
+    $replacementCount = @($lines | Where-Object { $_ -ceq $Replacement }).Count
+    if ($indices.Count -eq 0 -and $replacementCount -eq 1) {
+        Write-Host "$Label already has the exact expected migrated assertion."
+        return
+    }
+    if ($indices.Count -ne 1) { throw "$Label expected one old assertion or one exact migrated assertion; found old=$($indices.Count) new=$replacementCount" }
+    if ($replacementCount -ne 0) { throw "$Label has both old and migrated assertions; refusing an ambiguous duplicate migration." }
     $lines[$indices[0]] = $Replacement
     Write-Source $RelativePath ($lines -join [Environment]::NewLine)
 }

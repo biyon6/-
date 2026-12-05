@@ -20,9 +20,9 @@ for needle in required_250:
 required_251 = [
     'Editor Undo must not reset an undeclared/different guard',
     'Editor Undo must release the same guard it acquires',
-    'Undo must use the shared confirmation modal and must not create a second dialog',
-    'Undo from a Mini window must preserve presentation state',
-    'Undo must not overwrite the rolling recovery backup',
+    'the shared SettingsPanel modal must be the only Undo confirmation',
+    'Mini-mode Undo must restore content without importing presentation state',
+    'Undo must not overwrite the rolling recovery backup file',
     'manual update merges staged snapshots from all windows',
     'native per-slot prompt/tab bodies override stale UI mirrors',
     'dark rule targets the actual Library wrapper',

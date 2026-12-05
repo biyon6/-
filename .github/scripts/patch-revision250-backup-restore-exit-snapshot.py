@@ -276,7 +276,7 @@ old_import = """} onImport={async()=>{
       const lockAcquired=await call<boolean>('try_begin_backup_restore',{});
       if(!lockAcquired)return;
       nativeRestoreLockHeld=true;
-      const path=await openDialog({multiple:false,directory:false,filters:[{name:'JSON Backup',extensions:['json']}]});
+      const path=await open({multiple:false,directory:false,filters:[{name:'JSON Backup',extensions:['json']}]});
       if(typeof path!=='string')return;
       const yes=window.confirm('現在のデータを選択したバックアップで置き換えます。復元しますか？');
       if(!yes)return;

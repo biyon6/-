@@ -8,6 +8,7 @@ name: Verify LotPrompt regression-prevention patch contracts
       - ".github/scripts/patch-revision253-neutral-aux-colors.py"
       - ".github/scripts/patch-revision254-pane-hierarchy-startup.py"
       - ".github/scripts/patch-revision255-library-cross-pane-drag-selection.py"
+      - ".github/scripts/patch-revision256-toolbar-hover-pane-title.py"
       - "scripts/check-revision252-patch-contract.py"
       - ".github/workflows/revision252-patch-contract.yml"
   workflow_dispatch:
@@ -30,6 +31,6 @@ jobs:
           python-version: "3.11"
       - name: Compile all patch generators
         run: |
-          python -m py_compile .github/scripts/patch-revision250-backup-restore-exit-snapshot.py .github/scripts/patch-revision251-manual-backup-merge.py .github/scripts/patch-revision252-trigger-tab-name-part-save.py .github/scripts/patch-revision253-neutral-aux-colors.py .github/scripts/patch-revision254-pane-hierarchy-startup.py .github/scripts/patch-revision255-library-cross-pane-drag-selection.py scripts/check-revision252-patch-contract.py
+          python -m py_compile .github/scripts/patch-revision250-backup-restore-exit-snapshot.py .github/scripts/patch-revision251-manual-backup-merge.py .github/scripts/patch-revision252-trigger-tab-name-part-save.py .github/scripts/patch-revision253-neutral-aux-colors.py .github/scripts/patch-revision254-pane-hierarchy-startup.py .github/scripts/patch-revision255-library-cross-pane-drag-selection.py .github/scripts/patch-revision256-toolbar-hover-pane-title.py scripts/check-revision252-patch-contract.py
       - name: Verify backup and Undo regression guards
         run: python scripts/check-revision252-patch-contract.py

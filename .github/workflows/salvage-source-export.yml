@@ -1,6 +1,6 @@
 name: Salvage complete LotPrompt source Revision250-251
 
-on:
+'on':
   workflow_dispatch:
   push:
     paths:

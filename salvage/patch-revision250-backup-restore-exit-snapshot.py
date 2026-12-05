@@ -315,6 +315,22 @@ new_close_backup = "try{await saveRecoveryUiStateForWindowClose(physicalWindowLa
 if editor.count(old_close_backup) != 2:
     raise RuntimeError(f"Expected two known Editor close-time rolling backup writes, found {editor.count(old_close_backup)}")
 editor = editor.replace(old_close_backup, new_close_backup, 2)
+# The existing Revision250 workflow canonicalizes the Editor Undo handler before this patch.
+# Its finally block previously reset a different, undeclared guard name, leaving the real
+# settingsBackupRestoreInProgress flag latched after the first attempt.
+wrong_undo_guard = "revision250UndoInProgress = false;"
+if editor.count(wrong_undo_guard) > 1:
+    raise RuntimeError("Found multiple mismatched Editor Undo guard resets.")
+if editor.count(wrong_undo_guard) == 1:
+    editor = editor.replace(wrong_undo_guard, "settingsBackupRestoreInProgress = false;", 1)
+else:
+    undo_start = editor.find("async function undoLastBackupRestore()")
+    undo_end = editor.find("const physicalWindowLabel", undo_start)
+    if undo_start < 0 or undo_end <= undo_start:
+        raise RuntimeError("Could not verify the Editor Undo guard before writing source.")
+    undo_handler = editor[undo_start:undo_end]
+    if "settingsBackupRestoreInProgress = false;" not in undo_handler and "settingsBackupRestoreInProgress=false;" not in undo_handler:
+        raise RuntimeError("Editor Undo does not reset the guard it acquires; refusing to package a no-op Undo button.")
 write("src/lib/Editor.svelte", editor)
 
 # Library: connect Undo to an actual native undo transaction, and remove its separate confirm path.

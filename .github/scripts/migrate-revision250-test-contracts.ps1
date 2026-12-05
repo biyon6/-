@@ -40,6 +40,22 @@ function Replace-LineContaining([string]$RelativePath, [string[]]$Needles, [stri
     Write-Source $RelativePath ($lines -join [Environment]::NewLine)
 }
 
+function Replace-AssertionContaining([string]$RelativePath, [string]$Needle, [string]$Replacement, [string]$Label) {
+    $content = Read-Source $RelativePath
+    if ($content.Contains($Replacement)) {
+        Write-Host "$Label already has the exact migrated assertion."
+        return
+    }
+    $index = $content.IndexOf($Needle)
+    if ($index -lt 0) { throw "$Label could not locate its old assertion message." }
+    if ($content.IndexOf($Needle, $index + $Needle.Length) -ge 0) { throw "$Label found more than one old assertion message." }
+    $start = $content.LastIndexOf("assert.ok(", $index)
+    $end = $content.IndexOf(");", $index)
+    if ($start -lt 0 -or $end -lt $index) { throw "$Label could not find the full assertion boundaries." }
+    $content = $content.Substring(0, $start) + $Replacement + $content.Substring($end + 2)
+    Write-Source $RelativePath $content
+}
+
 # Revision235's close-time expectation is obsolete: individual windows now stage only internal UI state.
 $relative = "scripts/check-revision235-slot-safe-versioned-recovery.mjs"
 Replace-LineContaining $relative @('recovery.includes("await updateRecoveryBackup(true)")') 'assert.ok(recovery.includes("saveRecoveryUiStateForWindowClose(currentWindow.label)"), "individual close stages UI internally without rewriting the external recovery backup");' "Revision235 exit-only recovery contract"
@@ -47,8 +63,8 @@ Replace-LineContaining $relative @('recovery.includes("await updateRecoveryBacku
 # Restore/Undo commit native data, then emit one commit event. The external rolling recovery file
 # is not rewritten by restore or Undo; only manual update or whole-application shutdown writes it.
 $nativeCommitAssertion = 'assert.ok(library.indexOf("import_backup")>=0 && library.indexOf("backup-restore-committed")>library.indexOf("import_backup") && !library.includes("uiState:restoredUiState,force:true"), "native restore commits after import without overwriting the external rolling recovery backup");'
-Replace-LineContaining "scripts/check-revision241-backup-restore-persistence.mjs" @("rolling recovery JSON must be refreshed before commit notification") $nativeCommitAssertion "Revision241 exit-only recovery contract"
-Replace-LineContaining "scripts/check-revision242-safe-backup-restore.mjs" @("recovery persistence must finish before the single restore commit notification") $nativeCommitAssertion "Revision242 exit-only recovery contract"
+Replace-AssertionContaining "scripts/check-revision241-backup-restore-persistence.mjs" "imported UI state must finish through the single committed restore event" 'assert.ok(editor.includes("backup-restore-committed") && !editor.includes("uiState:restoredUiState,force:true"), "imported UI state must finish through the single committed restore event without rewriting the rolling backup");' "Revision241 exit-only recovery contract"
+Replace-AssertionContaining "scripts/check-revision242-safe-backup-restore.mjs" "recovery persistence must finish before the single restore commit notification" $nativeCommitAssertion "Revision242 exit-only recovery contract"
 
 # Revision244
 $relative = "scripts/check-revision244-durable-editor-state.mjs"
@@ -84,7 +100,7 @@ Write-Source $relative $t
 Replace-LineContaining $relative @('source.match(/window\.confirm') 'assert.equal((source.match(/window\.confirm/g)||[]).length,0,name+" must not duplicate the SettingsPanel confirmation");' "Revision247 callback confirmation count"
 Replace-LineContaining $relative @("source.indexOf('window.confirm')") 'assert.ok(source.indexOf("import_backup")>=0 && source.indexOf("backup-restore-committed")>source.indexOf("import_backup"),name+" must commit only after native import");' "Revision247 import order"
 Replace-LineContaining $relative @("source.indexOf('import_backup')","update_recovery_backup") 'assert.ok(!source.includes("uiState:restoredUiState,force:true"),name+" must not overwrite the rolling backup during restore");' "Revision247 external backup policy"
-Replace-LineContaining $relative @("source.indexOf('update_recovery_backup')","backup-restore-committed") 'assert.ok(source.includes("backup-restore-committed"),name+" must publish the committed restore event");' "Revision247 commit event"
+Replace-AssertionContaining $relative "must force-refresh the recovery snapshot" 'assert.ok(!source.includes("uiState:restoredUiState,force:true"), name+" must not overwrite the rolling recovery backup during restore");' "Revision247 exit-only restore contract"
 Replace-LineContaining $relative @("panel.includes('onclick={onImport}')") 'assert.ok(panel.includes("beginBackupRestoreConfirmation()") && panel.includes("confirmBackupRestoreAction()") && !panel.includes("window.confirm"),"SettingsPanel owns one explicit pre-mutation confirmation");' "Revision247 confirmation UI"
 Replace-LineContaining $relative @("listen<{uiState?:Record<string,string>|null}>") 'assert.ok(editor.includes("listen<{uiState?:Record<string,string>|null;contentOnly?:boolean}>(''backup-restore-committed''"));' "Revision247 content-only payload"
 
@@ -116,7 +132,7 @@ Replace-LineContaining $relative @("source.match(/window\.confirm","must have ex
 Replace-LineContaining $relative @("source.indexOf('window.confirm')","confirmation must precede import") 'assert.ok(source.indexOf("import_backup")>=0 && source.indexOf("backup-restore-committed")>source.indexOf("import_backup"),name+" commits only after native import");' "Revision249 callback commit order"
 Replace-LineContaining $relative @("source.match(/window\.confirm","undo handler") 'assert.equal((source.match(/window\.confirm/g)||[]).length,0,"Undo callback must not show a second confirmation");' "Revision249 Undo modal count"
 Replace-LineContaining $relative @("source.indexOf('window.confirm')","undo confirms before mutation") 'assert.ok(source.indexOf("import_backup")>=0 && source.indexOf("backup-restore-committed")>source.indexOf("import_backup"),"Undo commits after native import");' "Revision249 Undo order"
-Replace-LineContaining $relative @("isMiniModeWindow=","activeWindowLabel]===true") 'assert.ok(editor.includes("currentSettings?.editorMiniMode?.[physicalWindowLabel]===true"),"Mini mode is determined by the physical window, not the logical displayed slot");' "Revision249 physical Mini-mode routing"
+Replace-AssertionContaining $relative "mini-mode Editor windows must not import the backup" 'assert.ok(editor.includes("currentSettings?.editorMiniMode?.[physicalWindowLabel]===true"), "Mini mode is determined by the physical window, not the logical displayed slot");' "Revision249 physical Mini-mode routing"
 Replace-LineContaining $relative @("if(uiState&&!isMiniModeWindow)restoreRecoveryUiState(uiState)") 'assert.ok(editor.includes("payload.contentOnly!==true&&!isMiniModeWindow"),"content-only restore must preserve every Mini window presentation");' "Revision249 Mini event guard"
 
 Write-Host "Revision250 inherited tests migrated: pre-import custom modal, native import before commit, Undo without rolling-file overwrite, exit-only recovery, and physical Mini-mode isolation."

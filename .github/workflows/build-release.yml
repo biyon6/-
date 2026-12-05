@@ -7,7 +7,6 @@ name: Build and publish LotPrompt v0.3.218 (Revision250-251)
       - ".github/scripts/patch-revision250-backup-restore-exit-snapshot.py"
       - ".github/scripts/patch-revision251-manual-backup-merge.py"
       - ".github/scripts/migrate-revision250-test-contracts.ps1"
-      - ".github/scripts/REVISION250-251-NOTES-ja.md"
       - ".github/workflows/build-release.yml"
   workflow_dispatch:
 
@@ -86,7 +85,6 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $source = $env:LOT_PROMPT_SOURCE
-          Copy-Item -LiteralPath ".github/scripts/REVISION250-251-NOTES-ja.md" -Destination (Join-Path $source "REVISION250-251-NOTES-ja.md") -Force
           $hash250 = (Get-FileHash ".github/scripts/patch-revision250-backup-restore-exit-snapshot.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash251 = (Get-FileHash ".github/scripts/patch-revision251-manual-backup-merge.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $manifest = @(

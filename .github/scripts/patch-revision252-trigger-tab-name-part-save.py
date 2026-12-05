@@ -249,38 +249,39 @@ write("docs/REVISION252-REGRESSION-LOG.md", docs)
 
 
 # Update historical contracts that encoded the pre-fix overwrite lock.
+def replace_line_contains(source, needles, replacement, label):
+    lines = source.splitlines()
+    hits = [i for i, line in enumerate(lines) if all(needle in line for needle in needles)]
+    if len(hits) != 1:
+        raise RuntimeError(f"{label}: expected one matching assertion line, found {len(hits)}")
+    lines[hits[0]] = replacement
+    return "\n".join(lines) + "\n"
+
 path = "scripts/check-revision228-remove-tab-pin-title-width.mjs"
 contract = read(path)
-contract = once(contract,
-    r"assert.match(caption, /return normalized && tab\.manualNameOverride !== true \? \{ \.\.\.tab, name: normalized \} : tab;/);",
+contract = replace_line_contains(contract, ["assert.match(caption, /return normalized"],
     r"assert.match(caption, /return \{ \.\.\.tab, name: normalized, manualNameOverride: false, sourcePartName: null \} as T;/);",
     "Revision228 overwrite contract updated")
-contract = once(contract,
-    r"assert.match(caption, /\.\.\.(normalized && tab\.manualNameOverride !== true \? \{ name: normalized \} : \{\}\)/);",
+contract = replace_line_contains(contract, [r"assert.match(caption, /\.\.\.(normalized"],
     r"assert.match(caption, /\.\.\.(normalized \? \{ name: normalized, manualNameOverride: false \} : \{\}\)/);",
     "Revision228 Positive overwrite contract updated")
-contract = once(contract,
-    r"assert.match(backend, /if\(overwriteCaption&&target\.manualNameOverride!==true\)target\.name=overwriteCaption;/);",
+contract = replace_line_contains(contract, [r"assert.match(backend, /if\(overwriteCaption"],
     r"assert.match(backend, /if\(overwriteCaption\)\{target\.name=overwriteCaption;target\.manualNameOverride=false;\}/);",
     "Revision228 browser mock overwrite contract updated")
 write(path, contract)
 
 path = "scripts/check-revision230-tab-rename-source-caption.mjs"
 contract = read(path)
-contract = once(contract,
-    r"assert.match(caption, /normalized && tab\.manualNameOverride !== true \? \{ \.\.\.tab, name: normalized \} : tab/);",
+contract = replace_line_contains(contract, ["assert.match(caption, /normalized &&", r"\.\.\.tab"],
     r"assert.match(caption, /name: normalized, manualNameOverride: false, sourcePartName: null/);",
-    "Revision230 aux overwrite contract updated")
-contract = once(contract,
-    r"assert.match(caption, /normalized && tab\.manualNameOverride !== true \? \{ name: normalized \} : \{\}/);",
+    "Revision230 auxiliary overwrite contract updated")
+contract = replace_line_contains(contract, ["assert.match(caption, /normalized &&", "{ name: normalized"],
     r"assert.match(caption, /normalized \? \{ name: normalized, manualNameOverride: false \} : \{\}/);",
     "Revision230 Positive overwrite contract updated")
-contract = once(contract,
-    r"assert.match(backend, /if\(overwriteCaption&&target\.manualNameOverride!==true\)target\.name=overwriteCaption;/);",
+contract = replace_line_contains(contract, [r"assert.match(backend, /if\(overwriteCaption"],
     r"assert.match(backend, /if\(overwriteCaption\)\{target\.name=overwriteCaption;target\.manualNameOverride=false;\}/);",
-    "Revision230 generic mock contract updated")
-contract = once(contract,
-    r"assert.match(backend, /if\(target\.manualNameOverride!==true\)target\.name=overwriteCaption\|\|target\.name;/);",
+    "Revision230 generic browser mock contract updated")
+contract = replace_line_contains(contract, [r"assert.match(backend, /if\(target\.manualNameOverride"],
     r"assert.match(backend, /if\(replace\)\{if\(overwriteCaption\)\{target\.name=overwriteCaption;target\.manualNameOverride=false;\}target\.sourcePartId=null;/);",
     "Revision230 Positive-R mock contract updated")
 write(path, contract)

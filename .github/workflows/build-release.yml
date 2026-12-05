@@ -107,7 +107,7 @@ jobs:
           $package = Get-Content (Join-Path $source "package.json") -Raw | ConvertFrom-Json
           $tauri = Get-Content (Join-Path $source "src-tauri/tauri.conf.json") -Raw | ConvertFrom-Json
           if ($package.version -ne "0.3.218" -or $tauri.version -ne "0.3.218") { throw "Version mismatch after patches." }
-          foreach ($f in @("src/lib/Editor.svelte","src/lib/Library.svelte","src/lib/SettingsPanel.svelte","src-tauri/src/lib.rs",".github/scripts/patch-revision250-backup-restore-exit-snapshot.py",".github/scripts/patch-revision251-manual-backup-merge.py","SOURCE-PATCH-MANIFEST.txt")) {
+          foreach ($f in @("src/lib/Editor.svelte","src/lib/Library.svelte","src/lib/SettingsPanel.svelte","src-tauri/src/lib.rs","SOURCE-PATCH-MANIFEST.txt")) {
             if (-not (Test-Path (Join-Path $source $f) -PathType Leaf)) { throw "Missing final source file: $f" }
           }
 

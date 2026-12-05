@@ -1,0 +1,83 @@
+name: Temporary LotPrompt selection source inspection
+
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-selection-source.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Extract and reconstruct the current source through Revision254
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $archive = "LotPrompt-v0.3.217-Revision249-CompleteSource.zip"
+          if (-not (Test-Path $archive)) { $archive = "base/LotPrompt-v0.3.217-Revision249-CompleteSource.zip" }
+          if (-not (Test-Path $archive)) { throw "Revision249 source archive missing" }
+          $extract = Join-Path $env:RUNNER_TEMP "lotprompt-inspect"
+          Expand-Archive -LiteralPath $archive -DestinationPath $extract -Force
+          $packageFile = Get-ChildItem $extract -Filter package.json -Recurse -File | Select-Object -First 1
+          if (-not $packageFile) { throw "package.json missing from source archive" }
+          $source = $packageFile.Directory.FullName
+          $env:LOT_PROMPT_SOURCE = $source
+          python .github/scripts/patch-revision250-backup-restore-exit-snapshot.py $source
+          if ($LASTEXITCODE -ne 0) { throw "Revision250 patch failed" }
+          & ./.github/scripts/migrate-revision250-test-contracts.ps1 -SourcePath $source
+          if ($LASTEXITCODE -ne 0) { throw "Revision250 test migration failed" }
+          python .github/scripts/patch-revision251-manual-backup-merge.py $source
+          if ($LASTEXITCODE -ne 0) { throw "Revision251 patch failed" }
+          python .github/scripts/patch-revision252-trigger-tab-name-part-save.py $source
+          if ($LASTEXITCODE -ne 0) { throw "Revision252 patch failed" }
+          python .github/scripts/patch-revision253-neutral-aux-colors.py $source
+          if ($LASTEXITCODE -ne 0) { throw "Revision253 patch failed" }
+          python .github/scripts/patch-revision254-pane-hierarchy-startup.py $source
+          if ($LASTEXITCODE -ne 0) { throw "Revision254 patch failed" }
+          "LOT_PROMPT_SOURCE=$source" >> $env:GITHUB_ENV
+      - name: Read latest handoff notes and locate selection gesture handling
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $source = $env:LOT_PROMPT_SOURCE
+          foreach ($rel in @("docs/REVISION254-REGRESSION-LOG.md","docs/REVISION253-REGRESSION-LOG.md","docs/REVISION252-REGRESSION-LOG.md","CHANGELOG.md")) {
+            $path = Join-Path $source $rel
+            if (Test-Path $path) {
+              Write-Host "===== HANDOFF $rel ====="
+              $body = Get-Content $path -Raw
+              if ($rel -eq "CHANGELOG.md") { $body = $body.Substring(0, [Math]::Min(5000, $body.Length)) }
+              else { $body = $body.Substring(0, [Math]::Min(9000, $body.Length)) }
+              Write-Host $body
+            }
+          }
+          Write-Host "===== SELECTION FILE INDEX ====="
+          $files = Get-ChildItem (Join-Path $source "src") -Recurse -File | Where-Object { $_.Extension -in @(".svelte",".ts",".js") }
+          foreach ($f in $files) {
+            $text = Get-Content $f.FullName -Raw
+            if ($text -match '(?i)(selectedPartsByPane|selectedPartIds|paneSelected|selection.*pane|pane.*selection|dragSelect|selectionBox|select.*range|onpointerdown|onmousedown|ctrlKey)') {
+              Write-Host ("FILE " + $f.FullName.Substring($source.Length + 1))
+              $lines = Get-Content $f.FullName
+              $indices = @()
+              for ($i=0; $i -lt $lines.Length; $i++) {
+                if ($lines[$i] -match '(?i)(selectedPartsByPane|selectedPartIds|paneSelected|selection.*pane|pane.*selection|dragSelect|selectionBox|select.*range|onpointerdown|onmousedown|ctrlKey)') { $indices += $i }
+              }
+              $printed = [System.Collections.Generic.HashSet[int]]::new()
+              foreach ($idx in $indices) {
+                $start = [Math]::Max(0, $idx - 3)
+                $end = [Math]::Min($lines.Length - 1, $idx + 5)
+                for ($j=$start; $j -le $end; $j++) {
+                  if ($printed.Add($j)) { Write-Host ("{0}: {1}" -f ($j + 1), $lines[$j]) }
+                }
+                Write-Host "---"
+              }
+            }
+          }
+          Write-Host "===== END INSPECTION ====="

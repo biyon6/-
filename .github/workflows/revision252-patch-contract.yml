@@ -4,6 +4,7 @@ name: Verify LotPrompt backup/restore patch contracts
     paths:
       - ".github/scripts/patch-revision250-backup-restore-exit-snapshot.py"
       - ".github/scripts/patch-revision251-manual-backup-merge.py"
+      - ".github/scripts/patch-revision252-trigger-tab-name-part-save.py"
       - "scripts/check-revision252-patch-contract.py"
       - ".github/workflows/revision252-patch-contract.yml"
   workflow_dispatch:
@@ -24,8 +25,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Compile both patch generators
+      - name: Compile all patch generators
         run: |
-          python -m py_compile .github/scripts/patch-revision250-backup-restore-exit-snapshot.py .github/scripts/patch-revision251-manual-backup-merge.py scripts/check-revision252-patch-contract.py
+          python -m py_compile .github/scripts/patch-revision250-backup-restore-exit-snapshot.py .github/scripts/patch-revision251-manual-backup-merge.py .github/scripts/patch-revision252-trigger-tab-name-part-save.py scripts/check-revision252-patch-contract.py
       - name: Verify backup and Undo regression guards
         run: python scripts/check-revision252-patch-contract.py

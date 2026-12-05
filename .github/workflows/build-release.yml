@@ -324,6 +324,7 @@ jobs:
           - The build runs inherited Revision203–256 checks, frontend production build, Rust tests, and installer verification before publishing.
 
           Automated CI/build checks are not a manual interactive Windows GUI acceptance test.
+          '@ | Set-Content -LiteralPath $notes -Encoding utf8
           gh release view $tag --repo biyon6/- *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --clobber

@@ -101,7 +101,7 @@ insert = """\n  async function beginBackupRestoreConfirmation(){
     if(backupRestoreConfirmBusy||backupRestoreConfirmOpen)return;
     if(!isNativeApp()){error='バックアップ復元はWindowsデスクトップ版で利用できます';return;}
     try{
-      const path=await openDialog({multiple:false,directory:false,filters:[{name:'JSON Backup',extensions:['json']}]});
+      const path=await open({multiple:false,directory:false,filters:[{name:'JSON Backup',extensions:['json']}]});
       if(typeof path!=='string'||!path.trim())return;
       backupRestoreSourcePath=path;
       backupRestoreAction='restore';

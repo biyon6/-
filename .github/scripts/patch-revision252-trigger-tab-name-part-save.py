@@ -179,7 +179,7 @@ assert.ok(editor.includes("const wantsTabTitle=saveDialog==='positive-default'||
 assert.ok(editor.includes('promptTabVisibleTitle(positiveTab).trim()'));
 assert.ok(editor.includes("defaultAuxPartSaveName('negative',negativeTabs,activeNegativeTabId)"));
 assert.ok(editor.includes("defaultAuxPartSaveName('trigger',triggerTabs,activeTriggerTabId)"));
-assert.equal((rust.match(/target\\.name_pinned = false;/g) || []).length, 4);
+assert.equal((rust.match(/target\.name_pinned = false;/g) || []).length, 4);
 assert.ok(!rust.includes('if !target.name_pinned { target.name = caption.clone(); }'));
 assert.ok(!backend.includes('target.manualNameOverride!==true)target.name'));
 assert.ok(!backend.includes('namePinned'));
@@ -263,7 +263,7 @@ contract = replace_line_contains(contract, ["assert.match(caption, /return norma
     r"assert.match(caption, /return \{ \.\.\.tab, name: normalized, manualNameOverride: false, sourcePartName: null \} as T;/);",
     "Revision228 overwrite contract updated")
 contract = replace_line_contains(contract, ["assert.match(caption, ", "normalized && tab", "{ name: normalized"],
-    r"assert.match(caption, /\.\.\.(normalized \? \{ name: normalized, manualNameOverride: false \} : \{\}\)/);",
+    r"assert.ok(caption.includes('...(normalized ? { name: normalized, manualNameOverride: false } : {})'));",
     "Revision228 Positive overwrite contract updated")
 contract = replace_line_contains(contract, [r"assert.match(backend, /if\(overwriteCaption"],
     r"assert.match(backend, /if\(overwriteCaption\)\{target\.name=overwriteCaption;target\.manualNameOverride=false;\}/);",

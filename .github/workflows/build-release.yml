@@ -191,12 +191,17 @@ jobs:
             if ($checks.Count -lt 35) { throw "Expected the inherited Revision203-251 checks; found only $($checks.Count)." }
             if (-not ($checks -contains "check:revision250-backup-restore-exit-snapshot")) { throw "Revision250 restore/exit snapshot regression check is missing." }
             if (-not ($checks -contains "check:revision251-manual-backup-merge")) { throw "Revision251 full manual-save regression check is missing." }
+            $failures = @()
             foreach ($check in $checks) {
               Write-Host "RUN_REGRESSION_CHECK=$check"
               npm run $check
-              if ($LASTEXITCODE -ne 0) { throw "Regression check failed: $check (exit $LASTEXITCODE)" }
+              if ($LASTEXITCODE -ne 0) {
+                $failures += "$check (exit $LASTEXITCODE)"
+                Write-Host "REGRESSION_CHECK_FAILED=$check"
+              }
             }
             Write-Host "REVISION_REGRESSION_CHECK_COUNT=$($checks.Count)"
+            if ($failures.Count -gt 0) { throw ("Regression checks failed: " + ($failures -join "; ")) }
           } finally { Pop-Location }
 
       - name: Svelte/Vite production build

@@ -1,0 +1,31 @@
+name: Verify LotPrompt Revision250-252 patch contracts
+'on':
+  push:
+    paths:
+      - "salvage/patch-revision250-backup-restore-exit-snapshot.py"
+      - "salvage/patch-revision251-manual-backup-merge.py"
+      - "scripts/check-revision252-patch-contract.py"
+      - ".github/workflows/revision252-patch-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lotprompt-revision252-patch-contract
+  cancel-in-progress: true
+
+jobs:
+  patch-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile both patch generators
+        run: |
+          python -m py_compile salvage/patch-revision250-backup-restore-exit-snapshot.py salvage/patch-revision251-manual-backup-merge.py scripts/check-revision252-patch-contract.py
+      - name: Verify backup and Undo regression guards
+        run: python scripts/check-revision252-patch-contract.py

@@ -62,6 +62,19 @@ jobs:
           & "./.github/scripts/migrate-revision250-test-contracts.ps1" -SourcePath "$env:LOT_PROMPT_SOURCE"
           if ($LASTEXITCODE -ne 0) { throw "Revision250 regression-contract migration failed." }
 
+      - name: Diagnose failed restore-test migration without changing source
+        if: failure()
+        shell: bash
+        run: |
+          for f in scripts/check-revision244-durable-editor-state.mjs scripts/check-revision245-complete-backup-restore.mjs scripts/check-revision247-restore-and-popout-safety.mjs scripts/check-revision249-backup-flush-and-undo.mjs; do
+            echo "===== $f ====="
+            if [ -f "$LOT_PROMPT_SOURCE/$f" ]; then
+              grep -n -C 2 -E 'update_recovery_backup|window\.location\.reload|backup-restore-committed|import_backup|rolling backup|recovery persistence|Undo' "$LOT_PROMPT_SOURCE/$f" || true
+            else
+              echo "FILE MISSING"
+            fi
+          done
+
       - name: Apply Revision251
         run: |
           python salvage/patch-revision251-manual-backup-merge.py "$LOT_PROMPT_SOURCE"

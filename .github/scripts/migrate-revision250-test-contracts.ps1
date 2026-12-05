@@ -93,7 +93,20 @@ Replace-LineContaining $relative @("Undo control is intentionally located only b
 $t = Read-Source $relative
 $t = Replace-Once $t "const libraryRestore=library.slice(library.indexOf('async function importBackup()'),library.indexOf('async function loadCompleted('));" 'const libraryRestore=library.slice(library.indexOf("async function importBackup(sourcePath:string)"),library.indexOf("async function undoLastBackupRestore"));' "Revision249 Library restore slice"
 $t = Replace-Once $t "const editorImportStart=editor.indexOf('onImport={async()=>{');" 'const editorImportStart=editor.indexOf("onImport={async(sourcePath:string)=>{");' "Revision249 Editor restore slice"
-$t = Replace-Once $t "editor.indexOf('onImport={async()=>{')" 'editor.indexOf("onImport={async(sourcePath:string)=>{")' "Revision249 Undo slice"
+$undoStart = $t.IndexOf("const undoBlocks=[")
+if ($undoStart -lt 0) { throw "Revision249 Undo block could not be located." }
+$undoEnd = $t.IndexOf("];", $undoStart)
+if ($undoEnd -lt $undoStart) { throw "Revision249 Undo block terminator could not be located." }
+$undoLength = $undoEnd + 2 - $undoStart
+$undoBlock = $t.Substring($undoStart, $undoLength)
+$oldUndoAnchor = "onImport={async()=>{"
+$newUndoAnchor = "onImport={async(sourcePath:string)=>{"
+if ($undoBlock.Contains($oldUndoAnchor)) {
+    $undoBlock = $undoBlock.Replace($oldUndoAnchor, $newUndoAnchor)
+} elseif (-not $undoBlock.Contains($newUndoAnchor)) {
+    throw "Revision249 Undo slice anchor is neither old nor migrated inside its own block."
+}
+$t = $t.Substring(0, $undoStart) + $undoBlock + $t.Substring($undoEnd + 2)
 Write-Source $relative $t
 Replace-LineContaining $relative @("source.match(/window\.confirm","must have exactly one pre-import confirmation") 'assert.equal((source.match(/window\.confirm/g)||[]).length,0,name+" callback must not duplicate the custom modal confirmation");' "Revision249 callback modal count"
 Replace-LineContaining $relative @("source.indexOf('window.confirm')","confirmation must precede import") 'assert.ok(source.indexOf("import_backup")>=0 && source.indexOf("backup-restore-committed")>source.indexOf("import_backup"),name+" commits only after native import");' "Revision249 callback commit order"

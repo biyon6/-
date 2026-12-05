@@ -184,7 +184,7 @@ assert.ok(!rust.includes('if !target.name_pinned { target.name = caption.clone()
 assert.ok(!backend.includes('target.manualNameOverride!==true)target.name'));
 assert.ok(!backend.includes('namePinned'));
 assert.ok(!types.includes('namePinned'));
-assert.ok(css.includes('.trigger-field-actions {\\n  padding-left: 0 !important;\\n  border-left: 0 !important;'));
+assert.match(css, /\\.trigger-field-actions \\{\\s+padding-left: 0 !important;\\s+border-left: 0 !important;/);
 assert.ok(css.includes('button.set-panel-import:hover'));
 assert.ok(css.includes('.app-shell.library-shell .library-controls .secondary-actions > button.editor-open:hover'));
 assert.ok(css.includes('background-color: #1e232b !important;'));

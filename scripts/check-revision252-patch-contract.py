@@ -1,8 +1,8 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-patch250 = (root / "salvage/patch-revision250-backup-restore-exit-snapshot.py").read_text(encoding="utf-8")
-patch251 = (root / "salvage/patch-revision251-manual-backup-merge.py").read_text(encoding="utf-8")
+patch250 = (root / ".github/scripts/patch-revision250-backup-restore-exit-snapshot.py").read_text(encoding="utf-8")
+patch251 = (root / ".github/scripts/patch-revision251-manual-backup-merge.py").read_text(encoding="utf-8")
 
 required_250 = [
     'wrong_undo_guard = "revision250UndoInProgress = false;"',

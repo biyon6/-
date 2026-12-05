@@ -3,6 +3,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 patch250 = (root / ".github/scripts/patch-revision250-backup-restore-exit-snapshot.py").read_text(encoding="utf-8")
 patch251 = (root / ".github/scripts/patch-revision251-manual-backup-merge.py").read_text(encoding="utf-8")
+patch252 = (root / ".github/scripts/patch-revision252-trigger-tab-name-part-save.py").read_text(encoding="utf-8")
 
 required_250 = [
     'wrong_undo_guard = "revision250UndoInProgress = false;"',
@@ -31,4 +32,17 @@ for needle in required_251:
     if needle not in patch251:
         raise SystemExit(f"Revision251 regression contract is missing: {needle}")
 
-print("Revision252 static contract PASS: Undo guard reset, single confirmation path, explicit backup write, Exit snapshot, Mini content-only restore, all-window merge, and Library dark-control selectors.")
+required_252 = [
+    'target.namePinned=false;',
+    'target.name_pinned = false;',
+    'promptTabVisibleTitle(positiveTab).trim()',
+    "defaultAuxPartSaveName('trigger',triggerTabs,activeTriggerTabId)",
+    'border-left: 0 !important;',
+    'check:revision252-trigger-tab-name-part-save',
+    'selected-text names stay selection-based',
+]
+for needle in required_252:
+    if needle not in patch252:
+        raise SystemExit(f"Revision252 regression guard is missing: {needle}")
+
+print("Revision252 static contract PASS: backup/restore guards, legacy tab locks across native/frontend/mock paths, title-based part-save defaults, selection preservation, Trigger divider removal, and neutral Library toolbar states.")

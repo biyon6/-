@@ -108,6 +108,23 @@ const panel = readFileSync("src/lib/SettingsPanel.svelte", "utf8");
 const flow = readFileSync("src/lib/backupRestoreFlow.js", "utf8");
 assert.ok(editor.includes("onUndoRestore={undoLastBackupRestore}"), "Editor SettingsPanel uses the real undo handler");
 assert.ok(library.includes("onUndoRestore={undoLastBackupRestore}"), "Library SettingsPanel uses the real undo handler");
+
+const editorUndoStart = editor.indexOf("async function undoLastBackupRestore()");
+const editorUndoEnd = editor.indexOf("const physicalWindowLabel", editorUndoStart);
+assert.ok(editorUndoStart >= 0 && editorUndoEnd > editorUndoStart, "Editor Undo handler must be uniquely locatable before physical-window routing");
+const editorUndo = editor.slice(editorUndoStart, editorUndoEnd);
+assert.ok(!editorUndo.includes("revision250UndoInProgress"), "Editor Undo must not reset an undeclared/different guard");
+assert.ok(editorUndo.includes("settingsBackupRestoreInProgress = false") || editorUndo.includes("settingsBackupRestoreInProgress=false"), "Editor Undo must release the same guard it acquires on success, cancel, and error");
+assert.ok(!editorUndo.includes("window.confirm"), "the shared SettingsPanel modal must be the only Undo confirmation");
+assert.ok(editorUndo.includes("contentOnly"), "Mini-mode Undo must restore content without importing presentation state");
+assert.ok(!editorUndo.includes("update_recovery_backup"), "Undo must not overwrite the rolling recovery backup file");
+
+const libraryUndoStart = library.indexOf("async function undoLastBackupRestore()");
+const libraryUndoEnd = library.indexOf("async function loadCompleted(", libraryUndoStart);
+assert.ok(libraryUndoStart >= 0 && libraryUndoEnd > libraryUndoStart, "Library Undo handler must be uniquely locatable");
+const libraryUndo = library.slice(libraryUndoStart, libraryUndoEnd);
+assert.ok(!libraryUndo.includes("window.confirm"), "Library Undo must use the shared confirmation modal exactly once");
+assert.ok(!libraryUndo.includes("update_recovery_backup"), "Library Undo must not overwrite the rolling recovery backup file");
 assert.ok(panel.includes("beginUndoRestoreConfirmation"), "undo button opens the shared confirmation");
 assert.ok(panel.includes("beginBackupRestoreConfirmation"), "restore button opens the shared confirmation");
 assert.ok(panel.includes("cancelBackupRestoreConfirmation"), "Cancel is wired to the no-mutation branch");

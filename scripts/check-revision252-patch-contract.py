@@ -33,7 +33,8 @@ for needle in required_251:
         raise SystemExit(f"Revision251 regression contract is missing: {needle}")
 
 required_252 = [
-    'target.namePinned=false;',
+    'target.manualNameOverride=false;',
+    "assert.ok(!types.includes('namePinned'));",
     'target.name_pinned = false;',
     'promptTabVisibleTitle(positiveTab).trim()',
     "defaultAuxPartSaveName('trigger',triggerTabs,activeTriggerTabId)",

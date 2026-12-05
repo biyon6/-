@@ -4,6 +4,7 @@ root = Path(__file__).resolve().parents[1]
 patch250 = (root / ".github/scripts/patch-revision250-backup-restore-exit-snapshot.py").read_text(encoding="utf-8")
 patch251 = (root / ".github/scripts/patch-revision251-manual-backup-merge.py").read_text(encoding="utf-8")
 patch252 = (root / ".github/scripts/patch-revision252-trigger-tab-name-part-save.py").read_text(encoding="utf-8")
+patch253 = (root / ".github/scripts/patch-revision253-neutral-aux-colors.py").read_text(encoding="utf-8")
 
 required_250 = [
     'wrong_undo_guard = "revision250UndoInProgress = false;"',
@@ -46,4 +47,19 @@ for needle in required_252:
     if needle not in patch252:
         raise SystemExit(f"Revision252 regression guard is missing: {needle}")
 
-print("Revision252 static contract PASS: backup/restore guards, legacy tab locks across native/frontend/mock paths, title-based part-save defaults, selection preservation, Trigger divider removal, and neutral Library toolbar states.")
+required_253 = [
+    'Revision253: use Negative as the neutral visual contract',
+    '.aux-fields-row > .lora-section:not(.expanded)',
+    '.aux-fields-row > .trigger-section:not(.expanded)',
+    'background: #20252d !important;',
+    'background: #2a313c !important;',
+    'button[aria-label="保管庫で一括登録"]',
+    '.app-shell .library-controls button.editor-open',
+    'check:revision253-neutral-aux-colors',
+    'docs/REVISION253-REGRESSION-LOG.md',
+]
+for needle in required_253:
+    if needle not in patch253:
+        raise SystemExit(f"Revision253 palette regression guard is missing: {needle}")
+
+print("Revision253 static contract PASS: inherited backup/restore guards, tab-name/part-save rules, Negative-based auxiliary palette, and per-control Library toolbar baselines.")

@@ -21,7 +21,10 @@ def replace_once(source, old, new, label):
 
 # A restore action must be gated by an explicit button in one custom confirmation
 # modal. Cancel never invokes the native import command.
-flow = r'''/** Execute a backup action only after the explicit confirmation button was chosen. */
+flow = r'''/**
+ * Execute a backup action only after the explicit confirmation button was chosen.
+ * @param {{ action: 'restore' | 'undo', confirmed: boolean, sourcePath: string | null, onRestore: (sourcePath: string) => Promise<void> | void, onUndo: () => Promise<void> | void }} options
+ */
 export async function executeConfirmedBackupAction({ action, confirmed, sourcePath, onRestore, onUndo }) {
   if (confirmed !== true) return false;
   if (action === 'restore') {
@@ -101,7 +104,7 @@ insert = """\n  async function beginBackupRestoreConfirmation(){
     if(backupRestoreConfirmBusy||backupRestoreConfirmOpen)return;
     if(!isNativeApp()){error='バックアップ復元はWindowsデスクトップ版で利用できます';return;}
     try{
-      const path=await open({multiple:false,directory:false,filters:[{name:'JSON Backup',extensions:['json']}]});
+      const path=await openDialog({multiple:false,directory:false,filters:[{name:'JSON Backup',extensions:['json']}]});
       if(typeof path!=='string'||!path.trim())return;
       backupRestoreSourcePath=path;
       backupRestoreAction='restore';
@@ -273,7 +276,7 @@ old_import = """} onImport={async()=>{
       const lockAcquired=await call<boolean>('try_begin_backup_restore',{});
       if(!lockAcquired)return;
       nativeRestoreLockHeld=true;
-      const path=await open({multiple:false,directory:false,filters:[{name:'JSON Backup',extensions:['json']}]});
+      const path=await openDialog({multiple:false,directory:false,filters:[{name:'JSON Backup',extensions:['json']}]});
       if(typeof path!=='string')return;
       const yes=window.confirm('現在のデータを選択したバックアップで置き換えます。復元しますか？');
       if(!yes)return;
@@ -352,7 +355,7 @@ library = replace_once(
       const lockAcquired=await call<boolean>('try_begin_backup_restore',{});
       if(!lockAcquired)return;
       nativeRestoreLockHeld=true;
-      const path=await open({multiple:false,directory:false,filters:[{name:'JSON Backup',extensions:['json']}]});
+      const path=await openDialog({multiple:false,directory:false,filters:[{name:'JSON Backup',extensions:['json']}]});
       if(typeof path!=='string')return;
       // The only confirmation: before import_backup performs any destructive change.
       const yes=window.confirm('現在の保管庫データを、選択したバックアップの内容に置き換えます。先に現在のデータをバックアップすることをおすすめします。復元しますか？');

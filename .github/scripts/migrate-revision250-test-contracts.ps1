@@ -93,7 +93,7 @@ Replace-LineContaining $relative @("Undo control is intentionally located only b
 $t = Read-Source $relative
 $t = Replace-Once $t "const libraryRestore=library.slice(library.indexOf('async function importBackup()'),library.indexOf('async function loadCompleted('));" 'const libraryRestore=library.slice(library.indexOf("async function importBackup(sourcePath:string)"),library.indexOf("async function undoLastBackupRestore"));' "Revision249 Library restore slice"
 $t = Replace-Once $t "const editorImportStart=editor.indexOf('onImport={async()=>{');" 'const editorImportStart=editor.indexOf("onImport={async(sourcePath:string)=>{");' "Revision249 Editor restore slice"
-$t = Replace-Once $t "const undoBlocks=[ editor.slice(editor.indexOf('async function undoLastBackupRestore()'),editor.indexOf('onImport={async()=>{')) ];" 'const undoBlocks=[ editor.slice(editor.indexOf("async function undoLastBackupRestore()"),editor.indexOf("onImport={async(sourcePath:string)=>{")) ];' "Revision249 Undo slice"
+$t = Replace-Once $t "editor.indexOf('onImport={async()=>{')" 'editor.indexOf("onImport={async(sourcePath:string)=>{")' "Revision249 Undo slice"
 Write-Source $relative $t
 Replace-LineContaining $relative @("source.match(/window\.confirm","must have exactly one pre-import confirmation") 'assert.equal((source.match(/window\.confirm/g)||[]).length,0,name+" callback must not duplicate the custom modal confirmation");' "Revision249 callback modal count"
 Replace-LineContaining $relative @("source.indexOf('window.confirm')","confirmation must precede import") 'assert.ok(source.indexOf("import_backup")>=0 && source.indexOf("backup-restore-committed")>source.indexOf("import_backup"),name+" commits only after native import");' "Revision249 callback commit order"

@@ -5,6 +5,7 @@ patch250 = (root / ".github/scripts/patch-revision250-backup-restore-exit-snapsh
 patch251 = (root / ".github/scripts/patch-revision251-manual-backup-merge.py").read_text(encoding="utf-8")
 patch252 = (root / ".github/scripts/patch-revision252-trigger-tab-name-part-save.py").read_text(encoding="utf-8")
 patch253 = (root / ".github/scripts/patch-revision253-neutral-aux-colors.py").read_text(encoding="utf-8")
+patch254 = (root / ".github/scripts/patch-revision254-pane-hierarchy-startup.py").read_text(encoding="utf-8")
 
 required_250 = [
     'wrong_undo_guard = "revision250UndoInProgress = false;"',
@@ -62,4 +63,17 @@ for needle in required_253:
     if needle not in patch253:
         raise SystemExit(f"Revision253 palette regression guard is missing: {needle}")
 
-print("Revision253 static contract PASS: inherited backup/restore guards, tab-name/part-save rules, Negative-based auxiliary palette, and per-control Library toolbar baselines.")
+required_254 = [
+    'resolvePaneLayoutRestoreSource',
+    'paneLayoutStorageKey',
+    'defaultPaneLayoutBackupStorageKey',
+    'check:revision254-pane-hierarchy-startup',
+    'docs/REVISION254-REGRESSION-LOG.md',
+    'restorePaneCountModeSelection();',
+    'restoreLibraryPaneLayout();',
+]
+for needle in required_254:
+    if needle not in patch254:
+        raise SystemExit(f"Revision254 startup hierarchy regression guard is missing: {needle}")
+
+print("Revision254 static contract PASS: backup/restore guards, tab naming, Negative-based editor colors, toolbar baselines, and active-layout pane hierarchy restoration.")

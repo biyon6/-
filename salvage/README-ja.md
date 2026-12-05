@@ -8,7 +8,7 @@
 - 修正： Revision250のパッチ生成後にも生成済み `Editor.svelte` を検査し、不一致した解除名を正しいガードへ正規化する。パッチ251の回帰テストで、Editorと保管庫のUndo配線、処理中フラグの取得・解除一致、Undoの二重 `window.confirm` 禁止、Miniの `contentOnly` 経路、ローリングバックアップの暗黙上書き禁止を検査する。
 - 既存仕様：復元確認は変更前に一度だけ表示。キャンセル時は `import_backup` を呼ばず、DB／表示内容を変更しない。「今すぐ更新」は明示操作時のみ書き込み、アプリ全体の終了時には全ウィンドウの最新状態を統合してバックアップ本体と履歴を保存する。Mini復元ではプロンプト等の中身のみ適用し、Mini／通常の配置・表示設定を取り込まない。
 - 完了条件：既存 Revision203–249テスト、追加された Revision250/251/252テスト、フロントエンドビルド、Rustテスト、EXE作成、終了・再起動後の実GUI検証のすべてが必要。ソースパッチのコミットのみを「修正完了」や「実機確認済み」と扱わない。
-- ベースソースは引き続き private `biyon6/LotPromptR172` の v0.3.217 / Revision249 完全ソース。`biyon6/-` はパッチ／ソース救出の作業先であり、元のリポジトリや過去リリースを置き換えない。
+- Revision249 のベースソースは2026-12-06にユーザーが公開作業リポジトリ `biyon6/-` のルートへアップロードした。ファイル名は `LotPrompt-v0.3.217-Revision249-CompleteSource.zip`、サイズは 51,658,854 bytes。元の private リリースは履歴上の出所として保持し、過去リリースを置き換えない。
 
 ## 含まれるファイル
 
@@ -47,3 +47,12 @@ Revision250のパッチはバージョン `0.3.217` の完全ソースを入力�
 - [Actions run 47535310901](https://github.com/biyon6/-/actions/runs/47535310901) で入れ子のZIPまで検査した。ルートの `LotPromptR172-main.zip` 直下にはアプリのソースツリーがないが、内部に完全ソースZIPが含まれる。そのうち `LotPrompt-v0.3.142-BulkDragGhost-Revision172-CompleteSource.zip` は `package.json`、`src/lib/Editor.svelte`、`src/lib/Library.svelte`、`src/lib/SettingsPanel.svelte`、`src-tauri/src/lib.rs` を持つ完全ソースで、バージョンは `0.3.142`。救出ZIPにはさらに `0.3.88`（Revision108）と `0.3.95`（Revision115）の完全ソース、および Revision163/164 のスナップショットがある。
 - 入れ子まで調べても、必要な `0.3.217`／Revision249 の完全ソースは見つからず、正確な `base/LotPrompt-v0.3.217-Revision249-CompleteSource.zip` も存在しない。検査結果は `ANY_ARCHIVE_CONTAINS_COMPLETE_VERSION_0_3_217_SOURCE=false`、`EXPECTED_REVISION249_BASE_PRESENT=false`。Revision172 以前のソースを Revision249 と偽って適用せず、バージョン番号だけを書き換えてビルドしない。
 - したがって、必要な正確なRevision249ソースを取得して既存のパッチ列へ適用するまでは、アプリのEXEを完成済みとして配布しない。これは作業完了の記録ではなく、再発防止のためのソース検査結果である。
+
+
+### 2026-12-06 — Revision249ソース受領・ビルド再開の記録
+
+- ユーザーが `LotPrompt-v0.3.217-Revision249-CompleteSource.zip` を公開作業リポジトリ `biyon6/-` のルートにアップロード。GitHub Contents API でファイル存在、ファイル名、サイズ 51,658,854 bytes を確認した。
+- Workflow [run 47535932206](https://github.com/biyon6/-/actions/runs/47535932206) は正確な v0.3.217 ベースを検出し、ZIP展開、Revision250パッチ構文検査、Revision250適用まで成功した。
+- 同runは回帰契約移行時に `Revision244 rolling backup expectation expected one obsolete assertion line, found 0` で停止。原因は、元ソース側に新しい期待行が既に存在するケースを移行スクリプトが失敗扱いしていたこと。旧行がない場合は期待する新行が一意に存在するときだけスキップし、旧行と新行が混在・重複する場合やどちらも存在しない場合は引き続きエラーにする、検証付き冪等処理へ修正した。
+- 防止策：回帰テスト移行はすでに修正済みの行を再変更しない。ただし想定外の形を成功扱いにしない。次の実行ではRevision251適用、全回帰チェック、フロントエンドビルド、Rustテスト、Windows NSIS EXE作成と公開後の資産読戻しまで通す。
+- 未完了条件：上記チェックとEXE作成が成功するまでは配布物を完成済みと扱わない。CIが成功しても実機GUI確認済みとは記載しない。

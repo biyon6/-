@@ -355,7 +355,7 @@ library = replace_once(
       const lockAcquired=await call<boolean>('try_begin_backup_restore',{});
       if(!lockAcquired)return;
       nativeRestoreLockHeld=true;
-      const path=await openDialog({multiple:false,directory:false,filters:[{name:'JSON Backup',extensions:['json']}]});
+      const path=await open({multiple:false,directory:false,filters:[{name:'JSON Backup',extensions:['json']}]});
       if(typeof path!=='string')return;
       // The only confirmation: before import_backup performs any destructive change.
       const yes=window.confirm('現在の保管庫データを、選択したバックアップの内容に置き換えます。先に現在のデータをバックアップすることをおすすめします。復元しますか？');

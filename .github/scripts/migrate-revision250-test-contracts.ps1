@@ -109,6 +109,13 @@ Replace-LineContaining $relative @("listen<{uiState?:Record<string,string>|null}
 
 # Revision249
 $relative = "scripts/check-revision249-backup-flush-and-undo.mjs"
+Replace-LineContaining $relative @("finalSnapshotWritten = await updateRecoveryBackup(true)") 'assert.ok(recovery.includes("saveRecoveryUiStateForWindowClose(currentWindow.label)"), "per-window close stages internal UI state");' "Revision249 per-window staging contract"
+Replace-LineContaining $relative @("if (finalSnapshotWritten !== true)") 'assert.ok(!recovery.includes("updateRecoveryBackup(true)"), "per-window close must not rewrite the external rolling backup");' "Revision249 external backup isolation"
+Replace-LineContaining $relative @("Final recovery backup failed; the window remains open") 'assert.ok(recovery.includes("Could not stage UI state for whole-app shutdown backup"), "window-close staging errors are logged without an unrelated restore confirmation");' "Revision249 close staging error handling"
+Replace-LineContaining $relative @("if (closeWithoutBackup)") 'assert.ok(recovery.includes("if (allowCloseAfterUiStage)"));' "Revision249 staged close guard"
+Replace-LineContaining $relative @("let allowCloseWithoutBackup = false;") 'assert.ok(recovery.includes("let allowCloseAfterUiStage = false;"));' "Revision249 staged-close state"
+Replace-LineContaining $relative @("if (allowCloseWithoutBackup)") 'assert.ok(recovery.includes("if (allowCloseAfterUiStage)"));' "Revision249 allow-close guard"
+Replace-LineContaining $relative @("allowCloseWithoutBackup = true;") 'assert.ok(recovery.includes("allowCloseAfterUiStage = true;"));' "Revision249 close dispatch guard"
 Replace-LineContaining $relative @("undo commits once") 'assert.ok(editor.includes("await emit(''backup-restore-committed'', { uiState: restoredUiState, contentOnly })"),"Undo commits once with physical Mini routing");' "Revision249 Undo commit event"
 Replace-LineContaining $relative @("undo flushes recovery before commit") 'assert.ok(!editor.includes("call<boolean>(''update_recovery_backup'', { uiState: restoredUiState, force: true })"),"Undo must not overwrite the rolling recovery file");' "Revision249 Undo external backup"
 Replace-LineContaining $relative @("panel.includes('onclick={onUndoRestore}')") 'assert.ok(panel.includes("onclick={beginUndoRestoreConfirmation}"));' "Revision249 Undo modal binding"

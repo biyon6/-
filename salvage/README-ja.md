@@ -44,6 +44,6 @@ Revision250のパッチはバージョン `0.3.217` の完全ソースを入力�
 
 ### ソース ZIP 実体確認の追記（2026-12-06）
 
-- [Actions run 47535178813](https://github.com/biyon6/-/actions/runs/47535178813) の実体検査で、ルートの `LotPromptR172-main.zip` は109エントリで、含まれるZIPは `LotPrompt-Salvage-2026-11-23.zip` と `LotPrompt-v0.3.142-BulkDragGhost-Revision172-CompleteSource.zip` の2つだった。ZIP内にアプリの `package.json`／`src`／`src-tauri` 一式はなく、完全なアプリソースとして使用できない。
-- 検査結果：`REPOSITORY_ZIP_CONTAINS_COMPLETE_APP_SOURCE=false`、`EXPECTED_REVISION249_BASE_PRESENT=false`。この結果を受け、同じZIPをRevision249ベースとして誤適用したり、バージョンだけ書き換えてビルドしたりしない。
+- [Actions run 47535310901](https://github.com/biyon6/-/actions/runs/47535310901) で入れ子のZIPまで検査した。ルートの `LotPromptR172-main.zip` 直下にはアプリのソースツリーがないが、内部に完全ソースZIPが含まれる。そのうち `LotPrompt-v0.3.142-BulkDragGhost-Revision172-CompleteSource.zip` は `package.json`、`src/lib/Editor.svelte`、`src/lib/Library.svelte`、`src/lib/SettingsPanel.svelte`、`src-tauri/src/lib.rs` を持つ完全ソースで、バージョンは `0.3.142`。救出ZIPにはさらに `0.3.88`（Revision108）と `0.3.95`（Revision115）の完全ソース、および Revision163/164 のスナップショットがある。
+- 入れ子まで調べても、必要な `0.3.217`／Revision249 の完全ソースは見つからず、正確な `base/LotPrompt-v0.3.217-Revision249-CompleteSource.zip` も存在しない。検査結果は `ANY_ARCHIVE_CONTAINS_COMPLETE_VERSION_0_3_217_SOURCE=false`、`EXPECTED_REVISION249_BASE_PRESENT=false`。Revision172 以前のソースを Revision249 と偽って適用せず、バージョン番号だけを書き換えてビルドしない。
 - したがって、必要な正確なRevision249ソースを取得して既存のパッチ列へ適用するまでは、アプリのEXEを完成済みとして配布しない。これは作業完了の記録ではなく、再発防止のためのソース検査結果である。

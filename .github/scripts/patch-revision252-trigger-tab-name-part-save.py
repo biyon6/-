@@ -262,7 +262,7 @@ contract = read(path)
 contract = replace_line_contains(contract, ["assert.match(caption, /return normalized"],
     r"assert.match(caption, /return \{ \.\.\.tab, name: normalized, manualNameOverride: false, sourcePartName: null \} as T;/);",
     "Revision228 overwrite contract updated")
-contract = replace_line_contains(contract, [r"assert.match(caption, /\.\.\.(normalized"],
+contract = replace_line_contains(contract, ["assert.match(caption, ", "normalized && tab", ".tab, name: normalized"],
     r"assert.match(caption, /\.\.\.(normalized \? \{ name: normalized, manualNameOverride: false \} : \{\}\)/);",
     "Revision228 Positive overwrite contract updated")
 contract = replace_line_contains(contract, [r"assert.match(backend, /if\(overwriteCaption"],
@@ -272,10 +272,10 @@ write(path, contract)
 
 path = "scripts/check-revision230-tab-rename-source-caption.mjs"
 contract = read(path)
-contract = replace_line_contains(contract, ["assert.match(caption, /normalized &&", r"\.\.\.tab"],
+contract = replace_line_contains(contract, ["assert.match(caption, ", "normalized && tab", ".tab, name: normalized"],
     r"assert.match(caption, /name: normalized, manualNameOverride: false, sourcePartName: null/);",
     "Revision230 auxiliary overwrite contract updated")
-contract = replace_line_contains(contract, ["assert.match(caption, /normalized &&", "{ name: normalized"],
+contract = replace_line_contains(contract, ["assert.match(caption, ", "normalized && tab", "{ name: normalized }"],
     r"assert.match(caption, /normalized \? \{ name: normalized, manualNameOverride: false \} : \{\}/);",
     "Revision230 Positive overwrite contract updated")
 contract = replace_line_contains(contract, [r"assert.match(backend, /if\(overwriteCaption"],

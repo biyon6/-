@@ -1,0 +1,116 @@
+'name: Salvage complete LotPrompt source Revision250-251
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/salvage-source-export.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lotprompt-source-salvage
+  cancel-in-progress: true
+
+jobs:
+  export-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download exact Revision249 complete source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/source-download" "$RUNNER_TEMP/source-extract"
+          gh release download v0.3.217 \
+            --repo biyon6/LotPromptR172 \
+            --pattern "LotPrompt-v0.3.217-Revision249-CompleteSource.zip" \
+            --dir "$RUNNER_TEMP/source-download"
+          unzip -q "$RUNNER_TEMP/source-download/LotPrompt-v0.3.217-Revision249-CompleteSource.zip" -d "$RUNNER_TEMP/source-extract"
+          candidate="$(find "$RUNNER_TEMP/source-extract" -type f -name package.json -not -path '*/node_modules/*' -print -quit)"
+          test -n "$candidate"
+          source_root="$(dirname "$candidate")"
+          python -c "import json,sys; p=json.load(open(sys.argv[1])); assert p['version']=='0.3.217',p['version']" "$source_root/package.json"
+          echo "LOT_PROMPT_SOURCE=$source_root" >> "$GITHUB_ENV"
+          echo "Base archive extracted from Revision249 release."
+
+      - name: Check patch syntax
+        run: |
+          python -m py_compile salvage/patch-revision250-backup-restore-exit-snapshot.py salvage/patch-revision251-manual-backup-merge.py
+
+      - name: Apply Revision250
+        run: |
+          python salvage/patch-revision250-backup-restore-exit-snapshot.py "$LOT_PROMPT_SOURCE"
+
+      - name: Migrate Revision250 regression contracts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          & "./.github/scripts/migrate-revision250-test-contracts.ps1" -SourcePath "$env:LOT_PROMPT_SOURCE"
+          if ($LASTEXITCODE -ne 0) { throw "Revision250 regression-contract migration failed." }
+
+      - name: Apply Revision251
+        run: |
+          python salvage/patch-revision251-manual-backup-merge.py "$LOT_PROMPT_SOURCE"
+
+      - name: Package patches, notes, and manifest
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $source = $env:LOT_PROMPT_SOURCE
+          $salvageDir = Join-Path $source "salvage"
+          New-Item -ItemType Directory -Path $salvageDir -Force | Out-Null
+          Copy-Item "salvage/patch-revision250-backup-restore-exit-snapshot.py" $salvageDir -Force
+          Copy-Item "salvage/patch-revision251-manual-backup-merge.py" $salvageDir -Force
+          Copy-Item "salvage/README-ja.md" $salvageDir -Force
+          Copy-Item "salvage/backupRestoreFlow.js" $salvageDir -Force
+          Copy-Item "salvage/manual-backup-merge-snippet.rs" $salvageDir -Force
+          Copy-Item "salvage/mini-mode-content-only-snippet.rs" $salvageDir -Force
+          $hash250 = (Get-FileHash "salvage/patch-revision250-backup-restore-exit-snapshot.py" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $hash251 = (Get-FileHash "salvage/patch-revision251-manual-backup-merge.py" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $manifest = @(
+            "LotPrompt complete-source export",
+            "Target version: 0.3.218 (Revision250 + Revision251)",
+            "Base: 0.3.217 (Revision249)",
+            "Revision250 patch SHA-256: $hash250",
+            "Revision251 patch SHA-256: $hash251",
+            "The two patches and Revision250 contract migration must complete before this source archive is created.",
+            "This ZIP contains source only. No successful frontend/Rust build or GUI runtime test is claimed."
+          ) -join [Environment]::NewLine
+          [System.IO.File]::WriteAllText((Join-Path $source "SOURCE-SALVAGE-MANIFEST.txt"), $manifest + [Environment]::NewLine, [System.Text.UTF8Encoding]::new($false))
+
+      - name: Verify source and create one ZIP
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $source = $env:LOT_PROMPT_SOURCE
+          $package = Get-Content (Join-Path $source "package.json") -Raw | ConvertFrom-Json
+          $tauri = Get-Content (Join-Path $source "src-tauri/tauri.conf.json") -Raw | ConvertFrom-Json
+          if ($package.version -ne "0.3.218" -or $tauri.version -ne "0.3.218") { throw "Version mismatch after patch." }
+          foreach ($f in @("src/lib/Editor.svelte","src/lib/Library.svelte","src/lib/SettingsPanel.svelte","src-tauri/src/lib.rs","salvage/patch-revision250-backup-restore-exit-snapshot.py","salvage/patch-revision251-manual-backup-merge.py","SOURCE-SALVAGE-MANIFEST.txt")) {
+            if (-not (Test-Path (Join-Path $source $f) -PathType Leaf)) { throw "Missing source file: $f" }
+          }
+          $out = Join-Path $env:RUNNER_TEMP "LotPrompt-v0.3.218-Revision250-251-CompleteSource.zip"
+          Compress-Archive -Path (Join-Path $source "*") -DestinationPath $out -CompressionLevel Optimal -Force
+          $verify = Join-Path $env:RUNNER_TEMP "source-zip-readback"
+          Expand-Archive -LiteralPath $out -DestinationPath $verify -Force
+          foreach ($f in @("package.json","src/lib/Editor.svelte","src-tauri/src/lib.rs","SOURCE-SALVAGE-MANIFEST.txt")) {
+            if (-not (Test-Path (Join-Path $verify $f) -PathType Leaf)) { throw "ZIP read-back failed: $f" }
+          }
+          Write-Host "ZIP=$out"
+          Write-Host "SIZE=$((Get-Item $out).Length)"
+          Get-FileHash $out -Algorithm SHA256 | Format-List
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LotPrompt-v0.3.218-Revision250-251-CompleteSource
+          path: ${{ runner.temp }}/LotPrompt-v0.3.218-Revision250-251-CompleteSource.zip
+          if-no-files-found: error
+          retention-days: 7

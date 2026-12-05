@@ -32,3 +32,12 @@ Revision250のパッチはバージョン `0.3.217` の完全ソースを入力�
 - これは**修正パッチのソース救出**であり、Revision250/251を適用済みの完全ソースZIPやビルド済みEXEではありません。
 - 復元前確認でキャンセルした場合にDB変更・復元イベントが一切起きないこと、Undoで実際に元へ戻ること、「今すぐ更新」で全入力ウィンドウのタブ内容が保存されること、アプリ全体の終了時に履歴が保存されること、Mini表示が崩れないことを実機で確認してから配布してください。
 - 過去の回帰検査や失敗記録を削除・無効化せず、既存のRevision203–249検査もすべて通してください。
+
+## 2026-12-06 — ソース配置確認・ビルド未完了の記録
+
+- 公開作業リポジトリ `biyon6/-` のルートに `LotPromptR172-main.zip`（55,570,294 bytes）が存在することを確認した。併せて `salvage/patch-revision250-backup-restore-exit-snapshot.py` と `salvage/patch-revision251-manual-backup-merge.py` が存在する。
+- ただし現行の `salvage-source-export.yml` が入力として要求するのは、`base/LotPrompt-v0.3.217-Revision249-CompleteSource.zip` という別のファイルである。ルート一覧にこの正確なパス／ファイル名のベース ZIP は存在しない。ルートの `LotPromptR172-main.zip` があることだけを、Revision249 の完全ソースを入力済み・パッチ適用済みと扱わない。
+- `biyon6/2` に存在する `image-renamer-main-main.zip`（1,762,074 bytes）は別アーカイブとして扱い、LotPrompt のベースソースと混同しない。
+- Revision250〜252の静的パッチ契約は [Actions run 47533739826](https://github.com/biyon6/-/actions/runs/47533739826) で成功したが、アプリ本体のビルド結果ではない。private `biyon6/LotPromptR172` のビルド run [47534159165](https://github.com/biyon6/LotPromptR172/actions/runs/47534159165) は再実行（attempt 2）後もジョブ開始ステップなしで失敗し、インストーラー／完成ソース ZIP は生成されていない。
+- よってこの時点では、ユーザー報告の復元確認キャンセル、Undo、今すぐ更新、終了時バックアップ、Miniの内容のみ復元、保管庫ボタン色の実機修正を「完了」と扱わない。配布済み EXE が修正済みであるとも記載しない。
+- 次の再開時は、正確な Revision249 ベースに Revision250→回帰契約移行→Revision251を適用し、生成された Editor の Undo ガード名が acquire/release で一致することを確認してから、Revision203〜252の全回帰テスト、frontend build、Rust tests、Windows installer/source ZIP、ZIP read-back、終了後の履歴保存、キャンセル時の無変更、Undo実動作、Mini表示保持を検証する。

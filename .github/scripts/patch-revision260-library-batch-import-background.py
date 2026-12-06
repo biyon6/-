@@ -74,6 +74,46 @@ new_css = r"""/* Revision260: match the neighboring Library icon controls in eac
 """
 write(css_path, css[:start].rstrip() + "\n\n" + new_css.strip() + "\n")
 
+
+# Update the inherited Revision259 test: keep its markup/action checks but do not preserve
+# the old incorrect assumption that a permanently filled background is the desired state.
+legacy_test_path = "scripts/check-revision259-library-batch-import-button.mjs"
+legacy_test = read(legacy_test_path)
+start_marker = "const marker='/* Revision259: keep the button immediately right of the Library bulk-process control dark.';"
+end_marker = "const wrongTargetBlock=block.includes('button.set-panel-import');\nassert.equal(wrongTargetBlock,false,'Revision259 must not style the separate Editor completed-set button');"
+if legacy_test.count(start_marker) != 1 or legacy_test.count(end_marker) != 1:
+    raise RuntimeError("Revision259 test contract changed; refusing an unsafe migration")
+start = legacy_test.index(start_marker)
+end = legacy_test.index(end_marker, start) + len(end_marker)
+replacement = r"""const marker260='/* Revision260: match the neighboring Library icon controls in each interaction state.';
+const start=css.lastIndexOf(marker260);
+assert.ok(start>=0,'Revision260 state-specific override must supersede Revision259');
+assert.equal(css.includes('/* Revision259: keep the button immediately right of the Library bulk-process control dark.'),false,'obsolete permanent-fill override must be removed');
+const block=css.slice(start).replace(/\/\*[\s\S]*?\*\//g,'');
+const rules=[...block.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+const targetRules=rules.filter(([,selector])=>selector.includes('button.batch-import-trigger'));
+assert.equal(targetRules.length,2,'Revision260 must explicitly define only idle and interactive state rule groups');
+const idle=targetRules.find(([,selectors])=>selectors.includes(':not(:hover)'));
+const interactive=targetRules.find(([,selectors])=>selectors.includes('button.batch-import-trigger:hover'));
+assert.ok(idle&&interactive,'idle and hover/focus states must be separated');
+for(const [,selectors,declarations] of targetRules){
+  for(const sel of selectors.split(',')) assert.ok(sel.trim().includes('button.batch-import-trigger'),'only the actual target may be affected');
+  assert.match(declarations,/background-image:\s*none\s*!important;/);
+}
+assert.match(idle[2],/background:\s*transparent\s*!important;/);
+assert.match(idle[2],/background-color:\s*transparent\s*!important;/);
+assert.match(interactive[2],/background:\s*#272e38\s*!important;/);
+assert.match(interactive[2],/background-color:\s*#272e38\s*!important;/);
+assert.ok(!/background(?:-color)?\s*:\s*#1e232b\s*!important/i.test(block),'permanent dark fill must not return');
+const wrongTargetBlock=block.includes('button.set-panel-import');
+assert.equal(wrongTargetBlock,false,'Revision260 must not style the separate Editor completed-set button');"""
+legacy_test = legacy_test[:start] + replacement + legacy_test[end:]
+legacy_test = legacy_test.replace(
+    "Revision259 PASS: exact Library toolbar target identified by DOM/order; background remains #1e232b across all states; neighboring actions and separate Editor control remain unchanged; dead-code checks pass.",
+    "Revision259 compatibility PASS: target markup/order and neighboring actions remain guarded; Revision260 now owns the corrected transparent/hover palette."
+)
+write(legacy_test_path, legacy_test)
+
 test = r'''import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';

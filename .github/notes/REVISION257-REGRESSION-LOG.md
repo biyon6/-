@@ -68,4 +68,17 @@ The first successful upload confirmed that the release asset name existed and re
 - **Existing behavior preserved:** The target's `onclick={()=>bulkImportOpen=true}` action and accessible name remain; the adjacent bulk-process and input-window-open handlers are checked unchanged. The distinct Editor-side `set-panel-import` control is left as a separate control.
 - **Regression guard:** `check:revision259-library-batch-import-button.mjs` checks the actual Library markup and control order, unique matching buttons, click handlers, the exact final selector and all background states, Editor control preservation, and the dead-code contract. This replaces checking a selector string in isolation with checks tied to the actual user-visible control.
 - **Dead-code audit / preservation:** The previously confirmed unreferenced `src/lib/miniControllerRouting.js` remains removed and runtime references remain absent. The obsolete `namePinned` path remains absent. The active `isSourceAutosaveEnabled` / `scheduleSourcePartAutosave` source-part autosave routines are deliberately kept; do not confuse them with the removed UI.
-- **Validation status at note update:** GitHub Actions run https://github.com/biyon6/-/actions/runs/47627497426 has passed inherited Revision203–249 and Revision250–259 regression checks, Svelte/Vite production build, and Rust unit tests. Windows NSIS packaging and remote EXE size/SHA-256 read-back are still running; the build is not considered delivered until those stages pass. Manual desktop mouse interaction has not been performed.
+## Final validation — v0.3.226 / Revision259
+
+- Successful build/release workflow: https://github.com/biyon6/-/actions/runs/47627497426
+- Regression checks: 56 checks passed, including `check:revision259-library-batch-import-button`. The gate requires at least 56 inherited Revision203–259 checks and explicitly requires Revision250 through Revision259 checks.
+- Svelte/Vite production build: passed; `svelte-check` reported 0 errors and 0 warnings.
+- Rust unit tests: passed, 34 passed and 0 failed.
+- Windows NSIS installer build: passed.
+- The workflow downloaded the published GitHub Release EXE and verified that byte size and SHA-256 match the staged installer exactly.
+- EXE: `Lot.Prompt_0.3.226_x64-setup.exe`; size `54,059,127` bytes.
+- SHA-256: `c0c8800af308ea64a876da5ea16c62a43ae52d8a486c81cf7db90dd9f6a9d14a`.
+- Release page: https://github.com/biyon6/-/releases/tag/v0.3.226
+- The Revision259 correction specifically targets Library.svelte's `.batch-import-trigger`, not the separate Editor `.set-panel-import` control; its real DOM placement and neighboring handlers are regression-tested.
+- Dead-code check: the unreferenced `miniControllerRouting.js` helper remains removed, the `namePinned` path remains absent, and active source-part autosave routines are retained.
+- Limitation: no manual desktop mouse-interaction acceptance test was performed. The exact source selector, markup/order, preserved actions, regression suite, production build, Rust tests, installer and remote asset integrity were verified by CI.

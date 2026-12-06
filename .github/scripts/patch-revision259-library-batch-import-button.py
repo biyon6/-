@@ -177,11 +177,22 @@ write(changelog_path, """## v0.3.226 — Revision259: correct Library toolbar bu
 prev258=read("docs/REVISION258-REGRESSION-LOG.md")
 if "Revision259 correction: the target is the Library toolbar button" in prev258:
     raise RuntimeError("Revision259 correction is already in Revision258 log")
-appendix="""\n\n## Revision259 correction: the target is the Library toolbar button\n\nThe user clarified that the target is the button immediately to the right of the Library's bulk-process control. The exact markup is \`button.batch-import-trigger\` in \`src/lib/Library.svelte\`, between \`button.bulk-replace-trigger\` and \`button.editor-open\`. Earlier revisions mistakenly treated the separate Editor-side \`button.set-panel-import\` as the target. Revision259 styles the Library button itself, checks DOM order, and leaves both neighboring handlers and the separate Editor control unchanged. The base \`.subtle-button:hover\` fill was \`#272f3a\`; the new state-specific override keeps the target's background \`#1e232b\` in all states.\n"""
+appendix="""
+
+## Revision259 correction: the target is the Library toolbar button
+
+The user clarified that the target is the button immediately to the right of the Library's bulk-process control. The exact markup is `button.batch-import-trigger` in `src/lib/Library.svelte`, between `button.bulk-replace-trigger` and `button.editor-open`. Earlier revisions mistakenly treated the separate Editor-side `button.set-panel-import` as the target. Revision259 styles the Library button itself, checks DOM order, and leaves both neighboring handlers and the separate Editor control unchanged. The base `.subtle-button:hover` fill was `#272f3a`; the new state-specific override keeps the target's background `#1e232b` in all states.
+"""
 write("docs/REVISION258-REGRESSION-LOG.md",prev258.rstrip()+appendix+"\n")
 prev257=read("docs/REVISION257-REGRESSION-LOG.md")
 if "Revision259 correction: wrong component was targeted" not in prev257:
-    write("docs/REVISION257-REGRESSION-LOG.md",prev257.rstrip()+"\n\n## Revision259 correction: wrong component was targeted\nThe prior v0.3.225 CSS fix targeted Editor.svelte's completed-set import control, not the Library toolbar button right of the bulk-process control. The correct control is \`Library.svelte .batch-import-trigger\`. Do not accept a fix until its selector is bound to the exact UI element and toolbar order is asserted by the regression test.\n")
+    addition257="""
+
+## Revision259 correction: wrong component was targeted
+The prior v0.3.225 CSS fix targeted Editor.svelte's completed-set import control, not the Library toolbar button right of the bulk-process control. The correct control is `Library.svelte .batch-import-trigger`. Do not accept a fix until its selector is bound to the exact UI element and toolbar order is asserted by the regression test.
+"""
+    write("docs/REVISION257-REGRESSION-LOG.md",prev257.rstrip()+addition257)
+
 topic="""# LotPrompt Revision259 regression log — actual Library toolbar import button
 
 ## Correct target

@@ -91,7 +91,7 @@ assert.ok(library.includes('onclick={openBulkReplaceDialog}'),'bulk-process acti
 const marker='/* Revision259: keep the button immediately right of the Library bulk-process control dark. */';
 const start=css.lastIndexOf(marker);
 assert.ok(start>=0,'Revision259 final target-specific override must exist');
-const block=plain.slice(plain.indexOf('*/',start)+2);
+const block=css.slice(start).replace(/\/\*[\s\S]*?\*\//g,'');
 const rules=[...block.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
 const targetRules=rules.filter(([,selector])=>selector.includes('button.batch-import-trigger'));
 assert.equal(targetRules.length,2,'only the rest and interaction rules for the target are appended');
@@ -159,11 +159,45 @@ changelog="""## v0.3.226 — Revision259: correct Library toolbar bulk-import bu
 - Run inherited Revision203–259 checks, frontend production build, Rust unit tests, Windows NSIS packaging, and remote release EXE byte-size/SHA-256 comparison before delivery.
 
 """
-changelog_path="CHANGELOG.md"; changelog=read(changelog_path)
-if "Revision259: correct Library toolbar bulk-import button" in changelog: raise RuntimeError("Revision259 changelog already exists")
-write(changelog_path,changelog.strip() and (changelog.replace(OLD,NEW,1) if changelog.startswith("##") else changelog))
-write(changelog_path,changelog_entry if False else changelog_path and (changelog if changelog.startswith("##") else changelog))
-# Prepend the new entry after already writing the preserved original log.
-write(changelog_path,changelog if changelog.startswith("##") else changelog)
-original=read(changelog_path)
-write(changelog_path,changelog_entry if False else changelog)
+changelog_path="CHANGELOG.md"
+changelog=read(changelog_path)
+if "Revision259: correct Library toolbar bulk-import button" in changelog:
+    raise RuntimeError("Revision259 changelog already exists")
+write(changelog_path,changelog_entry if False else """## v0.3.226 — Revision259: correct Library toolbar bulk-import button
+- Root cause of the repeated failure: earlier fixes targeted Editor.svelte's separate \`button.set-panel-import\` in the completed-set panel, not the button the user identified at the top-right of the Library toolbar.
+- The requested target is Library.svelte's \`button.batch-import-trigger\`, immediately to the right of \`button.bulk-replace-trigger\` and immediately left of \`button.editor-open\`.
+- Keep its background \`#1e232b\` in rest, hover, focus, focus-visible and active states. Preserve its import click action, accessible name, and the adjacent bulk-process/window-expand handlers. The unrelated Editor-side \`set-panel-import\` action is not restyled by this revision.
+- The CSS regression contract verifies actual markup and exact control order, not just a selector string. It checks all states, neighboring actions, the separate Editor action, and known removed-helper references.
+- Dead-code audit confirmed no references to removed legacy pin-name logic or \`miniControllerRouting.js\`; the unused helper remains deleted. Source-part autosave functions were retained because they remain live behavior, not dead code.
+- Run inherited Revision203–259 checks, frontend production build, Rust unit tests, Windows NSIS packaging, and remote release EXE byte-size/SHA-256 comparison before delivery.
+
+""" + changelog)
+
+# Keep chronological correction details in the prior handoff logs as well.
+prev258=read("docs/REVISION258-REGRESSION-LOG.md")
+if "Revision259 correction: the target is the Library toolbar button" in prev258:
+    raise RuntimeError("Revision259 correction is already in Revision258 log")
+appendix="""\n\n## Revision259 correction: the target is the Library toolbar button\n\nThe user clarified that the target is the button immediately to the right of the Library's bulk-process control. The exact markup is \`button.batch-import-trigger\` in \`src/lib/Library.svelte\`, between \`button.bulk-replace-trigger\` and \`button.editor-open\`. Earlier revisions mistakenly treated the separate Editor-side \`button.set-panel-import\` as the target. Revision259 styles the Library button itself, checks DOM order, and leaves both neighboring handlers and the separate Editor control unchanged. The base \`.subtle-button:hover\` fill was \`#272f3a\`; the new state-specific override keeps the target's background \`#1e232b\` in all states.\n"""
+write("docs/REVISION258-REGRESSION-LOG.md",prev258.rstrip()+appendix+"\n")
+prev257=read("docs/REVISION257-REGRESSION-LOG.md")
+if "Revision259 correction: wrong component was targeted" not in prev257:
+    write("docs/REVISION257-REGRESSION-LOG.md",prev257.rstrip()+"\n\n## Revision259 correction: wrong component was targeted\nThe prior v0.3.225 CSS fix targeted Editor.svelte's completed-set import control, not the Library toolbar button right of the bulk-process control. The correct control is \`Library.svelte .batch-import-trigger\`. Do not accept a fix until its selector is bound to the exact UI element and toolbar order is asserted by the regression test.\n")
+topic="""# LotPrompt Revision259 regression log — actual Library toolbar import button
+
+## Correct target
+In \`src/lib/Library.svelte\`, the target is \`button.batch-import-trigger\` with click action \`bulkImportOpen=true\`; it appears immediately after \`button.bulk-replace-trigger\` and before \`button.editor-open\`. The separate Editor-side \`button.set-panel-import\` is not the requested control.
+
+## Root cause
+Earlier revisions checked/styled \`Editor.svelte .set-panel-import\`; this was a different control. The actual Library toolbar button used the global \`.subtle-button:hover { background: #272f3a }\` rule and had no state override, so it still brightened on hover. Previous tests matched the wrong component and therefore gave false confidence.
+
+## Fix and non-regression boundary
+Revision259 adds a scoped override for only \`.app-shell.library-shell .library-controls .secondary-actions > button.batch-import-trigger\`. Rest, hover, focus, focus-visible and active states all use \`#1e232b\` for background/background-color with background-image disabled. Hover border/text feedback remains. The bulk-process handler, batch-import click handler, input-window-expand handler, and separate Editor-side set-panel-import action are unchanged.
+
+## Existing functionality and dead-code audit
+- Regression checks inspect the exact markup, class, click handlers, order of the three toolbar controls and all button background states.
+- Re-check confirms the deleted \`miniControllerRouting.js\` helper has no runtime references and removed legacy pin-name logic (\`namePinned\`) is absent.
+- Positive source-part autosave routines remain because they implement an active autosave-link feature; they are not the removed autosave button and must not be deleted.
+- CI must pass inherited Revision203–259 tests, frontend production build, Rust unit tests, Windows NSIS packaging and remote EXE size/SHA-256 verification.
+"""
+write("docs/REVISION259-REGRESSION-LOG.md",topic+"\n")
+print("Revision259 applied: actual Library toolbar batch-import button is targeted; full-state regression test and correction logs written.")

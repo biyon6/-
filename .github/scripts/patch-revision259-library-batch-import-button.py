@@ -88,7 +88,7 @@ assert.ok(library.slice(ti,ei).includes('onclick={()=>bulkImportOpen=true}'),'bu
 assert.ok(library.includes('aria-label="一括追加"'),'target accessible name is unchanged');
 assert.ok(library.includes('onclick={openPromptEditorWindowFromLibrary}'),'window-expand action is unchanged');
 assert.ok(library.includes('onclick={openBulkReplaceDialog}'),'bulk-process action is unchanged');
-const marker='/* Revision259: keep the button immediately right of the Library bulk-process control dark. */';
+const marker='/* Revision259: keep the button immediately right of the Library bulk-process control dark.';
 const start=css.lastIndexOf(marker);
 assert.ok(start>=0,'Revision259 final target-specific override must exist');
 const block=css.slice(start).replace(/\/\*[\s\S]*?\*\//g,'');
@@ -147,14 +147,17 @@ for f in (root/"src").rglob("*.svelte"):
     before=f.read_text(encoding="utf-8"); after=before.replace(OLD,NEW)
     if before!=after: write(f.relative_to(root).as_posix(),after)
 for f in (root/"scripts").glob("*.mjs"):
-    before=f.read_text(encoding="utf-8"); after=before.replace(OLD,NEW)
+    before=f.read_text(encoding="utf-8")
+    after=before.replace(OLD,NEW)
+    # Historical test regexes contain escaped periods (0\\.3\\.225), so migrate those too.
+    after=after.replace(re.escape(OLD), re.escape(NEW))
     if before!=after: write(f.relative_to(root).as_posix(),after)
 
 changelog="""## v0.3.226 — Revision259: correct Library toolbar bulk-import button
 - Root cause of the repeated failure: earlier fixes targeted Editor.svelte's separate \`button.set-panel-import\` in the completed-set panel, not the button the user identified at the top-right of the Library toolbar.
 - The requested target is Library.svelte's \`button.batch-import-trigger\`, immediately to the right of \`button.bulk-replace-trigger\` and immediately left of \`button.editor-open\`.
 - Keep its background \`#1e232b\` in rest, hover, focus, focus-visible and active states. Preserve its import click action, accessible name, and the adjacent bulk-process/window-expand handlers. The unrelated Editor-side \`set-panel-import\` action is not restyled by this revision.
-- The CSS regression contract verifies actual markup and exact control order, not just a selector string. It checks all states, neighboring actions, the separate Editor action, and known removed-helper references.
+- The CSS regression contract verifies actual markup and exact control order, not just a selector string. First CI run also caught legacy version assertions written with escaped decimal points and a same-line CSS-comment assumption; both test-maintenance issues are corrected before the next build. The check covers all states, neighboring actions, the separate Editor action, and known removed-helper references.
 - Dead-code audit confirmed no references to removed legacy pin-name logic or \`miniControllerRouting.js\`; the unused helper remains deleted. Source-part autosave functions were retained because they remain live behavior, not dead code.
 - Run inherited Revision203–259 checks, frontend production build, Rust unit tests, Windows NSIS packaging, and remote release EXE byte-size/SHA-256 comparison before delivery.
 
@@ -208,6 +211,7 @@ Revision259 adds a scoped override for only \`.app-shell.library-shell .library-
 - Regression checks inspect the exact markup, class, click handlers, order of the three toolbar controls and all button background states.
 - Re-check confirms the deleted \`miniControllerRouting.js\` helper has no runtime references and removed legacy pin-name logic (\`namePinned\`) is absent.
 - Positive source-part autosave routines remain because they implement an active autosave-link feature; they are not the removed autosave button and must not be deleted.
+- CI caught two test-contract maintenance issues on the first run: escaped old-version literals in historical regex assertions and a CSS comment marker expected to close on the same line. The patch now migrates escaped version strings as well as literal versions and checks the comment prefix. These were test failures; the actual target-specific CSS contract itself had not yet been accepted by the first run.
 - CI must pass inherited Revision203–259 tests, frontend production build, Rust unit tests, Windows NSIS packaging and remote EXE size/SHA-256 verification.
 """
 write("docs/REVISION259-REGRESSION-LOG.md",topic+"\n")

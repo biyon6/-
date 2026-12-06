@@ -176,6 +176,99 @@ console.log('Revision258 PASS: actual Editor-side control target, consistent dar
 '''
 write("scripts/check-revision258-toolbar-target-and-dead-code.mjs",test)
 
+# Migrate historical regression contracts that previously asserted obsolete CSS selectors.
+# These tests keep protecting their original behavior without requiring the dead .app-shell/aria-label selector.
+def replace_once(rel, old, new, label):
+    content = read(rel)
+    count = content.count(old)
+    if count != 1:
+        raise RuntimeError(f"{label}: expected exactly one old assertion, found {count}")
+    write(rel, content.replace(old, new, 1))
+
+replace_once(
+    "scripts/check-revision249-backup-flush-and-undo.mjs",
+    """for (const selector of [
+  'button[aria-label="保管庫で一括登録"]:hover',
+  '.editor-open:hover',
+  '.backup-restore-undo:hover'
+]) assert.ok(css.includes(selector),'missing direct visual-state selector: '+selector);""",
+    """for (const selector of [
+  '.editor-open:hover',
+  '.backup-restore-undo:hover'
+]) assert.ok(css.includes(selector),'missing direct visual-state selector: '+selector);
+assert.ok(editor.includes('class="set-panel-import"') && css.includes('button.set-panel-import:hover') && css.includes('background: #1e232b !important;'),
+  'Revision258 verifies the real Editor bulk-import control and its consistent background');""",
+    "Revision249 actual bulk-import target assertion",
+)
+replace_once(
+    "scripts/check-revision250-backup-restore-exit-snapshot.mjs",
+    "  '.app-shell button.set-panel-import:hover',",
+    "  'button.set-panel-import:hover',",
+    "Revision250 actual bulk-import target assertion",
+)
+replace_once(
+    "scripts/check-revision251-manual-backup-merge.mjs",
+    "assert.ok(css.includes('button[aria-label=\"保管庫で一括登録\"]:focus-visible'), \"bulk-register control is dark in focused/hover states\");",
+    "assert.ok(editor.includes('class=\"set-panel-import\"') && css.includes('button.set-panel-import:focus-visible') && css.includes('background: #1e232b !important;'), \"bulk-register control is dark in focused/hover states through the real Editor selector\");",
+    "Revision251 actual bulk-import target assertion",
+)
+
+# Preserve the Negative/LoRA/Trigger assertions in the old Revision253 test, but delegate toolbar styling to the DOM-aware contract.
+rel = "scripts/check-revision253-neutral-aux-colors.mjs"
+t = read(rel)
+start_marker = "assert.ok(revision253.includes('button[aria-label=\"保管庫で一括登録\"]'));"
+end_marker = "assert.ok(!revision253.includes('.positive-section'), 'keep Positive styling distinct');"
+start = t.find(start_marker)
+end = t.find(end_marker, start)
+if start < 0 or end < start:
+    raise RuntimeError("Revision253 obsolete toolbar assertion region could not be located")
+end += len(end_marker)
+replacement = """// Toolbar styling is asserted against the real Editor control in Revision258.
+const executableCss = css.replace(/\/\*[\s\S]*?\*\//g, '');
+assert.ok(executableCss.includes('button.set-panel-import:hover'), 'actual Editor-side selector is required');
+assert.ok(!executableCss.includes('aria-label="保管庫で一括登録"'), 'obsolete aria-label CSS selectors must remain removed');
+assert.ok(!revision253.includes('.positive-section'), 'keep Positive styling distinct');"""
+t = t[:start] + replacement + t[end:]
+write(rel, t)
+
+# Preserve Revision256's pane-title and input-window expand checks; reference the actual Editor-side button, not a rule scoped to another window.
+write("scripts/check-revision256-toolbar-hover-pane-title.mjs", r'''import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const read=(p)=>readFileSync(p,'utf8').replace(/\r\n?/g,'\n');
+const pkg=JSON.parse(read('package.json'));
+const css=read('src/app.css');
+const editor=read('src/lib/Editor.svelte');
+const library=read('src/lib/Library.svelte');
+assert.equal(pkg.version,'0.3.225');
+assert.ok(editor.includes('class="set-panel-import"')&&css.includes('button.set-panel-import:hover'), 'bulk-register styling targets the real Editor control');
+assert.ok(css.includes('button.set-panel-import:focus-visible')&&css.includes('background: #1e232b !important;'), 'bulk-register remains dark in keyboard focus');
+assert.ok(library.includes('onclick={openPromptEditorWindowFromLibrary}'), 'the window-open click action remains unchanged');
+assert.ok(library.includes('class="subtle-button compact batch-import-trigger" onclick={()=>bulkImportOpen=true} aria-label="一括追加"'), 'the adjacent bulk-add click action remains unchanged');
+assert.ok(library.includes('$: paneCategoryPathsById = Object.fromEntries(libraryPanes.map(pane => ['), 'the pane category path remains reactive to loaded categories');
+assert.ok(library.includes("paneCategoryPathsById[pane.id]?.[paneCategoryPathsById[pane.id].length-1]?.name??'すべてのパーツ'"), 'pane title reads the active leaf from the reactive category path');
+assert.ok(!library.includes("(paneCategory(pane.id)?.name??'すべてのパーツ')"), 'avoid hidden dependency in the pane title template');
+assert.ok(library.includes('restorePaneCountModeSelection();\n      restoreLibraryPaneLayout();'), 'mode snapshot restoration order remains intact');
+assert.ok(library.includes('resolvePaneLayoutRestoreSource(compactMode,window.localStorage.getItem(paneLayoutStorageKey),window.localStorage.getItem(defaultPaneLayoutBackupStorageKey),window.localStorage.getItem(compactPaneLayoutStorageKey))'), 'active layout source retains priority over stale backup');
+console.log('Revision256 compatibility PASS: real bulk-register target, neighboring bulk-add and window-open handlers, and reactive pane-title restore behavior remain guarded.');
+''')
+
+# Revision257 describes the historical patch; after Revision258 consolidates CSS, its test must check the current invariant rather than obsolete comments/scopes.
+write("scripts/check-revision257-bulk-register-background.mjs", r'''import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const read=(p)=>readFileSync(p,'utf8');
+const pkg=JSON.parse(read('package.json'));
+const css=read('src/app.css');
+const plain=css.replace(/\/\*[\s\S]*?\*\//g,'');
+const editor=read('src/lib/Editor.svelte');
+assert.equal(pkg.version,'0.3.225');
+assert.ok(editor.includes('class="set-panel-import"')&&plain.includes('button.set-panel-import:hover'), 'the current component-aware selector replaces the older R257 wrapper assumption');
+assert.ok(plain.includes('button.set-panel-import:focus-visible')&&plain.includes('background: #1e232b !important;')&&plain.includes('background-color: #1e232b !important;'), 'bulk-register background must remain dark in active states');
+assert.ok(!plain.includes('button[aria-label="保管庫で一括登録"]'), 'deprecated selector is removed after DOM target correction');
+assert.ok(pkg.scripts['check:revision258-toolbar-target-and-dead-code'], 'DOM-aware replacement contract must be registered');
+console.log('Revision257 compatibility PASS: the historical background requirement is enforced by the actual target rules and the Revision258 contract.');
+''')
+
+
 # Bump metadata, with strict guards against editing an unexpected baseline.
 p=json.loads(read("package.json"))
 if p.get("version")!=OLD: raise RuntimeError(f"Expected package {OLD}, got {p.get('version')}")
@@ -213,7 +306,9 @@ change="""## v0.3.225 — Revision258: fix the actual bulk-import target and rem
 - Remove duplicate/contradictory selector arms for the control; preserve styles for unrelated controls and leave the neighboring 一括追加 and input-window expand actions unchanged.
 - Delete the verified unreferenced src/lib/miniControllerRouting.js; the active multi-slot miniControllerPartnerWindow implementation remains.
 - Root cause: previous CSS was scoped under .app-shell, but the actual button lives inside .editor-shell. Previous tests checked CSS text, not whether it matched the rendered control. The new test verifies both DOM markup and selector targeting.
+- The first Revision258 CI run revealed six inherited tests that still required the obsolete selectors or expected the old CSS blocks to remain last. Revision258 migrates only those visual assertions to the actual DOM target while preserving their unrelated backup/restore, field-color, neighboring-control and startup-title checks.
 - Prevention: check:revision258-toolbar-target-and-dead-code covers button/action identity, uniform background, retained text/border hover response, unchanged neighboring handlers, CSS consolidation, and dead-code removal. Run inherited Revision203–258 tests, production build, Rust tests and remote installer size/SHA-256 comparison before publishing.
+- CI migration finding: the initial Revision258 run exposed six historical test assertions that pinned old .app-shell/aria-label selector text or required Revision256/257 CSS blocks to remain the final CSS rules. Those assertions are updated to verify the real Editor-side selector, and tests retain their original non-toolbar checks. The DOM-aware Revision258 contract is the authoritative target/background/dead-code regression test.
 
 """
 changelog=read("CHANGELOG.md")

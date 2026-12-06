@@ -1,3 +1,4 @@
+# Revision258 validation: patch target is verified against Editor.svelte before changing CSS.
 from pathlib import Path
 import json, re, sys, tomllib
 root=Path(sys.argv[1]); OLD="0.3.224"; NEW="0.3.225"

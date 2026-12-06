@@ -102,7 +102,7 @@ const rules=[...block.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
 const targetRules=rules.filter(([,selector])=>selector.includes('button.batch-import-trigger'));
 assert.equal(targetRules.length,2,'only idle and interaction rule groups may be appended');
 const idle=targetRules.find(([,selectors])=>selectors.includes(':not(:hover)'));
-const interactive=targetRules.find(([,selectors])=>selectors.includes(':hover'));
+const interactive=targetRules.find(([,selectors])=>selectors.includes('button.batch-import-trigger:hover'));
 assert.ok(idle&&interactive,'idle and hover/focus rules must be explicit');
 for(const [,selectors,declarations] of targetRules){
   for(const sel of selectors.split(',')) assert.ok(sel.trim().includes('button.batch-import-trigger'),'only the target control may be affected');

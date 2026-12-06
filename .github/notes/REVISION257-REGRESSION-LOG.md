@@ -20,3 +20,17 @@ The first CI run stopped inside the new test before evaluating the CSS state rul
 
 ## Release asset read-back integrity
 The first successful upload confirmed that the release asset name existed and recorded the staged EXE's local SHA-256, but did not download the public release asset to compare its bytes. The release gate is being strengthened to download the published EXE, compare exact byte size and SHA-256 with the staged build, and fail on any mismatch. Do not call a local hash alone a verified remote hash.
+
+## Final validation — v0.3.224 / Revision257
+- Successful GitHub Actions run: https://github.com/biyon6/-/actions/runs/47614432317
+- Revision regression checks: 54 passed, including `check:revision257-bulk-register-background`.
+- Svelte/Vite production build: passed (0 Svelte errors, 0 warnings in the logged check).
+- Rust unit tests: passed.
+- Windows NSIS installer: passed.
+- The workflow downloaded the published release EXE from GitHub Releases and compared its byte size and SHA-256 with the staged build. Both matched exactly.
+- Published file: `Lot.Prompt_0.3.224_x64-setup.exe`
+- Exact size of local build and downloaded release: `54,064,171` bytes.
+- SHA-256 of local build and downloaded release: `28107fd690f5fa8a49171193f7b19a32a3acdd513051616db21268188db903d4`.
+- Release page: https://github.com/biyon6/-/releases/tag/v0.3.224
+- Limitation: no manual mouse-interaction acceptance test was performed on a Windows desktop; the background consistency is guarded by CSS-source regression tests and the CI build.
+

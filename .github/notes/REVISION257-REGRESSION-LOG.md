@@ -34,3 +34,13 @@ The first successful upload confirmed that the release asset name existed and re
 - Release page: https://github.com/biyon6/-/releases/tag/v0.3.224
 - Initial CI failure cause and fix: the test expected a CSS comment to close on one line even though it spanned multiple lines. The test anchor was corrected and the cause was documented. No failed run's EXE was treated as the delivered build.
 - Limitation: no manual mouse-interaction acceptance test was performed on a Windows desktop; the background consistency is covered by CSS-source regression tests and CI.
+
+## Revision258 correction: actual target and dead-code audit
+
+- **Corrected root cause:** the button being changed is not under `.app-shell`. The actual `保管庫・一括登録` control is `button.set-panel-import` in `src/lib/Editor.svelte`, within `.editor-shell`. Several earlier CSS rules were scoped to `.app-shell`, and the prior regression test checked only for selector text, not whether that selector matched the real component. This is why a patch could report success without fixing the visible control.
+- **CSS cleanup:** Revision258 removes the old/duplicate `.set-panel-import` and stale bulk-import aria-label selector arms, preserving selectors for unrelated controls. It then leaves exactly two global rules for `button.set-panel-import`. The background and background-color stay `#1e232b` in rest, hover, focus, focus-visible and active states. Hover text and border feedback remain.
+- **Existing-function preservation:** the Library `一括追加` and `入力ウィンドウを開く` click handlers are explicitly checked and not rewritten. The bulk import handler, autosave, tabs, backup/restore, cross-pane selection and multi-slot routing are not changed.
+- **Dead-code audit:** `src/lib/miniControllerRouting.js` was confirmed absent from the static runtime import graph and had no runtime reference. Its helper only handled the original first window pair; the active `miniControllerPartnerWindow` in Editor.svelte supports the current multi-slot routing. Only that unused file was removed.
+- **New regression guard:** `check:revision258-toolbar-target-and-dead-code` connects actual markup to the CSS rules and checks neighboring actions, states, removal of duplicate selector rules and removal of the unused helper. It no longer treats a standalone CSS string as proof that a fix reaches the user-visible element.
+- **Build gate:** all Revision203–258 checks, frontend production build, Rust tests, Windows NSIS build, and downloaded release EXE size/SHA-256 comparison must pass before delivery.
+

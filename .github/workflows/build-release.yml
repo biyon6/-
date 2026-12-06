@@ -1,4 +1,5 @@
 name: Build and publish LotPrompt v0.3.224 (Revision250-257)
+# Revision257 validation rerun: test now matches the multi-line CSS comment prefix.
 
 'on':
   push:

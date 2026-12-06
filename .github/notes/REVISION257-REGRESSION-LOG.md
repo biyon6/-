@@ -44,3 +44,17 @@ The first successful upload confirmed that the release asset name existed and re
 - **New regression guard:** `check:revision258-toolbar-target-and-dead-code` connects actual markup to the CSS rules and checks neighboring actions, states, removal of duplicate selector rules and removal of the unused helper. It no longer treats a standalone CSS string as proof that a fix reaches the user-visible element.
 - **Build gate:** all Revision203–258 checks, frontend production build, Rust tests, Windows NSIS build, and downloaded release EXE size/SHA-256 comparison must pass before delivery.
 
+## Final validation — v0.3.225 / Revision258
+- Successful build/release workflow: https://github.com/biyon6/-/actions/runs/47622823535
+- Version: Lot.Prompt v0.3.225 (Revision250–258).
+- Regression checks: 55 passed, including the DOM-aware Revision258 test. The old toolbar-related checks now validate the actual Editor button while retaining their original backup/restore, field-color, neighboring-button and startup-title checks.
+- Svelte/Vite production build: passed; `svelte-check` reported 0 errors and 0 warnings.
+- Rust unit tests and Windows NSIS installer build: passed.
+- Release EXE downloaded from GitHub Releases and compared with the locally staged build. Byte size and SHA-256 match exactly.
+- EXE: `Lot.Prompt_0.3.225_x64-setup.exe`; size `54,056,089` bytes.
+- SHA-256: `32f866eaf9c67ef80d37c56ff69ce637cc1e4624d40f6d1e490677dad658e705`.
+- Release page: https://github.com/biyon6/-/releases/tag/v0.3.225
+- CI failure corrected before final release: six inherited checks were tied to obsolete CSS selectors or required historic duplicate override blocks. The tests now check the actual `button.set-panel-import` markup/global CSS contract, with non-toolbar feature checks preserved. The correction and prevention are documented in Revision258's generated changelog and regression log.
+- Dead-code audit: removed unreferenced `src/lib/miniControllerRouting.js`; retained the live multi-slot `miniControllerPartnerWindow` implementation and verified there are no runtime references to the deleted helper.
+- Limitation: no manual desktop mouse-interaction acceptance test was performed; the corrected selector, all-state background, preserved handlers, regression suite, and release bytes were validated by CI.
+

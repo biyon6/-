@@ -14,3 +14,6 @@ The generated complete-source package adds scripts/check-revision257-bulk-regist
 
 ## Release gate
 Run all inherited Revision203–257 regression checks, Svelte/Vite production build, Rust unit tests, Windows NSIS build, installer size/SHA-256 verification and release-asset read-back. CI checks do not replace a manual interactive GUI check; do not claim manual testing unless it is actually performed.
+
+## CI test-contract correction
+The first CI run stopped inside the new test before evaluating the CSS state rules: the stylesheet comment continued onto the next line, while the test required a same-line closing delimiter. This was a test marker mismatch, not an application CSS failure. The assertion now matches the exact comment prefix and then proceeds to verify all hover/focus/active backgrounds. The failed run was not published; a new build is triggered from the corrected test.

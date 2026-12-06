@@ -13,9 +13,7 @@ name: Build and publish LotPrompt v0.3.224 (Revision250-257)
       - ".github/scripts/patch-revision255-library-cross-pane-drag-selection.py"
       - ".github/scripts/patch-revision256-toolbar-hover-pane-title.py"
       - ".github/scripts/patch-revision257-bulk-register-background.py"
-      - ".github/notes/REVISION257-REGRESSION-LOG.md"
       - ".github/scripts/migrate-revision250-test-contracts.ps1"
-      - ".github/workflows/build-release.yml"
   workflow_dispatch:
 
 permissions:

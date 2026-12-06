@@ -345,6 +345,22 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Could not publish the verified installer release." }
           }
           $release = gh release view $tag --repo biyon6/- --json url,assets | ConvertFrom-Json
-          if (-not ($release.assets | Where-Object { $_.name -eq "Lot.Prompt_0.3.224_x64-setup.exe" })) { throw "Release installer asset read-back failed." }
+          $publishedAsset = $release.assets | Where-Object { $_.name -eq "Lot.Prompt_0.3.224_x64-setup.exe" } | Select-Object -First 1
+          if (-not $publishedAsset) { throw "Release installer asset read-back failed." }
+
+          # Verify the bytes actually served by GitHub Releases, not just the staged local EXE.
+          $readbackDir = Join-Path $env:RUNNER_TEMP "release-asset-readback"
+          New-Item -ItemType Directory -Path $readbackDir -Force | Out-Null
+          gh release download $tag --repo biyon6/- --pattern "Lot.Prompt_0.3.224_x64-setup.exe" --dir $readbackDir
+          if ($LASTEXITCODE -ne 0) { throw "Could not download the published installer for byte-for-byte verification." }
+          $downloadedExe = Join-Path $readbackDir "Lot.Prompt_0.3.224_x64-setup.exe"
+          if (-not (Test-Path -LiteralPath $downloadedExe -PathType Leaf)) { throw "Downloaded release installer is missing." }
+          $localSize = (Get-Item -LiteralPath $env:LOT_PROMPT_RELEASE_EXE).Length
+          $remoteSize = (Get-Item -LiteralPath $downloadedExe).Length
+          if ($remoteSize -ne $localSize) { throw "Release EXE size mismatch: local=$localSize downloaded=$remoteSize" }
+          $remoteHash = (Get-FileHash -LiteralPath $downloadedExe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($remoteHash -ne $env:LOT_PROMPT_RELEASE_EXE_SHA256) { throw "Release EXE SHA-256 mismatch: local=$env:LOT_PROMPT_RELEASE_EXE_SHA256 downloaded=$remoteHash" }
+          Write-Host "VERIFIED_RELEASE_ASSET_SIZE=$remoteSize"
+          Write-Host "VERIFIED_RELEASE_ASSET_SHA256=$remoteHash"
           Write-Host "VERIFIED_INSTALLER_URL=$($release.url)"
-          Write-Host "VERIFIED_INSTALLER_SHA256=$env:LOT_PROMPT_RELEASE_EXE_SHA256"
+          Write-Host "VERIFIED_INSTALLER_SHA256=$remoteHash"

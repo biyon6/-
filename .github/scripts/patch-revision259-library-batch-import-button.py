@@ -163,7 +163,7 @@ changelog_path="CHANGELOG.md"
 changelog=read(changelog_path)
 if "Revision259: correct Library toolbar bulk-import button" in changelog:
     raise RuntimeError("Revision259 changelog already exists")
-write(changelog_path,changelog_entry if False else """## v0.3.226 — Revision259: correct Library toolbar bulk-import button
+write(changelog_path, """## v0.3.226 — Revision259: correct Library toolbar bulk-import button
 - Root cause of the repeated failure: earlier fixes targeted Editor.svelte's separate \`button.set-panel-import\` in the completed-set panel, not the button the user identified at the top-right of the Library toolbar.
 - The requested target is Library.svelte's \`button.batch-import-trigger\`, immediately to the right of \`button.bulk-replace-trigger\` and immediately left of \`button.editor-open\`.
 - Keep its background \`#1e232b\` in rest, hover, focus, focus-visible and active states. Preserve its import click action, accessible name, and the adjacent bulk-process/window-expand handlers. The unrelated Editor-side \`set-panel-import\` action is not restyled by this revision.

@@ -1,0 +1,16 @@
+# LotPrompt handoff / regression note — v0.3.224 Revision257
+
+## Scope
+Fix only the 保管庫 top-right 一括登録 background so it matches the adjacent 一括追加 button. Keep the click action, button sizing/position, text and border feedback, the adjacent 一括追加 and 前面固定 controls, editor-open behavior, startup pane title, and existing save/restore/selection/tab behavior unchanged.
+
+## Cause
+Revision256 used background #1e232b at rest but #272f3a during hover/focus/active. This difference made 一括登録 look brighter than its neighboring button. The Revision256 regression test treated the brighter hover fill as expected, so it did not catch the user's requirement for a consistent background.
+
+## Fix
+Revision257 appends a final override targeting both .set-panel-import and aria-label="保管庫で一括登録"; background/background-color remain #1e232b and background-image is disabled for rest, hover, focus, focus-visible, active and not-hover states. Existing foreground/border interaction feedback remains. No neighboring controls are repainted.
+
+## Prevention
+The generated complete-source package adds scripts/check-revision257-bulk-register-background.mjs and the npm command check:revision257-bulk-register-background. The test checks the final override, all supported states, the exact color, absence of #272f3a in the final override, and that adjacent controls are untouched. The generated changelog and cumulative Revision252/253/256 logs carry the root cause and prevention rule.
+
+## Release gate
+Run all inherited Revision203–257 regression checks, Svelte/Vite production build, Rust unit tests, Windows NSIS build, installer size/SHA-256 verification and release-asset read-back. CI checks do not replace a manual interactive GUI check; do not claim manual testing unless it is actually performed.

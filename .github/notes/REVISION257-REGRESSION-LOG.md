@@ -17,3 +17,6 @@ Run all inherited Revision203–257 regression checks, Svelte/Vite production bu
 
 ## CI test-contract correction
 The first CI run stopped inside the new test before evaluating the CSS state rules: the stylesheet comment continued onto the next line, while the test required a same-line closing delimiter. This was a test marker mismatch, not an application CSS failure. The assertion now matches the exact comment prefix and then proceeds to verify all hover/focus/active backgrounds. The failed run was not published; a new build is triggered from the corrected test.
+
+## Release asset read-back integrity
+The first successful upload confirmed that the release asset name existed and recorded the staged EXE's local SHA-256, but did not download the public release asset to compare its bytes. The release gate is being strengthened to download the published EXE, compare exact byte size and SHA-256 with the staged build, and fail on any mismatch. Do not call a local hash alone a verified remote hash.

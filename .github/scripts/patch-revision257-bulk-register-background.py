@@ -252,7 +252,7 @@ Revision256 defined #1e232b at rest but #272f3a for hover/focus/focus-visible/ac
 - Added scripts/check-revision257-bulk-register-background.mjs and the npm command check:revision257-bulk-register-background.
 - The test asserts that the final override is last, both class and aria-label selectors cover each state, all backgrounds remain #1e232b, #272f3a is absent from the final override, and adjacent controls are not targeted.
 - Updated CHANGELOG.md and the cumulative Revision252, Revision253 and Revision256 regression logs.
-- Release workflow must run all inherited Revision203–257 checks, Svelte/Vite production build, Rust unit tests, Windows NSIS packaging and installer read-back before publishing.
+- Release workflow must run all inherited Revision203–257 checks, Svelte/Vite production build, Rust unit tests and Windows NSIS packaging, then download the published EXE and compare exact byte size plus SHA-256 against the staged EXE before accepting release read-back.
 - Automated CSS/source checks are not a manual interactive Windows GUI acceptance test.
 
 ## Non-regression boundary

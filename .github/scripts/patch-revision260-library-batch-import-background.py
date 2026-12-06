@@ -1,3 +1,4 @@
+# Revision260 CI trigger after release workflow wiring; change is intentional and harmless.
 from pathlib import Path
 import hashlib, json, re, sys, tomllib
 

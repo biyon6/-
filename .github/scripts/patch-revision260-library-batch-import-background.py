@@ -1,6 +1,6 @@
 # Revision260 CI trigger after release workflow wiring; change is intentional and harmless.
 from pathlib import Path
-import hashlib, json, re, sys, tomllib
+import json, re, sys, tomllib
 
 root = Path(sys.argv[1])
 OLD, NEW = "0.3.226", "0.3.227"
@@ -186,22 +186,6 @@ for f in root.rglob("*"):
     after = after.replace(OLD.replace(".", r"\\."), NEW.replace(".", r"\\."))
     if before != after:
         write(f.relative_to(root).as_posix(), after)
-
-# Update the generated source manifest, including the digest of this exact patch script.
-patch_sha = hashlib.sha256(Path(__file__).resolve().read_bytes()).hexdigest()
-manifest_path = "SOURCE-PATCH-MANIFEST.txt"
-manifest = read(manifest_path)
-old_target = "Target version: 0.3.226 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259)"
-new_target = "Target version: 0.3.227 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260)"
-if manifest.count(old_target) != 1:
-    raise RuntimeError("Source patch manifest target-version line is not the expected Revision259 line")
-manifest = manifest.replace(old_target, new_target)
-manifest = manifest.replace("Apply order: Revision250, inherited test-contract migration, Revision251, Revision252, Revision253, Revision254, Revision255, Revision256, Revision257, Revision258, Revision259.",
-                            "Apply order: Revision250, inherited test-contract migration, Revision251, Revision252, Revision253, Revision254, Revision255, Revision256, Revision257, Revision258, Revision259, Revision260.")
-if "Revision260 patch SHA-256:" in manifest:
-    raise RuntimeError("Revision260 patch hash already exists in manifest")
-manifest = manifest.rstrip() + f"\nRevision260 patch SHA-256: {patch_sha}\n"
-write(manifest_path, manifest)
 
 changelog_path = "CHANGELOG.md"
 changelog = read(changelog_path)

@@ -71,7 +71,7 @@ const pkg = JSON.parse(read('package.json'));
 const css = read('src/app.css');
 assert.equal(pkg.version, '0.3.224');
 
-const marker = '/* Revision257: keep bulk-register background identical to its neighbor in every state */';
+const marker = '/* Revision257: keep bulk-register background identical to its neighbor in every state.';
 const blockStart = css.lastIndexOf(marker);
 assert.ok(blockStart >= 0, 'Revision257 must be present as the final override');
 const finalBlock = css.slice(blockStart);
@@ -248,6 +248,7 @@ Revision256 defined #1e232b at rest but #272f3a for hover/focus/focus-visible/ac
 - Do not change the separate window-open/editor-open control or any click action.
 
 ## Regression prevention
+- Initial CI run caught a test-contract issue, not an application issue: the CSS comment continues onto the next line, but the first test assertion incorrectly required the comment to close on that same line. The marker assertion now matches the actual comment prefix, and the remaining assertions then verify the full CSS states.
 - Added scripts/check-revision257-bulk-register-background.mjs and the npm command check:revision257-bulk-register-background.
 - The test asserts that the final override is last, both class and aria-label selectors cover each state, all backgrounds remain #1e232b, #272f3a is absent from the final override, and adjacent controls are not targeted.
 - Updated CHANGELOG.md and the cumulative Revision252, Revision253 and Revision256 regression logs.

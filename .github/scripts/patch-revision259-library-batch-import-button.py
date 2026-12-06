@@ -146,11 +146,16 @@ write("src-tauri/Cargo.lock","".join(parts))
 for f in (root/"src").rglob("*.svelte"):
     before=f.read_text(encoding="utf-8"); after=before.replace(OLD,NEW)
     if before!=after: write(f.relative_to(root).as_posix(),after)
-for f in (root/"scripts").glob("*.mjs"):
+for f in root.rglob("*"):
+    if not f.is_file() or f.suffix not in {".mjs", ".js", ".ts", ".svelte"}:
+        continue
+    if any(part in {"node_modules", ".git", "target", "dist"} for part in f.parts):
+        continue
     before=f.read_text(encoding="utf-8")
     after=before.replace(OLD,NEW)
-    # Historical test regexes contain escaped periods (0\\.3\\.225), so migrate those too.
+    # Migrate old version literals in regex source, including escaped dots and escaped backslashes.
     after=after.replace(re.escape(OLD), re.escape(NEW))
+    after=after.replace(OLD.replace(".", r"\\."), NEW.replace(".", r"\\."))
     if before!=after: write(f.relative_to(root).as_posix(),after)
 
 changelog="""## v0.3.226 — Revision259: correct Library toolbar bulk-import button
@@ -211,7 +216,7 @@ Revision259 adds a scoped override for only \`.app-shell.library-shell .library-
 - Regression checks inspect the exact markup, class, click handlers, order of the three toolbar controls and all button background states.
 - Re-check confirms the deleted \`miniControllerRouting.js\` helper has no runtime references and removed legacy pin-name logic (\`namePinned\`) is absent.
 - Positive source-part autosave routines remain because they implement an active autosave-link feature; they are not the removed autosave button and must not be deleted.
-- CI caught two test-contract maintenance issues on the first run: escaped old-version literals in historical regex assertions and a CSS comment marker expected to close on the same line. The patch now migrates escaped version strings as well as literal versions and checks the comment prefix. These were test failures; the actual target-specific CSS contract itself had not yet been accepted by the first run.
+- CI caught test-contract maintenance issues: historical regression tests in the complete source tree pin the previous package version in Cargo.lock assertions, and the CSS test originally assumed a same-line comment. Revision259 now migrates old version literals across the source/test tree and checks the CSS comment prefix. The actual-target test itself passed; the inherited suite must also pass before packaging.
 - CI must pass inherited Revision203–259 tests, frontend production build, Rust unit tests, Windows NSIS packaging and remote EXE size/SHA-256 verification.
 """
 write("docs/REVISION259-REGRESSION-LOG.md",topic+"\n")

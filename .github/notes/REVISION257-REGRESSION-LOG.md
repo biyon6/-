@@ -91,4 +91,19 @@ The first successful upload confirmed that the release asset name existed and re
 - **Failed run 47629397716 — inherited test required the wrong appearance:** the Revision259 regression test still asserted `#1e232b` for every state. Revision260 now migrates that test contract to require transparent idle and `#272e38` on interaction, while preserving the original element-order, accessible-name and click-handler assertions. The failure was not accepted as a successful release.
 - **Prevention rule:** a UI styling fix is not complete until (1) actual DOM target and neighbor order are verified, (2) rest/hover/focus/focus-visible/active appearances are asserted, (3) all inherited tests are updated without removing behavior checks, (4) production build and native tests pass, and (5) the published installer is re-downloaded and its size/SHA-256 compared with the staged build.
 - **Existing functionality boundary:** neighboring bulk-process and window-expand handlers are kept unchanged; the separate Editor-side `set-panel-import` action is not conflated with the Library toolbar; unused `miniControllerRouting.js` and legacy `namePinned` remain absent; active multi-slot routing and source-part autosave remain.
-- **Current validation checkpoint:** run 47629560305 has passed the Revision203–260 regression suite, Svelte/Vite production build and Rust unit tests. NSIS packaging and release-asset read-back remain the final gates at the time of this note.
+## Final validation — v0.3.227 / Revision260
+
+- Successful GitHub Actions workflow: https://github.com/biyon6/-/actions/runs/47629560305
+- Regression checks: **57 passed**, including the migrated Revision259 compatibility contract and new Revision260 palette contract.
+- Svelte/Vite production build: passed; `svelte-check` reported 0 errors and 0 warnings.
+- Rust unit tests: passed, 34 passed and 0 failed.
+- Windows NSIS installer: built successfully.
+- Published installer was downloaded back from GitHub Releases and its exact byte size and SHA-256 matched the staged installer.
+- EXE: `Lot.Prompt_0.3.227_x64-setup.exe`; size `54,065,776` bytes.
+- SHA-256: `82492e52bfea95dbba8baf82c7d1bc5027a6e1f3c0b9d2ddb9bf777a534e4143`.
+- Release page: https://github.com/biyon6/-/releases/tag/v0.3.227
+- Final download: https://github.com/biyon6/-/releases/download/v0.3.227/Lot.Prompt_0.3.227_x64-setup.exe
+- Correct behavior: the actual Library toolbar `.batch-import-trigger` is transparent at rest and uses `#272e38` only in hover/focus/focus-visible/active states, matching the adjacent controls. Its click handler, its accessible name, both neighboring actions and the separate Editor-side control remain intact.
+- Dead-code audit: unused `miniControllerRouting.js` and legacy `namePinned` remain absent; live multi-slot routing and source-part autosave remain.
+- The three earlier unsuccessful Revision260 runs and their exact causes are documented above. They were corrected before this passing build and none of their outputs was delivered.
+- Limitation: no manual desktop mouse-interaction acceptance test was performed. The target markup/order, background state contract, neighboring handlers, full regression suite, production/native tests and public release binary integrity were verified by CI.

@@ -40,7 +40,7 @@ s = s.replace("stopAutomaticRecoveryBackup();", "", 1)
 if "startAutomaticRecoveryBackup" in s or "stopAutomaticRecoveryBackup" in s: raise RuntimeError("Editor still has duplicate close hook")
 a, b = s.index("async function closeEditorWindow("), s.index("async function requestEditorClose(", s.index("async function closeEditorWindow("))
 body = s[a:b]
-if "if(!preserveStartupState)try{await call('set_editor_open_on_start',{isOpen:false,windowLabel:physicalWindowLabel})}" not in body: raise RuntimeError("Individual close must clear startup flag")
+if "if(!preserveStartupState)try{await call('set_editor_open_on_start',{isOpen:false,windowLabel:physicalWindowLabel});}" not in body: raise RuntimeError("Individual close must clear startup flag")
 if body.count("saveRecoveryUiStateForWindowClose(physicalWindowLabel)") < 2: raise RuntimeError("Both Editor close paths must stage UI state")
 write(p, s)
 
@@ -120,7 +120,7 @@ const a = editor.indexOf('async function closeEditorWindow(');
 const b = editor.indexOf('async function requestEditorClose(', a);
 assert.ok(a >= 0 && b > a);
 const closeBody = editor.slice(a, b);
-assert.ok(closeBody.includes("if(!preserveStartupState)try{await call('set_editor_open_on_start',{isOpen:false,windowLabel:physicalWindowLabel})}"));
+assert.ok(closeBody.includes("if(!preserveStartupState)try{await call('set_editor_open_on_start',{isOpen:false,windowLabel:physicalWindowLabel});}"));
 assert.ok(closeBody.includes('saveRecoveryUiStateForWindowClose(physicalWindowLabel)'));
 assert.ok(library.includes('startAutomaticRecoveryBackup()'));
 assert.match(rust, /fn first_missing_prompt_editor_window<F>\(preferred: &str, mut window_exists: F\)/);

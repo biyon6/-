@@ -42,9 +42,9 @@ a, b = s.index("async function closeEditorWindow("), s.index("async function req
 body = s[a:b]
 if "if(!preserveStartupState)try{await call('set_editor_open_on_start',{isOpen:false,windowLabel:physicalWindowLabel});}" not in body: raise RuntimeError("Individual close must clear startup flag")
 if "saveRecoveryUiStateForWindowClose(physicalWindowLabel)" not in body: raise RuntimeError("Main Editor close must stage UI state")
-additional_start = editor.index("async function closeAdditionalEditorWindow(")
-additional_end = editor.index("async function closeEditorWindow(", additional_start)
-if "saveRecoveryUiStateForWindowClose(physicalWindowLabel)" not in editor[additional_start:additional_end]: raise RuntimeError("Additional Editor close must stage UI state")
+additional_start = s.index("async function closeAdditionalEditorWindow(")
+additional_end = s.index("async function closeEditorWindow(", additional_start)
+if "saveRecoveryUiStateForWindowClose(physicalWindowLabel)" not in s[additional_start:additional_end]: raise RuntimeError("Additional Editor close must stage UI state")
 write(p, s)
 
 # Use actual native window existence, not stale startup flags, to choose the next editor.

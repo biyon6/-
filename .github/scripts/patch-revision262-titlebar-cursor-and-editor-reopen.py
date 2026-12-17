@@ -41,7 +41,10 @@ if "startAutomaticRecoveryBackup" in s or "stopAutomaticRecoveryBackup" in s: ra
 a, b = s.index("async function closeEditorWindow("), s.index("async function requestEditorClose(", s.index("async function closeEditorWindow("))
 body = s[a:b]
 if "if(!preserveStartupState)try{await call('set_editor_open_on_start',{isOpen:false,windowLabel:physicalWindowLabel});}" not in body: raise RuntimeError("Individual close must clear startup flag")
-if body.count("saveRecoveryUiStateForWindowClose(physicalWindowLabel)") < 2: raise RuntimeError("Both Editor close paths must stage UI state")
+if "saveRecoveryUiStateForWindowClose(physicalWindowLabel)" not in body: raise RuntimeError("Main Editor close must stage UI state")
+additional_start = editor.index("async function closeAdditionalEditorWindow(")
+additional_end = editor.index("async function closeEditorWindow(", additional_start)
+if "saveRecoveryUiStateForWindowClose(physicalWindowLabel)" not in editor[additional_start:additional_end]: raise RuntimeError("Additional Editor close must stage UI state")
 write(p, s)
 
 # Use actual native window existence, not stale startup flags, to choose the next editor.
@@ -122,6 +125,10 @@ assert.ok(a >= 0 && b > a);
 const closeBody = editor.slice(a, b);
 assert.ok(closeBody.includes("if(!preserveStartupState)try{await call('set_editor_open_on_start',{isOpen:false,windowLabel:physicalWindowLabel});}"));
 assert.ok(closeBody.includes('saveRecoveryUiStateForWindowClose(physicalWindowLabel)'));
+const additionalStart = editor.indexOf('async function closeAdditionalEditorWindow(');
+const additionalEnd = editor.indexOf('async function closeEditorWindow(', additionalStart);
+assert.ok(additionalStart >= 0 && additionalEnd > additionalStart);
+assert.ok(editor.slice(additionalStart, additionalEnd).includes('saveRecoveryUiStateForWindowClose(physicalWindowLabel)'));
 assert.ok(library.includes('startAutomaticRecoveryBackup()'));
 assert.match(rust, /fn first_missing_prompt_editor_window<F>\(preferred: &str, mut window_exists: F\)/);
 const os = rust.indexOf('async fn open_next_prompt_editor(');

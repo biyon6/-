@@ -1,6 +1,6 @@
 # LotPrompt handoff / regression note — v0.3.224 Revision257
 
-> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.227.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.227.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
+> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.228.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.228.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
 
 ## Scope
 Fix only the 保管庫 top-right 一括登録 background so it matches the adjacent 一括追加 button. Keep the click action, button sizing/position, text and border feedback, the adjacent 一括追加 and 前面固定 controls, editor-open behavior, startup pane title, and existing save/restore/selection/tab behavior unchanged.
@@ -119,4 +119,19 @@ The first successful upload confirmed that the release asset name existed and re
 - **Regression coverage:** add Rust tests for physical-vs-content IDs, supported/rejected slot names, routed Trigger target preservation and Positive R routing. Add `check:revision261-window-content-slot-routing` to assert the Rust/native/mock boundaries, active-slot fallback and Library overwrite payload; require all 58 Revision203–261 checks, Svelte/Vite build, Rust tests, NSIS build and public EXE size/SHA-256 readback.
 - **Failed attempts / containment:** the temporary investigation steps had a regex-escaping failure and two overly broad/truncated diagnostics. These steps did not modify app code or publish an installer. The temporary diagnostic script/workflow step is removed from Revision261; the committed change is the focused patch plus tests. No README changes.
 - **Dead-code audit:** do not remove current multi-slot mapping, the content-label-to-physical-window map, per-slot private-state saves, selection snapshot publication or `handlePromptAdded` fallback. Those are live parts of the route; the bug was using the wrong validator at their boundary.
+
+## Final validation — v0.3.228 / Revision261
+
+- Successful workflow: https://github.com/biyon6/-/actions/runs/49948408759
+- Regression suite: **58 checks passed**, including check:revision261-window-content-slot-routing.
+- Frontend production build: passed; svelte-check reported **0 errors and 0 warnings**.
+- Rust unit tests: **38 passed, 0 failed**.
+- Windows NSIS installer: built and published successfully.
+- Published EXE was downloaded from GitHub Releases and its exact byte size and SHA-256 compared with the staged installer; both matched.
+- EXE: Lot.Prompt_0.3.228_x64-setup.exe; size **54,062,561 bytes**.
+- SHA-256: aaf89351b38b3dfd1d9e54157160404b9185e21ea58033098ad30586028c7b10.
+- Release page: https://github.com/biyon6/-/releases/tag/v0.3.228
+- Download: https://github.com/biyon6/-/releases/download/v0.3.228/Lot.Prompt_0.3.228_x64-setup.exe
+- Cause/fix/prevention details are in .github/notes/REVISION257-REGRESSION-LOG.md and the current baseline .github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.228.md.
+- No README changes. Automated checks and build passed; no manual mouse interaction on a Windows desktop was performed.
 

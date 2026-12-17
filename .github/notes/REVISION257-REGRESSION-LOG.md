@@ -1,6 +1,6 @@
 # LotPrompt handoff / regression note — v0.3.224 Revision257
 
-> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.228.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.228.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
+> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.229.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.229.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
 
 ## Scope
 Fix only the 保管庫 top-right 一括登録 background so it matches the adjacent 一括追加 button. Keep the click action, button sizing/position, text and border feedback, the adjacent 一括追加 and 前面固定 controls, editor-open behavior, startup pane title, and existing save/restore/selection/tab behavior unchanged.
@@ -134,4 +134,18 @@ The first successful upload confirmed that the release asset name existed and re
 - Download: https://github.com/biyon6/-/releases/download/v0.3.228/Lot.Prompt_0.3.228_x64-setup.exe
 - Cause/fix/prevention details are in .github/notes/REVISION257-REGRESSION-LOG.md and the current baseline .github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.228.md.
 - No README changes. Automated checks and build passed; no manual mouse interaction on a Windows desktop was performed.
+
+## Revision262 CI repair history and final validation — v0.3.229
+
+- **Run 49977253716 — close-flag test anchor:** the patch script's guard omitted the semicolon after `await call('set_editor_open_on_start', ...)`; the real source included it. Corrected the exact anchor in both the safe patch precondition and the MJS regression contract.
+- **Run 49977342214 — wrong close-function scope:** the patch expected two recovery staging calls inside `closeEditorWindow`, but the additional input window has its own `closeAdditionalEditorWindow` function. Changed the guard to inspect the normal and additional close functions separately and added the same separate-boundary assertion to the regression test.
+- **Run 49977452146 — script variable mismatch:** the patch loaded `Editor.svelte` into variable `s` but a newly added scope check referenced `editor`. Corrected the code to consistently inspect `s`.
+- **Containment:** all three runs stopped during source patch application before the complete source ZIP/build stage. No app-source changes were made by those failed jobs and no installer from them was published. The successful run uses the final patch script and the new regression test; these were validation-script failures, not application test passes.
+- **Successful workflow:** https://github.com/biyon6/-/actions/runs/49977637764
+- **Regression checks:** 59 passed, including `check:revision262-titlebar-cursor-and-editor-reopen`.
+- **Svelte/Vite:** production build successful; `svelte-check` 0 errors and 0 warnings.
+- **Rust:** 42 passed, 0 failed.
+- **Installer:** `Lot.Prompt_0.3.229_x64-setup.exe`, 54,051,268 bytes; SHA-256 `7387702e6eb1f05cc144d233e9248ad11707d05a814873b8ae6db55b628aec57`.
+- **Public release:** https://github.com/biyon6/-/releases/tag/v0.3.229 ; direct download https://github.com/biyon6/-/releases/download/v0.3.229/Lot.Prompt_0.3.229_x64-setup.exe
+- The published installer was downloaded from Releases and its byte size/SHA-256 exactly matched the staged EXE. No README changes. No manual Windows desktop pointer test was performed.
 

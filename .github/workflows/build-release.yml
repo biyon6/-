@@ -16,6 +16,7 @@ name: Build and publish LotPrompt v0.3.227 (Revision250-260)
       - ".github/scripts/patch-revision258-toolbar-target-dead-code.py"
       - ".github/scripts/patch-revision259-library-batch-import-button.py"
       - ".github/scripts/patch-revision260-library-batch-import-background.py"
+      - ".github/scripts/diagnose-revision261-routing.py"
       - ".github/scripts/migrate-revision250-test-contracts.ps1"
   workflow_dispatch:
 
@@ -59,7 +60,7 @@ jobs:
 
       - name: Check patch syntax
         run: |
-          python -m py_compile .github/scripts/patch-revision250-backup-restore-exit-snapshot.py .github/scripts/patch-revision251-manual-backup-merge.py .github/scripts/patch-revision252-trigger-tab-name-part-save.py .github/scripts/patch-revision253-neutral-aux-colors.py .github/scripts/patch-revision254-pane-hierarchy-startup.py .github/scripts/patch-revision255-library-cross-pane-drag-selection.py .github/scripts/patch-revision256-toolbar-hover-pane-title.py .github/scripts/patch-revision257-bulk-register-background.py .github/scripts/patch-revision258-toolbar-target-dead-code.py .github/scripts/patch-revision259-library-batch-import-button.py .github/scripts/patch-revision260-library-batch-import-background.py
+          python -m py_compile .github/scripts/patch-revision250-backup-restore-exit-snapshot.py .github/scripts/patch-revision251-manual-backup-merge.py .github/scripts/patch-revision252-trigger-tab-name-part-save.py .github/scripts/patch-revision253-neutral-aux-colors.py .github/scripts/patch-revision254-pane-hierarchy-startup.py .github/scripts/patch-revision255-library-cross-pane-drag-selection.py .github/scripts/patch-revision256-toolbar-hover-pane-title.py .github/scripts/patch-revision257-bulk-register-background.py .github/scripts/patch-revision258-toolbar-target-dead-code.py .github/scripts/patch-revision259-library-batch-import-button.py .github/scripts/patch-revision260-library-batch-import-background.py .github/scripts/diagnose-revision261-routing.py
 
       - name: Apply Revision250
         run: |
@@ -124,6 +125,9 @@ jobs:
       - name: Apply Revision260 Library toolbar state-palette correction
         run: |
           python .github/scripts/patch-revision260-library-batch-import-background.py "$LOT_PROMPT_SOURCE"
+
+      - name: Diagnose Revision261 physical-window routing and Trigger overwrite target
+        run: python .github/scripts/diagnose-revision261-routing.py "$LOT_PROMPT_SOURCE"
 
       - name: Add fix notes and patch manifest
         shell: pwsh

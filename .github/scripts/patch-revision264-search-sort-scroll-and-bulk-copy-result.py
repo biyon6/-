@@ -145,7 +145,7 @@ write(p, s)
 
 # Keep existing successful interval autoclose, but explicitly reject any result with missing intervals.
 p = "src/lib/BulkReplaceWindow.svelte"; s = read(p)
-copy_branch_anchor = "      if (result.createdCategoryId) {\\n        sourceCategoryId = result.createdCategoryId;"
+copy_branch_anchor = "      if (result.createdCategoryId) {\n        sourceCategoryId = result.createdCategoryId;"
 if s.count(copy_branch_anchor) != 1:
     raise RuntimeError(f"copy-selection branch anchor: expected one, found {s.count(copy_branch_anchor)}")
 # Turn off copying only after the command confirmed that at least one copied part was actually registered.

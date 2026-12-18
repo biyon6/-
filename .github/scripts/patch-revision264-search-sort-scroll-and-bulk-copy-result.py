@@ -145,10 +145,9 @@ write(p, s)
 
 # Keep existing successful interval autoclose, but explicitly reject any result with missing intervals.
 p = "src/lib/BulkReplaceWindow.svelte"; s = read(p)
-s = once(s,
-    "      if (result.createdCategoryId) {\n        sourceCategoryId = result.createdCategoryId;",
-    "      if (result.createdCategoryId) {\n        sourceCategoryId = result.createdCategoryId;",
-    "assert expected copy-selection branch (no semantic change)")
+copy_branch_anchor = "      if (result.createdCategoryId) {\\n        sourceCategoryId = result.createdCategoryId;"
+if s.count(copy_branch_anchor) != 1:
+    raise RuntimeError(f"copy-selection branch anchor: expected one, found {s.count(copy_branch_anchor)}")
 # Turn off copying only after the command confirmed that at least one copied part was actually registered.
 s = once(s,
     "        selectedPartIds = [...new Set(result.createdPartIds ?? [])];\n        hasExplicitTargetSelection = selectedPartIds.length > 0;",
@@ -338,7 +337,7 @@ if "Revision264: stable search-sort scroll and failed interval result handling" 
 entry = '''## v0.3.231 — Revision264: stable search-sort scroll and failed interval result handling
 - Search sort-mode/direction refreshes now preserve the current numeric pane-list scroll offset instead of following the old first-visible category to its new index. Other pane refreshes, pagination, ordinary category-tree anchor restoration and startup/compact scroll persistence remain anchor-based.
 - Bulk interval processing now returns per-source IDs where no interval matched, even if a separate free-text rule changed that part. Those results are highlighted; the automatic close path requires zero unchanged parts and zero skipped intervals.
-- Copy mode returns a stable source-to-copy ID mapping so failed/unchanged inputs highlight the corresponding copied row. The Copy & Replace checkbox is disabled only after returned copied IDs prove the part-creation operation succeeded, preventing another run from duplicating the set unintentionally.
+- Copy mode returns a stable source-to-copy ID mapping so failed/unchanged inputs highlight the corresponding copied row. The Copy & Replace checkbox is unchecked only after returned copied IDs prove the part-creation operation succeeded, preventing another run from duplicating the set unintentionally.
 - Add executable scroll-policy and source-contract regression checks; update Revision209 to cover skipped intervals alongside unchanged parts. Keep inherited Revision203–263 checks and all build/package/release verification gates.
 
 '''

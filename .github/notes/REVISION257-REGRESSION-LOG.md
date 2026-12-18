@@ -1,6 +1,6 @@
 # LotPrompt handoff / regression note — v0.3.224 Revision257
 
-> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.229.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.229.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
+> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.230.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.230.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
 
 ## Scope
 Fix only the 保管庫 top-right 一括登録 background so it matches the adjacent 一括追加 button. Keep the click action, button sizing/position, text and border feedback, the adjacent 一括追加 and 前面固定 controls, editor-open behavior, startup pane title, and existing save/restore/selection/tab behavior unchanged.
@@ -149,3 +149,16 @@ The first successful upload confirmed that the release asset name existed and re
 - **Public release:** https://github.com/biyon6/-/releases/tag/v0.3.229 ; direct download https://github.com/biyon6/-/releases/download/v0.3.229/Lot.Prompt_0.3.229_x64-setup.exe
 - The published installer was downloaded from Releases and its byte size/SHA-256 exactly matched the staged EXE. No README changes. No manual Windows desktop pointer test was performed.
 
+
+
+## Revision263 final validation — v0.3.230
+
+- **症状・修正:** 選択行が消えたフォーカスアウトで一覧が折りたたまれる問題を、独立した展開状態で修正。順序Undo/Redoは選択一覧にスコープを限定。既存パーツ上書き保存をSQLiteトランザクションと保護付きUndo/Redo履歴へ接続。検索結果カテゴリを検索中のペインソート設定へ接続。
+- **回帰チェック調整:** ローカルでRevision207の古い展開CSSの期待値を発見し、Revision207/223の両方を新しい展開フラグと従来のfocus/pointer条件を検査する形に移行。これにより、一覧を展開状態で保持しながら、既存ドラッグ・フォーカス検査も残した。
+- **成功したCI:** https://github.com/biyon6/-/actions/runs/50240670394
+- **Regression:** Revision203〜263、合計60件成功。Revision263の順序履歴モジュール、カテゴリソート3方式×昇降順、native/mockの上書きUndo/Redo契約を含む。
+- **Frontend:** Svelte/Vite本番ビルド成功、svelte-check 0 errors / 0 warnings。
+- **Rust:** 44 tests passed, 0 failed。Rustコンパイル警告はあったがCIのRustテストと後続ビルドは成功。
+- **Installer/release verification:** NSISビルド成功。公開後に取得した `Lot.Prompt_0.3.230_x64-setup.exe` は **54,061,632 bytes**、SHA-256 `770827e7807c5878c50b80c8d1baed8f22f94874eb28991b42ebbec91629a8b2`。GitHub Releases上のサイズとダイジェスト、およびCIの再ダウンロード照合が一致。
+- **Release:** https://github.com/biyon6/-/releases/tag/v0.3.230
+- **Manual GUI limitation:** Windowsデスクトップ上での実操作は未実施。自動テスト・本番ビルド・Rustテスト・公開EXE検査済み。READMEは変更しない。

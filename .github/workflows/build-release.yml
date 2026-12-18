@@ -403,10 +403,11 @@ jobs:
           $tag = "v0.3.233"
           $notes = Join-Path $env:RUNNER_TEMP "release-notes.md"
           @'
-          Lot Prompt v0.3.233 — pane context-menu suppression and prompt symbol color
+          Lot Prompt v0.3.233 — custom input context menu and LoRA text visibility
 
-          - Suppress native context menus on empty Library pane backgrounds and category tiles without disabling native input/search editing menus or the custom part context menu.
-          - Add an optional prompt symbol-color setting to the gear > options panel immediately to the right of LoRA font-size. A circular hue/saturation wheel, brightness slider and live preview update all input/LoRA previews; Apply persists, Cancel reverts, and the default-color action restores the original coloring.
+          - Replace the Windows/WebView native right-click menu in Positive, Negative, Trigger and LoRA input fields with a black-background, white-text, lime-accent app menu for Undo, Redo, Cut, Copy, Paste, Delete and Select All. Keep the original textareas as the editing source of truth and preserve existing input, IME, caret, selection, scrolling, tab routing, and per-tab menus.
+          - Fix LoRA text invisibility caused by CSS background precedence covering the symbol-color overlay. Only the active overlay textarea background is made transparent; configurable punctuation coloring remains enabled.
+          - Preserve Revision265 Library pane context-menu suppression and the user-configurable prompt symbol-color wheel. Do not modify Negative selection rendering because the reported offset/double-text symptom stopped reproducing; track it as a possible first-load-only observation and only change it if reproducible.
           - Run inherited Revision203–266 regression checks, Svelte/Vite production build, Rust tests, Windows NSIS packaging, and published installer byte-size/SHA-256 read-back.
 
           The automated checks do not replace manual interactive Windows GUI acceptance.

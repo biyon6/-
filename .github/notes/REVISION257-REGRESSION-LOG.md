@@ -1,6 +1,6 @@
 # LotPrompt handoff / regression note — v0.3.224 Revision257
 
-> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.230.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.230.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
+> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.231.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.231.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
 
 ## Scope
 Fix only the 保管庫 top-right 一括登録 background so it matches the adjacent 一括追加 button. Keep the click action, button sizing/position, text and border feedback, the adjacent 一括追加 and 前面固定 controls, editor-open behavior, startup pane title, and existing save/restore/selection/tab behavior unchanged.
@@ -162,3 +162,17 @@ The first successful upload confirmed that the release asset name existed and re
 - **Installer/release verification:** NSISビルド成功。公開後に取得した `Lot.Prompt_0.3.230_x64-setup.exe` は **54,061,632 bytes**、SHA-256 `770827e7807c5878c50b80c8d1baed8f22f94874eb28991b42ebbec91629a8b2`。GitHub Releases上のサイズとダイジェスト、およびCIの再ダウンロード照合が一致。
 - **Release:** https://github.com/biyon6/-/releases/tag/v0.3.230
 - **Manual GUI limitation:** Windowsデスクトップ上での実操作は未実施。自動テスト・本番ビルド・Rustテスト・公開EXE検査済み。READMEは変更しない。
+
+
+## Revision264 — final validation, first CI guard failure, and correction (v0.3.231)
+
+- Cause 1 — search scroll: the general refresh logic correctly used item identity to restore scrolling after ordinary content updates, but the same anchor rule is wrong after the search list itself is re-sorted. Revision264 clears only the part-list identity anchor during search sort mode/direction changes and reapplies the captured numeric scrollTop/scrollLeft.
+- Cause 2 — false interval success: unchangedCount alone did not mean all configured interval operations matched. The native and browser/mock result models now report intervalSkippedPartIds separately; each new copy also reports the source IDs in createdPartSourceIds order. Missing intervals remain pink and block automatic close even when other text replacements changed each prompt. Copy & Replace is unchecked only after returned new part IDs confirm that copy creation succeeded.
+- Local validation attempt: first full local revision check exposed Revision210's stale test contract, which asserted the old unchanged-only highlight expression. Updated that test contract to require both unchanged and interval-skipped highlighting; the existing selection/scroll/highlight checks remain. Next full local suite: **62/62 checks passed**.
+- Local patch application attempt: applying the initial version to a temporary source copy hit an exact-anchor mismatch in the native result constructor; this was a temporary copy only and neither public repository source nor any release asset changed. The constructor anchor was revised to match the actual source and a clean extracted copy accepted the patch.
+- CI run 50254399992: stopped before native/frontend build when the Revision264 patch precondition used two backslashes for the newline in the copy-selection source anchor, so Python searched for a literal backslash+n instead of the two source lines. The condition was changed to use one escaped newline in the Python string. The failed run did not reach packaging or publish an installer.
+- Dead-code check: replaced a no-op copy-selection anchor replacement with a direct unique-count precondition. Removed no live runtime path; existing restorePaneScrollPosition, paging, target selection, pink-frame rendering, and success-only closing remain active.
+- Successful CI: https://github.com/biyon6/-/actions/runs/50254559024 — Revision203–264 checks all passed, **62 total**; Svelte/Vite production build passed with svelte-check 0 errors and 0 warnings; Rust tests **44 passed / 0 failed**; NSIS and publish/read-back steps succeeded.
+- Published installer read-back: Lot.Prompt_0.3.231_x64-setup.exe, **54,061,191 bytes**, SHA-256 38d5dda60a196c5518d31cd9986a335bb552fc56329de85491bdbb1c81131b40. The bytes downloaded from the public release matched the staged installer.
+- Release: https://github.com/biyon6/-/releases/tag/v0.3.231
+- Manual UI test limitation: Windows desktop interactive acceptance has not been performed in this environment. Automated source contracts, regression suite, production build, Rust tests, installer and release-asset verification have passed. README unchanged.

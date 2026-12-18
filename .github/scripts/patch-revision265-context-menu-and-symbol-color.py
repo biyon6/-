@@ -38,7 +38,7 @@ settings_path.write_text(settings, encoding="utf-8", newline="\n")
 test_path = root / "scripts/check-revision265-pane-context-menu-and-symbol-color.mjs"
 test = test_path.read_text(encoding="utf-8")
 test_old = 'assert.match(settingsPanel, /role="slider" tabindex="0" aria-label="色相と彩度を選択"/);'
-test_new = test_old + '\nassert.match(settingsPanel, /role="dialog" tabindex="-1" aria-label="プロンプト記号色を選択"/);\nassert.match(settingsPanel, /aria-valuemin={0} aria-valuemax={359} aria-valuenow={Math.round\\(symbolColorHue\\)}/);'
+test_new = test_old + '\nassert.match(settingsPanel, /role="dialog" tabindex="-1" aria-label="プロンプト記号色を選択"/);\nassert.ok(settingsPanel.includes(\'aria-valuemin={0} aria-valuemax={359} aria-valuenow={Math.round(symbolColorHue)}\'));'
 if test.count(test_old) != 1:
     raise RuntimeError(f"Revision265 a11y test anchor count: {test.count(test_old)}")
 test = test.replace(test_old, test_new, 1)

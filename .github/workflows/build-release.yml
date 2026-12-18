@@ -170,7 +170,7 @@ jobs:
           $hash265Payload = (Get-FileHash ".github/scripts/revision265-patch.py.gz.b64" -Algorithm SHA256).Hash.ToLowerInvariant()
           $manifest = @(
             "LotPrompt source patch manifest",
-            "Target version: 0.3.232 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260 + Revision261 + Revision262 + Revision263 + Revision264)",
+            "Target version: 0.3.232 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260 + Revision261 + Revision262 + Revision263 + Revision264 + Revision265)",
             "Base: 0.3.217 (Revision249)",
             "Revision250 patch SHA-256: $hash250",
             "Revision251 patch SHA-256: $hash251",
@@ -397,7 +397,7 @@ jobs:
           - Pane search sort-mode/direction changes preserve the current numeric list scroll offset instead of chasing the former first-visible category to its new index. Other refresh and category-tree anchor restoration remain unchanged.
           - Bulk interval processing now reports part IDs where no interval matched even if a separate free-text rule changed their prompt. Failed interval rows remain highlighted and any interval skip prevents automatic closing.
           - Copy mode maps source IDs to the corresponding new part IDs so failed rows stay highlighted after copying. The Copy & Replace checkbox is cleared only after newly created part IDs are returned successfully, preventing accidental duplicate runs.
-          - Preserve earlier functionality and run Revision203–264 regression checks, Svelte/Vite production build, Rust tests, NSIS packaging, and published EXE byte-size/SHA-256 read-back.
+          - Preserve earlier functionality and run Revision203–265 regression checks, Svelte/Vite production build, Rust tests, NSIS packaging, and published EXE byte-size/SHA-256 read-back.
 
           Automated CI/build checks are not a manual interactive Windows GUI acceptance test.
           '@ | Set-Content -LiteralPath $notes -Encoding utf8

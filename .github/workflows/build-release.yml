@@ -1,4 +1,4 @@
-name: Build and publish LotPrompt v0.3.232 (Revision250-265)
+name: Build and publish LotPrompt v0.3.233 (Revision250-266)
 # Revision257 validation rerun: test now matches the multi-line CSS comment prefix.
 
 'on':
@@ -21,6 +21,7 @@ name: Build and publish LotPrompt v0.3.232 (Revision250-265)
       - ".github/scripts/patch-revision263-bulk-list-undo-overwrite-and-search-category-sort.py"
       - ".github/scripts/patch-revision264-search-sort-scroll-and-bulk-copy-result.py"
       - ".github/scripts/patch-revision265-context-menu-and-symbol-color.py"
+      - ".github/scripts/patch-revision266-editor-context-menu-lora-text-color.py"
       - ".github/scripts/revision265-patch.py.gz.b64"
       - ".github/scripts/migrate-revision250-test-contracts.ps1"
   workflow_dispatch:
@@ -65,7 +66,7 @@ jobs:
 
       - name: Check patch syntax
         run: |
-          python -m py_compile .github/scripts/patch-revision250-backup-restore-exit-snapshot.py .github/scripts/patch-revision251-manual-backup-merge.py .github/scripts/patch-revision252-trigger-tab-name-part-save.py .github/scripts/patch-revision253-neutral-aux-colors.py .github/scripts/patch-revision254-pane-hierarchy-startup.py .github/scripts/patch-revision255-library-cross-pane-drag-selection.py .github/scripts/patch-revision256-toolbar-hover-pane-title.py .github/scripts/patch-revision257-bulk-register-background.py .github/scripts/patch-revision258-toolbar-target-dead-code.py .github/scripts/patch-revision259-library-batch-import-button.py .github/scripts/patch-revision260-library-batch-import-background.py .github/scripts/patch-revision261-window-content-slot-routing.py .github/scripts/patch-revision262-titlebar-cursor-and-editor-reopen.py .github/scripts/patch-revision265-context-menu-and-symbol-color.py
+          python -m py_compile .github/scripts/patch-revision250-backup-restore-exit-snapshot.py .github/scripts/patch-revision251-manual-backup-merge.py .github/scripts/patch-revision252-trigger-tab-name-part-save.py .github/scripts/patch-revision253-neutral-aux-colors.py .github/scripts/patch-revision254-pane-hierarchy-startup.py .github/scripts/patch-revision255-library-cross-pane-drag-selection.py .github/scripts/patch-revision256-toolbar-hover-pane-title.py .github/scripts/patch-revision257-bulk-register-background.py .github/scripts/patch-revision258-toolbar-target-dead-code.py .github/scripts/patch-revision259-library-batch-import-button.py .github/scripts/patch-revision260-library-batch-import-background.py .github/scripts/patch-revision261-window-content-slot-routing.py .github/scripts/patch-revision262-titlebar-cursor-and-editor-reopen.py .github/scripts/patch-revision265-context-menu-and-symbol-color.py .github/scripts/patch-revision266-editor-context-menu-lora-text-color.py
 
       - name: Apply Revision250
         run: |
@@ -146,6 +147,9 @@ jobs:
       - name: Apply Revision265 pane native-context-menu and prompt symbol-color settings
         run: python .github/scripts/patch-revision265-context-menu-and-symbol-color.py "$LOT_PROMPT_SOURCE"
 
+      - name: Apply Revision266 editor input context-menu and LoRA text visibility
+        run: python .github/scripts/patch-revision266-editor-context-menu-lora-text-color.py "$LOT_PROMPT_SOURCE"
+
       - name: Add fix notes and patch manifest
         shell: pwsh
         run: |
@@ -168,9 +172,10 @@ jobs:
           $hash264 = (Get-FileHash ".github/scripts/patch-revision264-search-sort-scroll-and-bulk-copy-result.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash265 = (Get-FileHash ".github/scripts/patch-revision265-context-menu-and-symbol-color.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash265Payload = (Get-FileHash ".github/scripts/revision265-patch.py.gz.b64" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $hash266 = (Get-FileHash ".github/scripts/patch-revision266-editor-context-menu-lora-text-color.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $manifest = @(
             "LotPrompt source patch manifest",
-            "Target version: 0.3.232 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260 + Revision261 + Revision262 + Revision263 + Revision264 + Revision265)",
+            "Target version: 0.3.233 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260 + Revision261 + Revision262 + Revision263 + Revision264 + Revision265 + Revision266)",
             "Base: 0.3.217 (Revision249)",
             "Revision250 patch SHA-256: $hash250",
             "Revision251 patch SHA-256: $hash251",
@@ -189,7 +194,8 @@ jobs:
             "Revision264 patch SHA-256: $hash264",
             "Revision265 loader SHA-256: $hash265",
             "Revision265 source payload SHA-256: $hash265Payload",
-            "Apply order: Revision250, inherited test-contract migration, Revision251, Revision252, Revision253, Revision254, Revision255, Revision256, Revision257, Revision258, Revision259, Revision260, Revision261, Revision262, Revision263, Revision264, Revision265.",
+            "Revision266 patch SHA-256: $hash266",
+            "Apply order: Revision250, inherited test-contract migration, Revision251, Revision252, Revision253, Revision254, Revision255, Revision256, Revision257, Revision258, Revision259, Revision260, Revision261, Revision262, Revision263, Revision264, Revision265, Revision266.",
             "The source ZIP is built from the validated complete app source.",
             "The dependent Windows job runs regression checks, frontend and Rust tests, then packages and verifies the installer."
           ) -join [Environment]::NewLine
@@ -202,7 +208,7 @@ jobs:
           $source = $env:LOT_PROMPT_SOURCE
           $package = Get-Content (Join-Path $source "package.json") -Raw | ConvertFrom-Json
           $tauri = Get-Content (Join-Path $source "src-tauri/tauri.conf.json") -Raw | ConvertFrom-Json
-          if ($package.version -ne "0.3.232" -or $tauri.version -ne "0.3.232") { throw "Version mismatch after patches." }
+          if ($package.version -ne "0.3.233" -or $tauri.version -ne "0.3.233") { throw "Version mismatch after patches." }
           foreach ($f in @("src/lib/Editor.svelte","src/lib/Library.svelte","src/lib/SettingsPanel.svelte","src-tauri/src/lib.rs","SOURCE-PATCH-MANIFEST.txt")) {
             if (-not (Test-Path (Join-Path $source $f) -PathType Leaf)) { throw "Missing final source file: $f" }
           }
@@ -212,7 +218,7 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $source = $env:LOT_PROMPT_SOURCE
-          $out = Join-Path $env:RUNNER_TEMP "LotPrompt-v0.3.232-Revision250-265-CompleteSource.zip"
+          $out = Join-Path $env:RUNNER_TEMP "LotPrompt-v0.3.233-Revision250-266-CompleteSource.zip"
           Compress-Archive -Path (Join-Path $source "*") -DestinationPath $out -CompressionLevel Optimal -Force
           $verify = Join-Path $env:RUNNER_TEMP "source-zip-readback"
           Expand-Archive -LiteralPath $out -DestinationPath $verify -Force
@@ -224,8 +230,8 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: LotPrompt-v0.3.232-Revision250-265-CompleteSource
-          path: ${{ runner.temp }}/LotPrompt-v0.3.232-Revision250-265-CompleteSource.zip
+          name: LotPrompt-v0.3.233-Revision250-266-CompleteSource
+          path: ${{ runner.temp }}/LotPrompt-v0.3.233-Revision250-266-CompleteSource.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -247,7 +253,7 @@ jobs:
       - name: Download patched complete source artifact
         uses: actions/download-artifact@v4
         with:
-          name: LotPrompt-v0.3.232-Revision250-265-CompleteSource
+          name: LotPrompt-v0.3.233-Revision250-266-CompleteSource
           path: ${{ runner.temp }}/source-artifact
 
       - name: Expand patched source
@@ -256,12 +262,12 @@ jobs:
           $ErrorActionPreference = "Stop"
           $archive = Get-ChildItem (Join-Path $env:RUNNER_TEMP "source-artifact") -Filter "*.zip" -File | Select-Object -First 1
           if (-not $archive) { throw "Patched complete-source ZIP artifact was not downloaded." }
-          $source = Join-Path $env:RUNNER_TEMP "lotprompt-v0.3.232-build-source"
+          $source = Join-Path $env:RUNNER_TEMP "lotprompt-v0.3.233-build-source"
           if (Test-Path $source) { Remove-Item $source -Recurse -Force }
           Expand-Archive -LiteralPath $archive.FullName -DestinationPath $source -Force
           $package = Get-Content (Join-Path $source "package.json") -Raw | ConvertFrom-Json
           $tauri = Get-Content (Join-Path $source "src-tauri/tauri.conf.json") -Raw | ConvertFrom-Json
-          if ($package.version -ne "0.3.232" -or $tauri.version -ne "0.3.232") { throw "Patched source version mismatch." }
+          if ($package.version -ne "0.3.233" -or $tauri.version -ne "0.3.233") { throw "Patched source version mismatch." }
           Add-Content $env:GITHUB_ENV "LOT_PROMPT_SOURCE=$source"
 
       - name: Install JavaScript dependencies
@@ -274,7 +280,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "npm ci failed with exit code $LASTEXITCODE" }
           } finally { Pop-Location }
 
-      - name: Run inherited Revision203-249 and new Revision250-265 regression checks
+      - name: Run inherited Revision203-249 and new Revision250-266 regression checks
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -284,7 +290,7 @@ jobs:
             $checks = @($package.scripts.PSObject.Properties.Name |
               Where-Object { $_ -match '^check:revision(20[3-9]|2[1-4][0-9]|2[5-6][0-9])(?:-|$)' } |
               Sort-Object)
-            if ($checks.Count -lt 63) { throw "Expected all inherited Revision203-265 checks; found only $($checks.Count)." }
+            if ($checks.Count -lt 64) { throw "Expected all inherited Revision203-266 checks; found only $($checks.Count)." }
             if (-not ($checks -contains "check:revision250-backup-restore-exit-snapshot")) { throw "Revision250 restore/exit snapshot regression check is missing." }
             if (-not ($checks -contains "check:revision251-manual-backup-merge")) { throw "Revision251 full manual-save regression check is missing." }
             if (-not ($checks -contains "check:revision252-trigger-tab-name-part-save")) { throw "Revision252 tab-name/part-save regression check is missing." }
@@ -302,6 +308,7 @@ jobs:
             if (-not ($checks -contains "check:revision264-search-sort-scroll-policy")) { throw "Revision264 search-sort scroll policy regression check is missing." }
             if (-not ($checks -contains "check:revision264-search-sort-scroll-and-bulk-copy-result")) { throw "Revision264 bulk-copy interval and highlight regression check is missing." }
             if (-not ($checks -contains "check:revision265-pane-context-menu-and-symbol-color")) { throw "Revision265 pane context-menu/symbol-color regression check is missing." }
+            if (-not ($checks -contains "check:revision266-input-context-menu-lora-text-color")) { throw "Revision266 input context-menu/LoRA text-visibility regression check is missing." }
             $failures = @()
             foreach ($check in $checks) {
               Write-Host "RUN_REGRESSION_CHECK=$check"
@@ -313,6 +320,16 @@ jobs:
             }
             Write-Host "REVISION_REGRESSION_CHECK_COUNT=$($checks.Count)"
             if ($failures.Count -gt 0) { throw ("Regression checks failed: " + ($failures -join "; ")) }
+          } finally { Pop-Location }
+
+      - name: Source redundancy and dead-code audit
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Push-Location $env:LOT_PROMPT_SOURCE
+          try {
+            npm run check:source-redundancy
+            if ($LASTEXITCODE -ne 0) { throw "Source redundancy audit failed with exit code $LASTEXITCODE" }
           } finally { Pop-Location }
 
       - name: Svelte/Vite production build
@@ -354,13 +371,13 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $bundles = Join-Path $env:RUNNER_TEMP "lotprompt-target/release/bundle"
-          $exe = Get-ChildItem (Join-Path $bundles "nsis") -Filter "*0.3.232*x64-setup.exe" -File | Select-Object -First 1
+          $exe = Get-ChildItem (Join-Path $bundles "nsis") -Filter "*0.3.233*x64-setup.exe" -File | Select-Object -First 1
           if (-not $exe) {
             Get-ChildItem $bundles -Recurse -File -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName | ForEach-Object { Write-Host $_ }
-            throw "Expected v0.3.232 NSIS installer was not created."
+            throw "Expected v0.3.233 NSIS installer was not created."
           }
           if ($exe.Length -lt 1000000) { throw "Installer is unexpectedly small." }
-          $releaseExe = Join-Path $env:RUNNER_TEMP "Lot.Prompt_0.3.232_x64-setup.exe"
+          $releaseExe = Join-Path $env:RUNNER_TEMP "Lot.Prompt_0.3.233_x64-setup.exe"
           Copy-Item -LiteralPath $exe.FullName -Destination $releaseExe -Force
           $hash = (Get-FileHash -LiteralPath $releaseExe -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "INSTALLER_NAME=$(Split-Path $releaseExe -Leaf)"
@@ -372,8 +389,8 @@ jobs:
       - name: Preserve built EXE as an artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Lot.Prompt_0.3.232_x64-setup.exe
-          path: ${{ runner.temp }}/Lot.Prompt_0.3.232_x64-setup.exe
+          name: Lot.Prompt_0.3.233_x64-setup.exe
+          path: ${{ runner.temp }}/Lot.Prompt_0.3.233_x64-setup.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -383,21 +400,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = "Stop"
-          $tag = "v0.3.232"
+          $tag = "v0.3.233"
           $notes = Join-Path $env:RUNNER_TEMP "release-notes.md"
           @'
-          Lot Prompt v0.3.232 — pane context-menu suppression and prompt symbol color
+          Lot Prompt v0.3.233 — pane context-menu suppression and prompt symbol color
 
           - Suppress native context menus on empty Library pane backgrounds and category tiles without disabling native input/search editing menus or the custom part context menu.
           - Add an optional prompt symbol-color setting to the gear > options panel immediately to the right of LoRA font-size. A circular hue/saturation wheel, brightness slider and live preview update all input/LoRA previews; Apply persists, Cancel reverts, and the default-color action restores the original coloring.
-          - Run inherited Revision203–265 regression checks, Svelte/Vite production build, Rust tests, Windows NSIS packaging, and published installer byte-size/SHA-256 read-back.
+          - Run inherited Revision203–266 regression checks, Svelte/Vite production build, Rust tests, Windows NSIS packaging, and published installer byte-size/SHA-256 read-back.
 
           The automated checks do not replace manual interactive Windows GUI acceptance.
 
           - Pane search sort-mode/direction changes preserve the current numeric list scroll offset instead of chasing the former first-visible category to its new index. Other refresh and category-tree anchor restoration remain unchanged.
           - Bulk interval processing now reports part IDs where no interval matched even if a separate free-text rule changed their prompt. Failed interval rows remain highlighted and any interval skip prevents automatic closing.
           - Copy mode maps source IDs to the corresponding new part IDs so failed rows stay highlighted after copying. The Copy & Replace checkbox is cleared only after newly created part IDs are returned successfully, preventing accidental duplicate runs.
-          - Preserve earlier functionality and run Revision203–265 regression checks, Svelte/Vite production build, Rust tests, NSIS packaging, and published EXE byte-size/SHA-256 read-back.
+          - Preserve earlier functionality and run Revision203–266 regression checks, Svelte/Vite production build, Rust tests, NSIS packaging, and published EXE byte-size/SHA-256 read-back.
 
           Automated CI/build checks are not a manual interactive Windows GUI acceptance test.
           '@ | Set-Content -LiteralPath $notes -Encoding utf8
@@ -407,19 +424,19 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Could not update the verified installer release asset." }
           } else {
             $global:LASTEXITCODE = 0
-            gh release create $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --title "Lot Prompt v0.3.232 — pane context-menu and symbol color" --notes-file $notes
+            gh release create $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --title "Lot Prompt v0.3.233 — pane context-menu and symbol color" --notes-file $notes
             if ($LASTEXITCODE -ne 0) { throw "Could not publish the verified installer release." }
           }
           $release = gh release view $tag --repo biyon6/- --json url,assets | ConvertFrom-Json
-          $publishedAsset = $release.assets | Where-Object { $_.name -eq "Lot.Prompt_0.3.232_x64-setup.exe" } | Select-Object -First 1
+          $publishedAsset = $release.assets | Where-Object { $_.name -eq "Lot.Prompt_0.3.233_x64-setup.exe" } | Select-Object -First 1
           if (-not $publishedAsset) { throw "Release installer asset read-back failed." }
 
           # Verify the bytes actually served by GitHub Releases, not just the staged local EXE.
           $readbackDir = Join-Path $env:RUNNER_TEMP "release-asset-readback"
           New-Item -ItemType Directory -Path $readbackDir -Force | Out-Null
-          gh release download $tag --repo biyon6/- --pattern "Lot.Prompt_0.3.232_x64-setup.exe" --dir $readbackDir
+          gh release download $tag --repo biyon6/- --pattern "Lot.Prompt_0.3.233_x64-setup.exe" --dir $readbackDir
           if ($LASTEXITCODE -ne 0) { throw "Could not download the published installer for byte-for-byte verification." }
-          $downloadedExe = Join-Path $readbackDir "Lot.Prompt_0.3.232_x64-setup.exe"
+          $downloadedExe = Join-Path $readbackDir "Lot.Prompt_0.3.233_x64-setup.exe"
           if (-not (Test-Path -LiteralPath $downloadedExe -PathType Leaf)) { throw "Downloaded release installer is missing." }
           $localSize = (Get-Item -LiteralPath $env:LOT_PROMPT_RELEASE_EXE).Length
           $remoteSize = (Get-Item -LiteralPath $downloadedExe).Length

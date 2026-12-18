@@ -23,13 +23,6 @@ def once(text, old, new, label):
         raise RuntimeError(f"{label}: expected one anchor, found {count}")
     return text.replace(old, new, 1)
 
-def replace_in_function(source, start_marker, end_marker, old, new, label):
-    start = source.index(start_marker)
-    end = source.index(end_marker, start)
-    body = source[start:end]
-    body = once(body, old, new, label)
-    return source[:start] + body + source[end:]
-
 # A pure ordered-ID history helper makes the exact UI Undo/Redo behavior testable without a browser.
 order_history = r'''export type PartOrderHistory = { undo: string[][]; redo: string[][] };
 export type PartOrderHistoryChange = { order: string[]; history: PartOrderHistory };

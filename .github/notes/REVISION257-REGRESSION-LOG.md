@@ -1,6 +1,6 @@
-# LotPrompt handoff / regression log — current through v0.3.232 Revision265
+# LotPrompt handoff / regression log — current through v0.3.233 Revision266
 
-> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.232.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.232.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
+> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.233.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.232.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
 
 ## Scope
 Fix only the 保管庫 top-right 一括登録 background so it matches the adjacent 一括追加 button. Keep the click action, button sizing/position, text and border feedback, the adjacent 一括追加 and 前面固定 controls, editor-open behavior, startup pane title, and existing save/restore/selection/tab behavior unchanged.
@@ -207,3 +207,31 @@ The first successful upload confirmed that the release asset name existed and re
 - Keep input elements and custom part context menus explicitly outside native-contextmenu suppression.
 - Keep color preview transient; write only on Apply / Standard Color. Protect the setting against stale whole-settings snapshots from other windows.
 - After any change to overlays, rerun the full Regression203–265 suite plus Svelte warning gate, Rust tests, NSIS build and published-file hash verification.
+
+
+---
+
+## Revision266 / v0.3.233 — input context menu and LoRA text visibility
+
+### Request scope
+- Replace the native Windows/WebView right-click menu in Positive, Negative, Trigger and LoRA text input fields with a black-background, white-text Lot Prompt menu.
+- Restore visible LoRA ordinary text without removing the configurable symbol-color overlay.
+- Preserve all existing input, selection, paste, keyboard, tab, autosave, Undo/Redo, window-slot and Library behavior. Do not touch README or unrelated UI.
+
+### Root cause and focused changes
+- LoRA uses a real textarea for input/caret/selection and an overlay for colored punctuation/symbols. The generic auxiliary textarea selector sets `background:#191e25 !important`; the symbol-color-active LoRA selector had `background:transparent` without `!important`. CSS cascade therefore kept the textarea opaque and covered the overlay text. Changed only the active LoRA textarea background to `transparent !important`, leaving its transparent glyph color and the overlay's ordinary/symbol coloring intact.
+- Shared `PromptField.svelte` now accepts an optional `onContextMenu` callback. For the three PromptField textareas and the dedicated LoRA textarea, `contextmenu` calls `preventDefault` and forwards the event to the Editor-owned menu. The actual textarea remains responsible for typing, IME, caret, selection, scroll and insertion highlights.
+- The custom menu uses #080a0d background, white text, lime hover/focus, disabled states and bounded viewport positioning. It exposes Undo, Redo, Cut, Copy, Paste, Delete and Select All. Undo/Redo routes through the existing `PromptHistoryStack`; text replacements use the captured real textarea and its input event handlers instead of a second editing model.
+- The open menu captures field, tab, textarea and selection offsets. If a tab/target changes while a clipboard operation is pending, the command stops instead of applying it to the wrong field. Escape/outside-pointer dismiss the menu. Existing per-tab context menus keep their own class and handlers.
+- Product version is bumped to 0.3.233. Existing version assertions in old revision tests used both plain and escaped literals; the patch updates both forms so their checks continue validating the current app rather than incorrectly expecting the prior version.
+
+### Failed attempts / fixes that must not be repeated
+1. First local full-suite run after the version bump: **15 checks failed**, all because some older scripts still had escaped literals such as `0\\.3\\.232` while Cargo/Tauri/UI version strings had correctly been bumped. These were stale test expectations—not failures in tab or input behavior. Updated those existing assertions as well; no app behavior was weakened or removed.
+2. The focused Revision266 test verifies context-menu wiring, all seven actions, existing input/change/selection handlers, target-tab guard, black/white styling, overlay CSS precedence and v0.3.233 version sync. It passes after the version-assertion correction.
+3. The separate source redundancy audit passes. A broader `scripts/check-source.mjs` attempt reports a large set of pre-existing omissions/obsolete contracts in the Revision249 source ZIP (for example .gitignore/.gitattributes and historical CI result files); that audit is not treated as a valid pass and is not used to weaken or suppress runtime/build checks. The dedicated source redundancy audit remains an explicit gate.
+
+### Local validation before Windows CI
+- PASS: all **64/64** scripts matching the inherited Revision203–265 checks plus the new Revision266 check, run against the patched source archive.
+- PASS: `check:revision266-input-context-menu-lora-text-color`.
+- PASS: `check:source-redundancy`.
+- PENDING: Windows Actions regression suite, warning-gated Svelte/Vite build, Rust tests, NSIS package, and release-asset size/SHA-256 read-back. Do not call the revision released or complete until those stages succeed.

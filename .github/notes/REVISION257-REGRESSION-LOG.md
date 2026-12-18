@@ -1,6 +1,6 @@
-# LotPrompt handoff / regression note — v0.3.224 Revision257
+# LotPrompt handoff / regression log — current through v0.3.232 Revision265
 
-> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.231.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.231.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
+> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.232.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.232.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
 
 ## Scope
 Fix only the 保管庫 top-right 一括登録 background so it matches the adjacent 一括追加 button. Keep the click action, button sizing/position, text and border feedback, the adjacent 一括追加 and 前面固定 controls, editor-open behavior, startup pane title, and existing save/restore/selection/tab behavior unchanged.
@@ -176,3 +176,34 @@ The first successful upload confirmed that the release asset name existed and re
 - Published installer read-back: Lot.Prompt_0.3.231_x64-setup.exe, **54,061,191 bytes**, SHA-256 38d5dda60a196c5518d31cd9986a335bb552fc56329de85491bdbb1c81131b40. The bytes downloaded from the public release matched the staged installer.
 - Release: https://github.com/biyon6/-/releases/tag/v0.3.231
 - Manual UI test limitation: Windows desktop interactive acceptance has not been performed in this environment. Automated source contracts, regression suite, production build, Rust tests, installer and release-asset verification have passed. README unchanged.
+
+
+---
+
+## Revision265 / v0.3.232 — context menu and prompt symbol color
+
+### Changes and protected behavior
+- Suppress native context menus only inside the two Library pane roots. Editable input/select elements, contenteditable elements, explicitly allowed elements, and the existing custom part context menu retain their previous handling.
+- Add the global optional `promptSymbolColor` setting. The button is next to the right of LoRA font size in the existing options grid. HSV hue/saturation circle + brightness slider update the sample and active editor overlays in real time; Apply persists, Cancel reverts the draft, and Standard Color resets the value to null.
+- The original textarea stays responsible for editing, caret, IME, selection, insertion and scrolling. Issue highlights / inserted-part markers remain active. LoRA uses a passive overlay and retains the original textarea event bindings.
+- The setting is validated as `#RRGGBB` through a narrow Rust command and the equivalent browser mock command. Generic settings saves preserve the current color so another window's stale settings snapshot cannot overwrite it.
+
+### Test/build/release results
+- Final run: https://github.com/biyon6/-/actions/runs/50263476885 — **63/63 Revision203–265 regression checks passed**.
+- Svelte/Vite production build passed: **0 errors, 0 warnings**. Rust unit tests: **46 passed, 0 failed**. Windows NSIS packaging succeeded.
+- Release: https://github.com/biyon6/-/releases/tag/v0.3.232
+- Published installer: `Lot.Prompt_0.3.232_x64-setup.exe`; **54,067,752 bytes**; SHA-256 `6d223e3f2999c81f0386a811bc617c3b2b73e573fcac8a27cf3cee9c127cfe98`. GitHub download read-back size and hash matched the staged installer byte for byte.
+
+### Failed attempts captured to avoid repeating the cycle
+1. First local patch stopped before changing source because the source anchor used a string pane ID while the actual handler takes `paneId:number`. Corrected the anchor to the actual signature rather than loosening the patch precondition.
+2. First full Windows CI reached all 63 source checks, then stopped before packaging because `svelte-check --fail-on-warnings` found two accessibility warnings: the new dialog was missing an explicit `tabindex`, and the hue/saturation wheel used `role="slider"` without `aria-valuenow`. Fixed dialog focusability and added numeric `aria-valuemin`, `aria-valuemax`, and reactive `aria-valuenow`; made these attributes part of the regression contract.
+3. The following CI run stopped at the added test itself because its regex escaped parentheses incorrectly. Application markup had the required attributes; corrected the test to use a literal `includes(...)` assertion, preserving the coverage instead of removing the assertion.
+4. Final CI ran the same regression suite, warning-gated Svelte/Vite build, Rust tests, NSIS builder and GitHub release download/hash verification successfully. Neither failed CI attempt published a new installer.
+5. Local `npm ci` hit the container's 45-second command limit and local Cargo is not installed; do not represent those as successful local compiles. Windows CI performed the actual production build and Rust run.
+6. Manual interactive Windows GUI acceptance was not performed. README remains unchanged.
+
+### Regression-prevention rules confirmed
+- Do not suppress compiler warnings to force a build green. Fix the source and require a test assertion for every warning-triggering property.
+- Keep input elements and custom part context menus explicitly outside native-contextmenu suppression.
+- Keep color preview transient; write only on Apply / Standard Color. Protect the setting against stale whole-settings snapshots from other windows.
+- After any change to overlays, rerun the full Regression203–265 suite plus Svelte warning gate, Rust tests, NSIS build and published-file hash verification.

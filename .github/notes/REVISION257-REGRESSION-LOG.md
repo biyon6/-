@@ -235,3 +235,12 @@ The first successful upload confirmed that the release asset name existed and re
 - PASS: `check:revision266-input-context-menu-lora-text-color`.
 - PASS: `check:source-redundancy`.
 - PENDING: Windows Actions regression suite, warning-gated Svelte/Vite build, Rust tests, NSIS package, and release-asset size/SHA-256 read-back. Do not call the revision released or complete until those stages succeed.
+
+
+### Revision266 CI follow-up — first source-export attempt blocked by malformed patch payload
+- Failed run: https://github.com/biyon6/-/actions/runs/50335533003 (run 70). The Windows job was skipped because the source-export job stopped while decoding the Revision266 compressed patch payload: Python raised `binascii.Error: Incorrect padding`. This was a packaging/transfer defect in the patch runner, not an application regression. No installer was produced or published by this run.
+- Cause: a long embedded Base64 string was truncated during transfer. Repeatedly retyping the monolithic string is error-prone.
+- Fix: split the compressed payload into four repository files; reconstruct only after reading all pieces, verify SHA-256 of the concatenated Base64 and decompressed source before executing. The four pieces have individually verified Git blob hashes, and the loader refuses to run if the full-payload or source hash differs.
+- Follow-up run: https://github.com/biyon6/-/actions/runs/50341771645 (run 72). Source generation completed successfully; Revision203–266 regression checks passed (64/64), the source redundancy/dead-code audit passed, and Svelte/Vite production build passed. Rust, NSIS, and public release-asset read-back were pending at the time of this note.
+- Prevention: keep patch payloads segmented and hash-guarded. Do not mark a revision finished or publish an installer based only on export-source / frontend success; require the complete Windows job and published EXE size/SHA-256 read-back.
+- Negative selection-drift report: the user subsequently observed the display had corrected itself and was no longer reproducing; it may be limited to initial load. Do not alter Negative selection overlay/selection synchronization speculatively. Retain the observed symptom and fresh-launch acceptance check; implement an application rendering change only if it can be reproduced.

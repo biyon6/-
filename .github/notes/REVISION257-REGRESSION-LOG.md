@@ -1,6 +1,6 @@
 # LotPrompt handoff / regression log — current through v0.3.233 Revision266
 
-> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.233.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.232.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
+> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.233.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.233.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
 
 ## Scope
 Fix only the 保管庫 top-right 一括登録 background so it matches the adjacent 一括追加 button. Keep the click action, button sizing/position, text and border feedback, the adjacent 一括追加 and 前面固定 controls, editor-open behavior, startup pane title, and existing save/restore/selection/tab behavior unchanged.
@@ -230,17 +230,26 @@ The first successful upload confirmed that the release asset name existed and re
 2. The focused Revision266 test verifies context-menu wiring, all seven actions, existing input/change/selection handlers, target-tab guard, black/white styling, overlay CSS precedence and v0.3.233 version sync. It passes after the version-assertion correction.
 3. The separate source redundancy audit passes. A broader `scripts/check-source.mjs` attempt reports a large set of pre-existing omissions/obsolete contracts in the Revision249 source ZIP (for example .gitignore/.gitattributes and historical CI result files); that audit is not treated as a valid pass and is not used to weaken or suppress runtime/build checks. The dedicated source redundancy audit remains an explicit gate.
 
-### Local validation before Windows CI
-- PASS: all **64/64** scripts matching the inherited Revision203–265 checks plus the new Revision266 check, run against the patched source archive.
+### Local validation before Windows CI (completed and independently repeated)
+- PASS: all **64/64** scripts matching Revision203–266, run against the patched source archive; after the final source artifact was created, the same 64 scripts were re-run against that exact extracted source and again passed **64/64**.
 - PASS: `check:revision266-input-context-menu-lora-text-color`.
 - PASS: `check:source-redundancy`.
-- PENDING: Windows Actions regression suite, warning-gated Svelte/Vite build, Rust tests, NSIS package, and release-asset size/SHA-256 read-back. Do not call the revision released or complete until those stages succeed.
+- PASS: run 72 complete — Windows regression suite 64/64, source redundancy/dead-code audit, Svelte/Vite production build, Rust tests, NSIS package, installer artifact, and public release asset size/SHA-256 read-back. Public release EXE SHA-256 `098d554c57ec5d8ed4b4da54963c2ca04af26ea1d0740dc2a699547d6ab45528`, size `54061889` bytes.
 
 
 ### Revision266 CI follow-up — first source-export attempt blocked by malformed patch payload
 - Failed run: https://github.com/biyon6/-/actions/runs/50335533003 (run 70). The Windows job was skipped because the source-export job stopped while decoding the Revision266 compressed patch payload: Python raised `binascii.Error: Incorrect padding`. This was a packaging/transfer defect in the patch runner, not an application regression. No installer was produced or published by this run.
 - Cause: a long embedded Base64 string was truncated during transfer. Repeatedly retyping the monolithic string is error-prone.
 - Fix: split the compressed payload into four repository files; reconstruct only after reading all pieces, verify SHA-256 of the concatenated Base64 and decompressed source before executing. The four pieces have individually verified Git blob hashes, and the loader refuses to run if the full-payload or source hash differs.
-- Follow-up run: https://github.com/biyon6/-/actions/runs/50341771645 (run 72). Source generation completed successfully; Revision203–266 regression checks passed (64/64), the source redundancy/dead-code audit passed, and Svelte/Vite production build passed. Rust, NSIS, and public release-asset read-back were pending at the time of this note.
+- Follow-up run: https://github.com/biyon6/-/actions/runs/50341771645 (run 72) completed **successfully**. Source generation, Revision203–266 regression checks 64/64, source redundancy/dead-code audit, Svelte/Vite production build, Rust tests, NSIS packaging, artifact save, and public release asset read-back all passed. Published EXE size `54061889` bytes; SHA-256 `098d554c57ec5d8ed4b4da54963c2ca04af26ea1d0740dc2a699547d6ab45528`.
 - Prevention: keep patch payloads segmented and hash-guarded. Do not mark a revision finished or publish an installer based only on export-source / frontend success; require the complete Windows job and published EXE size/SHA-256 read-back.
 - Negative selection-drift report: the user subsequently observed the display had corrected itself and was no longer reproducing; it may be limited to initial load. Do not alter Negative selection overlay/selection synchronization speculatively. Retain the observed symptom and fresh-launch acceptance check; implement an application rendering change only if it can be reproduced.
+
+
+### Final Windows acceptance — completed
+- Run 72 / https://github.com/biyon6/-/actions/runs/50341771645 finished with overall conclusion **success**. Both jobs were successful; Windows build job had 16/16 successful steps and no failures.
+- All 64 Revision203–266 regression checks passed. The explicit source redundancy / dead-code audit passed. Svelte/Vite production build passed, Rust tests passed, NSIS build and staging passed.
+- Release: https://github.com/biyon6/-/releases/tag/v0.3.233
+- Published EXE: `Lot.Prompt_0.3.233_x64-setup.exe`; 54,061,889 bytes; SHA-256 `098d554c57ec5d8ed4b4da54963c2ca04af26ea1d0740dc2a699547d6ab45528`. CI downloaded the published EXE and confirmed exact byte count and hash. Independently downloaded Actions artifact was extracted locally; `file` identifies the EXE as a Windows PE32 GUI/Nullsoft NSIS self-extracting installer and its SHA-256 matches the published digest.
+- Full source artifact `LotPrompt-v0.3.233-Revision250-266-CompleteSource` (artifact ID `17247221041`) was downloaded, extracted and checked; Revision266-specific test, source redundancy audit and all 64 inherited/current regression checks passed against that exact source.
+- Manual interactive desktop GUI acceptance is not performed in this environment. The Negative selection rendering was not modified because the user reported it stopped recurring; the possible first-load-only observation and reproduction procedure remain recorded.

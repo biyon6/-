@@ -2,8 +2,8 @@
 更新基準: **v0.3.233 / Revision266**（2026-12-19）
 現行リリース: https://github.com/biyon6/-/releases/tag/v0.3.233
 現行ビルド・検証ログ: https://github.com/biyon6/-/actions/runs/50341771645
-現行EXE: `Lot.Prompt_0.3.233_x64-setup.exe`（CIの公開物読戻し確認後にSHA-256追記）
-EXE SHA-256: CI完了後に記録
+現行EXE: `Lot.Prompt_0.3.233_x64-setup.exe`
+EXE SHA-256: `098d554c57ec5d8ed4b4da54963c2ca04af26ea1d0740dc2a699547d6ab45528`
 
 この文書は以降の修正における機能保全の基準。古いRevision別メモよりも、ここに記載した「現行動作」と新しいユーザー指示を優先する。既存機能と矛盾する場合は、実装を変える前に現在のソース、関連テスト、直近の修正記録を確認し、古い仕様を根拠に動作を戻さないこと。
 
@@ -368,4 +368,7 @@ Ctrl+Zをひとつのグローバル履歴へ統合しない。フォーカス�
 - LoRAの記号色オーバーレイを隠していた背景CSSの優先順位競合を修正。記号色有効時だけLoRAのtextarea背景をtransparent !importantにし、透明な文字色とオーバーレイ方式を保つ。
 - **Negative選択表示の観察メモ:** 一時的に選択範囲と文字が二重にずれる症状が報告された後、ユーザー自身の再確認では再発しなくなった。初回読み込み限定の可能性があるため、今回Negativeの選択・描画コードは変更しない。再発時は新規起動の初回表示→タブ切替後を比較し、再現した場合だけ修正する。
 - 実装パッチの転送失敗を記録。最初の run 70 は圧縮ペイロードのbase64が途中で欠け、`Incorrect padding` でソース適用前に停止した。アプリ修正とは別の転送欠陥であり、インストーラーは作成・公開されていない。ペイロードを4ファイルに分割し、連結後SHA-256と展開後ソースSHA-256の両方を検査するローダーへ修正した。
-- 最終リリース判定は run 72 のWindowsジョブ、Rustテスト、NSISパッケージと公開EXEのSHA-256読戻し確認後に更新する。READMEは変更しない。
+- 最終CI run 72: https://github.com/biyon6/-/actions/runs/50341771645 — **PASS**。ソース生成成功、Revision203〜266回帰チェック **64/64 PASS**、不要コード監査 PASS、Svelte/Vite本番ビルド PASS、Rustユニットテスト PASS、Windows NSIS生成 PASS、アーティファクト保存 PASS、公開EXEのサイズ・SHA-256読戻し照合 PASS。
+- 公開EXE: `Lot.Prompt_0.3.233_x64-setup.exe`、サイズ **54,061,889 bytes**、SHA-256 `098d554c57ec5d8ed4b4da54963c2ca04af26ea1d0740dc2a699547d6ab45528`。GitHub Releasesからの読戻しはCI内で同じサイズ／ハッシュを確認し、さらにActionsアーティファクトから取得した実EXEもこのサイズ・ハッシュに一致、PE32 Windows GUI / NSISインストーラーとして確認。
+- 完全ソースZIPアーティファクト `LotPrompt-v0.3.233-Revision250-266-CompleteSource` から抽出した実際のソースでも、Revision266専用チェック／source redundancy監査に加えてRevision203〜266の全64チェックを実行し、**64/64 PASS**を独立確認。
+- 手動受け入れ試験: この環境でインストール後のWindows GUIを実クリックしていないため未実施。自動回帰、ビルド、Rust、NSIS、公開EXE照合は完了。READMEは変更しない。

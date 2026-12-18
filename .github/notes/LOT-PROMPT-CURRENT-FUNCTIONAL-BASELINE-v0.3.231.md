@@ -1,4 +1,6 @@
-# Lot Prompt 現行機能ベースライン・引き継ぎ仕様
+# Lot Prompt 現行機能ベースライン・引き継ぎ仕様（履歴版）
+> **この文書はv0.3.231 / Revision264時点の履歴です。現行は、[v0.3.232 / Revision265のベースライン](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.232.md) と [最新回帰ログ](https://github.com/biyon6/-/blob/main/.github/notes/REVISION257-REGRESSION-LOG.md) を優先してください。**
+
 更新基準: **v0.3.231 / Revision264**（2026-12-18）
 現行リリース: https://github.com/biyon6/-/releases/tag/v0.3.231
 現行ビルド・検証ログ: https://github.com/biyon6/-/actions/runs/50254559024

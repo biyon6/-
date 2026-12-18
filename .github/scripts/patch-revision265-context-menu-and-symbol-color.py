@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verified loader for the Revision265 patch source payload."""
+"""Verified loader for the Revision265 patch source payload. Payload SHA-256 is checked before execution."""
 from pathlib import Path
 import base64
 import gzip

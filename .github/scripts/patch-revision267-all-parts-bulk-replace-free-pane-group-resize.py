@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verified Revision267 patch loader for bulk replacement and free-pane group resize."""
+"""Verified Revision267 patch loader for all-parts replacement and free-pane group resizing."""
 from pathlib import Path
 import base64
 import gzip

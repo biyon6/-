@@ -1,9 +1,9 @@
 # Lot Prompt 現行機能ベースライン・引き継ぎ仕様
 更新基準: **v0.3.234 / Revision267**（2026-12-22）
-現行リリース: CI成功・公開後にURLを記録
+現行リリース: https://github.com/biyon6/-/releases/tag/v0.3.234
 現行ビルド・検証ログ: https://github.com/biyon6/-/actions/runs/51088946595
-現行EXE: `Lot.Prompt_0.3.234_x64-setup.exe`（CI成功後にリンク・ハッシュを記録）
-EXE SHA-256: CI成功後に記録
+現行EXE: `Lot.Prompt_0.3.234_x64-setup.exe`
+EXE SHA-256: `af20a1fb1b6ee75e2349c1b3d7d69d8f604481c3302f749fbd9790f7e9087bd6`
 
 この文書は以降の修正における機能保全の基準。古いRevision別メモよりも、ここに記載した「現行動作」と新しいユーザー指示を優先する。既存機能と矛盾する場合は、実装を変える前に現在のソース、関連テスト、直近の修正記録を確認し、古い仕様を根拠に動作を戻さないこと。
 
@@ -400,4 +400,8 @@ Ctrl+Zをひとつのグローバル履歴へ統合しない。フォーカス�
 - `check:revision267-free-pane-group-resize`: Ctrl/Meta選択トグル、共通最終寸法、境界制約、選択表示、単一リサイズ／移動／スワップ／保存の既存経路を確認。
 - `check:revision267-memory-audit`: Promise Mapとペイン選択IDのライフサイクル、非永続グループ選択、矩形スナップショットの解放を確認。
 - ローカル検証と完成ソースアーカイブ再検証でRevision203〜267の **67/67** チェック、メモリ監査、ソース冗長処理監査はPASS。
-- Windows CI（source export、全回帰テスト、Svelte/Vite本番ビルド、Rustテスト、NSIS、公開EXEのサイズ／SHA-256照合）の最終結果は、検証が全完了してから記録する。Windows GUIを実際にマウス操作する手動テストが未実施なら、CI成功とは区別して明記する。
+- **PASS: Windows CI run 77** — https://github.com/biyon6/-/actions/runs/51088946595。ソース生成、Revision203〜267の回帰チェック **67/67**、source redundancy/dead-code audit、本番Svelte/Vite build、Rust unit tests、Windows NSIS build、インストーラーの検証・アーティファクト保存、GitHub Releases公開、および公開物を再ダウンロードしてサイズ／SHA-256を比較する工程がすべて成功。
+- 公開EXE: `Lot.Prompt_0.3.234_x64-setup.exe`、54,064,696 bytes、SHA-256 `af20a1fb1b6ee75e2349c1b3d7d69d8f604481c3302f749fbd9790f7e9087bd6`。Actionsアーティファクト内の実EXEを展開してPE32 Windows GUI／NSISインストーラー形式であることを確認し、実ファイルのサイズ／SHA-256はGitHub Releasesの公開アセット情報と一致。
+- 完全ソースZIPアーティファクト `LotPrompt-v0.3.234-Revision250-267-CompleteSource`（Artifact ID `17559203085`）もダウンロード・展開し、そのソースにRevision203〜267全67チェック、Revision267専用3チェック、source redundancy auditを独立実行してPASS。
+- 初回ローカル回帰の4件は旧Revisionテストの二重エスケープされた版数アサーションによる。テストを除外せず現行版数へ同期し、同じ67件を再実行して全件通過。最初のWindows CI run 75は清浄ベースに `SOURCE-PATCH-MANIFEST.txt` がまだない適用順依存で停止したため、ローダーが一時的なマニフェストを用意し、ワークフロー既定の後段で完全なhash付きマニフェストへ上書きする方式へ修正。最終run 77ではすべて成功。
+- **手動確認の制限:** この環境ではインストールしたWindows GUIを実際にクリックする受け入れ試験は未実施。自動回帰、コンパイル／Rustテスト、NSIS生成、公開EXE照合は成功。GUIのCtrl/Meta+クリックによる実際のペイン複数選択と、未分類パーツを使った対話一括置換は、別途実機操作で確認できる。READMEは変更していない。

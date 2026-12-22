@@ -19,3 +19,14 @@ if actual_source_sha256 != expected_source_sha256:
     raise RuntimeError(f"Revision267 source SHA-256 mismatch: {actual_source_sha256}")
 namespace = {"__name__": "__main__", "__file__": str(Path(__file__).resolve())}
 exec(compile(source_bytes.decode("utf-8"), str(Path(__file__).resolve()), "exec"), namespace)
+
+# Keep the generated handoff precise: group resize applies a shared final size,
+# not a common delta (each pane can have a different initial size).
+app_root = Path(sys.argv[1]).resolve()
+log_path = app_root / "docs/REVISION267-REGRESSION-LOG.md"
+log = log_path.read_text(encoding="utf-8")
+old_note = "Ctrl/Metaトグル、共通delta、境界制約"
+new_note = "Ctrl/Metaトグル、共通の制約付き最終幅／高さ、境界制約"
+if log.count(old_note) != 1:
+    raise RuntimeError("Revision267 group-resize handoff wording anchor mismatch")
+log_path.write_text(log.replace(old_note, new_note, 1), encoding="utf-8", newline="\\n")

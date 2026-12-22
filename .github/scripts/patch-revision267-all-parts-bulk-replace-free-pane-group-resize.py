@@ -17,6 +17,18 @@ expected_source_sha256 = "44f496cba10098dc84fe2b6fc5729dce19a10ec63b1fe4ed33b8d7
 actual_source_sha256 = hashlib.sha256(source_bytes).hexdigest()
 if actual_source_sha256 != expected_source_sha256:
     raise RuntimeError(f"Revision267 source SHA-256 mismatch: {actual_source_sha256}")
+# The clean Revision249->266 CI source does not receive its manifest until the workflow's
+# post-patch manifest step. Seed the narrow legacy manifest contract needed by the patcher;
+# the workflow subsequently overwrites it with the full, hash-complete manifest.
+app_root = Path(sys.argv[1]).resolve()
+manifest_path = app_root / "SOURCE-PATCH-MANIFEST.txt"
+if not manifest_path.is_file():
+    manifest_seed = """LotPrompt source patch manifest
+Target version: 0.3.233 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260 + Revision261 + Revision262 + Revision263 + Revision264 + Revision265 + Revision266)
+Apply order: Revision250, inherited test-contract migration, Revision251, Revision252, Revision253, Revision254, Revision255, Revision256, Revision257, Revision258, Revision259, Revision260, Revision261, Revision262, Revision263, Revision264, Revision265, Revision266.
+"""
+    manifest_path.write_text(manifest_seed, encoding="utf-8", newline="\n")
+
 namespace = {"__name__": "__main__", "__file__": str(Path(__file__).resolve())}
 exec(compile(source_bytes.decode("utf-8"), str(Path(__file__).resolve()), "exec"), namespace)
 

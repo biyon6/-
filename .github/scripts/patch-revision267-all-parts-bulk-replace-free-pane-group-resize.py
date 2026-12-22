@@ -41,4 +41,4 @@ old_note = "Ctrl/Metaトグル、共通delta、境界制約"
 new_note = "Ctrl/Metaトグル、共通の制約付き最終幅／高さ、境界制約"
 if log.count(old_note) != 1:
     raise RuntimeError("Revision267 group-resize handoff wording anchor mismatch")
-log_path.write_text(log.replace(old_note, new_note, 1), encoding="utf-8", newline="\\n")
+log_path.write_text(log.replace(old_note, new_note, 1), encoding="utf-8", newline="\n")

@@ -1,6 +1,6 @@
-# LotPrompt handoff / regression log — current through v0.3.233 Revision266
+# LotPrompt handoff / regression log — current through v0.3.234 Revision267
 
-> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.233.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.233.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
+> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.234.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.233.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
 
 ## Scope
 Fix only the 保管庫 top-right 一括登録 background so it matches the adjacent 一括追加 button. Keep the click action, button sizing/position, text and border feedback, the adjacent 一括追加 and 前面固定 controls, editor-open behavior, startup pane title, and existing save/restore/selection/tab behavior unchanged.
@@ -253,3 +253,31 @@ The first successful upload confirmed that the release asset name existed and re
 - Published EXE: `Lot.Prompt_0.3.233_x64-setup.exe`; 54,061,889 bytes; SHA-256 `098d554c57ec5d8ed4b4da54963c2ca04af26ea1d0740dc2a699547d6ab45528`. CI downloaded the published EXE and confirmed exact byte count and hash. Independently downloaded Actions artifact was extracted locally; `file` identifies the EXE as a Windows PE32 GUI/Nullsoft NSIS self-extracting installer and its SHA-256 matches the published digest.
 - Full source artifact `LotPrompt-v0.3.233-Revision250-266-CompleteSource` (artifact ID `17247221041`) was downloaded, extracted and checked; Revision266-specific test, source redundancy audit and all 64 inherited/current regression checks passed against that exact source.
 - Manual interactive desktop GUI acceptance is not performed in this environment. The Negative selection rendering was not modified because the user reported it stopped recurring; the possible first-load-only observation and reproduction procedure remain recorded.
+
+
+---
+
+## Revision267 / v0.3.234 — all-parts bulk replacement and free-pane group resize
+
+### All-parts bulk replacement
+- Cause: `openBulkReplaceDialog()` insisted that every explicitly selected part have a non-null category. The synthetic “すべてのパーツ” hierarchy can include uncategorized records with `categoryId=null`, so valid selected IDs were rejected before the window opened.
+- Fix: keep the full explicit `selectedPartIds` as the target set; validate each part exists; reject stale non-empty category IDs; allow `null` category IDs; use a valid selected category or a safe existing fallback only to initialize the dialog.
+- Regression boundary: never turn an explicit-ID selection into a whole-category operation, never silently drop uncategorized IDs, never ignore an unknown selected part or a stale non-empty category ID.
+
+### Free-pane group resize
+- Cause: the free-layout pointer drag model retained only one pane ID and one initial rectangle, so no shared group resize path existed.
+- Fix: Ctrl/Meta+click on a free-layout titlebar toggles that pane's transient selection. Dragging the resize grip of a selected pane constrains a common final width/height against each target's blockers and applies the most restrictive safe shared dimensions to the selected unlocked panes. This uses a shared final size, not a shared delta, so panes with different starting heights can be aligned.
+- Protect existing behavior: ordinary titlebar drag, header controls, single-pane resizing, move/swap behavior, fixed layout, lock handling, close/add/reset, and existing geometry persistence remain separate and covered by old checks.
+- Memory: selected state stores pane IDs only; pointer snapshots keep only geometry; pane close and mode reset clear state; the existing pending Promise map is still cleaned on settle/unmount. No persistent group state or prompt-data cache was added.
+
+### Failed verification and corrections
+1. Initial local full suite after version bump reported 4 failures out of 67. Cause was historical tests containing double-escaped JavaScript regex version expectations still pinned to 0.3.233. Corrected these version assertions instead of deleting or weakening tests; the full same suite then passed 67/67.
+2. Windows CI run 75 failed during source patching because the clean Revision249→266 workflow does not create `SOURCE-PATCH-MANIFEST.txt` until after all patchers have run. The Revision267 patch expected it earlier. No Windows build or installer was made in that run.
+3. Guarded correction: the Revision267 loader writes a minimal manifest seed only when the file is absent, allowing the patcher to update the expected version/revision text. The workflow's existing later step replaces that temporary seed with the complete SHA-256 manifest for all patches. Existing full source archives with a manifest keep their guarded update path.
+4. The generated revision log now correctly describes the shared constrained final width/height rather than a common delta.
+5. Clean-baseline simulation using the exact embedded payload after the seed correction passed all three new Revision267 checks, the source redundancy audit and the full **67/67** Revision203–267 suite. The actual exported source ZIP was also downloaded and independently checked with 67/67 PASS.
+
+### Revision267 CI status
+- Current run: https://github.com/biyon6/-/actions/runs/51088946595
+- Source export completed. Windows CI had passed all 67 regression checks, the source redundancy audit, and Svelte/Vite production build at the last poll. Rust tests, NSIS installer generation, and published EXE read-back were still running/pending at that point.
+- Do not label the release complete until the workflow succeeds and the exact published EXE byte count and SHA-256 have been verified.

@@ -1,6 +1,6 @@
 # LotPrompt handoff / regression log — current through v0.3.234 Revision267
 
-> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.234.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.233.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
+> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.234.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.234.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
 
 ## Scope
 Fix only the 保管庫 top-right 一括登録 background so it matches the adjacent 一括追加 button. Keep the click action, button sizing/position, text and border feedback, the adjacent 一括追加 and 前面固定 controls, editor-open behavior, startup pane title, and existing save/restore/selection/tab behavior unchanged.
@@ -278,6 +278,9 @@ The first successful upload confirmed that the release asset name existed and re
 5. Clean-baseline simulation using the exact embedded payload after the seed correction passed all three new Revision267 checks, the source redundancy audit and the full **67/67** Revision203–267 suite. The actual exported source ZIP was also downloaded and independently checked with 67/67 PASS.
 
 ### Revision267 CI status
-- Current run: https://github.com/biyon6/-/actions/runs/51088946595
-- Source export completed. Windows CI had passed all 67 regression checks, the source redundancy audit, and Svelte/Vite production build at the last poll. Rust tests, NSIS installer generation, and published EXE read-back were still running/pending at that point.
-- Do not label the release complete until the workflow succeeds and the exact published EXE byte count and SHA-256 have been verified.
+- Final run: https://github.com/biyon6/-/actions/runs/51088946595 (run 77), overall conclusion **success**. Source-export job succeeded; Windows build job succeeded **16/16 steps** with no failed step.
+- PASS: Revision203〜267 regression checks **67/67**; source redundancy/dead-code audit; Svelte/Vite production build; Rust unit tests; Windows NSIS installer generation; installer staging and artifact upload; GitHub Releases publication and published-file read-back.
+- Public release: https://github.com/biyon6/-/releases/tag/v0.3.234
+- Public installer `Lot.Prompt_0.3.234_x64-setup.exe`: **54,064,696 bytes**, SHA-256 `af20a1fb1b6ee75e2349c1b3d7d69d8f604481c3302f749fbd9790f7e9087bd6`. CI downloaded the released EXE and confirmed the size and SHA-256 matched the staged build. Separately downloaded Actions artifact was extracted locally; the actual EXE was identified as a Windows PE32 GUI / Nullsoft NSIS installer and its size/hash matched the public release asset.
+- Full-source artifact `LotPrompt-v0.3.234-Revision250-267-CompleteSource` (artifact ID `17559203085`) was downloaded/extracted and independently passed Revision203〜267 all 67 checks, the three Revision267-specific checks, and source redundancy audit.
+- Manual interactive Windows GUI acceptance was not performed in this environment. Automated build, regression, Rust, packaging and public-asset verification are complete. README unchanged.

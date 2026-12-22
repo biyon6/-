@@ -284,3 +284,33 @@ The first successful upload confirmed that the release asset name existed and re
 - Public installer `Lot.Prompt_0.3.234_x64-setup.exe`: **54,064,696 bytes**, SHA-256 `af20a1fb1b6ee75e2349c1b3d7d69d8f604481c3302f749fbd9790f7e9087bd6`. CI downloaded the released EXE and confirmed the size and SHA-256 matched the staged build. Separately downloaded Actions artifact was extracted locally; the actual EXE was identified as a Windows PE32 GUI / Nullsoft NSIS installer and its size/hash matched the public release asset.
 - Full-source artifact `LotPrompt-v0.3.234-Revision250-267-CompleteSource` (artifact ID `17559203085`) was downloaded/extracted and independently passed Revision203〜267 all 67 checks, the three Revision267-specific checks, and source redundancy audit.
 - Manual interactive Windows GUI acceptance was not performed in this environment. Automated build, regression, Rust, packaging and public-asset verification are complete. README unchanged.
+
+
+## Revision268 — ペインの個別辺リサイズ／配置・サイズ変更Undo/Redo（v0.3.235）
+
+### 原因
+- Revision267ではグループ選択したペインへ共通の最終幅・最終高さを設定していた。これは同じドラッグ量を各ペインへ適用する処理ではない。
+- 元々異なる高さ・幅のペイン、特に下側に別ペインを持つ横並び構成で最終寸法が統一され、下側のペインとの位置関係・空き領域・境界位置が崩れた。
+- 問題は配置を保存したことやユーザーの操作ではなく、グループリサイズの計算モデルが個別矩形の差を破棄していたこと。
+
+### 修正
+- グループリサイズは各ペインの開始時矩形を基準に、ドラッグした辺に対応する同じポインター移動量（delta）を個別適用する。最終幅・最終高さを共通化しないため、異なる高さ・幅を維持する。
+- ドラッグしていない反対側の辺を固定し、隣接ペインとの衝突・制約も各ペインごとに評価する。横並び3ペインのうち左2つだけ高さが違う構成などでも、下側のペインとの配置を壊さない。
+- 古い共通最終寸法ヘルパー `commonPaneResizeTarget` を削除し、新しい差分処理 `resizePaneFreeRectsByDelta` を使う。
+- 自由配置での移動・交換・単一／グループリサイズ、固定レイアウトのスプリッターによるサイズ変更を履歴対象にした。1回のジェスチャーにつきUndo履歴は1件で、ドラッグ中のpointermoveごとに履歴を作成しない。キャンセル時は操作前の矩形へ戻す。
+- Ctrl+Z／Ctrl+Yはペインの幾何履歴と従来の保管庫操作履歴を一つの操作順序で扱う。非同期の保管庫Undo/Redo結果が戻った時点で最新履歴が変わっていれば、別操作の履歴エントリーを誤って消さない。
+- Undo履歴は最大100件の幾何情報スナップショットに制限。プロンプト本文、DOM参照、追加の内容キャッシュ、永続的な第二履歴を持たない。グループ選択は一時的なペインIDのみで管理し、モード変更／リセット／閉じるなどのライフサイクルで消去する。
+
+### 維持・再発防止
+- 単一ペインの通常リサイズ、通常ドラッグ、固定／自由レイアウト、ロック状態、ペイン交換、既存の保存経路と保管庫Undo/Redoを維持する。
+- 新しい `check:revision268-pane-layout-undo-redo` は個別矩形の差分、反対辺の固定、サイズ不一致の維持、Undo/Redoを検査する。`check:revision267-free-pane-group-resize` も、異なる開始寸法と差分適用を検証する互換テストへ更新。Revision267の「同一最終寸法」を正解とする検査は残さない。
+- Revision203〜268の回帰チェック **68/68 PASS**。ソース重複／不要コード監査 PASS、Svelte/Vite本番ビルド PASS、Rustテスト PASS、NSISインストーラー生成 PASS、公開ファイルのサイズ・SHA-256再照合 PASS。
+- 最初のWindows CIでは `{ kind: 'backend' }` の型推論が `string` に広がる2件のSvelte型エラーが発生した。履歴追加時に `kind: 'backend' as const` として型を明示し、クリーンソースから再実行。最終run **51103644141** は全工程成功。この最初の失敗と修正も履歴から削除せず記録する。
+
+### 最終リリース／検証
+- CI: https://github.com/biyon6/-/actions/runs/51103644141
+- Release: https://github.com/biyon6/-/releases/tag/v0.3.235
+- Installer: `Lot.Prompt_0.3.235_x64-setup.exe`
+- サイズ: 54,067,309 bytes
+- SHA-256: `62a40e583d53855fdfb99e1cf67e023d36ff005e6b7c76e74a266ad19d19c670`
+- 手動GUI受け入れ操作はこの環境では未実施。実機では、開始高さの異なる複数ペインのリサイズ、下側ペインの非移動、Undo／Redo、キャンセル時の復元を確認すること。自動テストの成功を実機GUI確認済みとは扱わない。

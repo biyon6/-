@@ -386,8 +386,8 @@ for name, command in checks.items():
 if len(test_paths) != 99:
     fail(f"Expected 99 unique regression test files; found {len(test_paths)}")
 
-old_forms = ("0.3.245", r"0.3.245", r"0\\.3\\.245")
-new_forms = ("0.3.246", r"0.3.246", r"0\\.3\\.246")
+old_forms = ("0.3.245", r"0\.3\.245", r"0\\.3\\.245")
+new_forms = ("0.3.246", r"0\.3\.246", r"0\\.3\\.246")
 changed_refs = 0
 changed_files = 0
 for relative in sorted(test_paths):
@@ -444,7 +444,7 @@ write_text(
     """# Revision281 regression coverage
 
 The required evidence comes from the Windows CI job:
-- 98 active Revision203-281 checks pass without removing or skipping earlier tests.
+- 99 active Revision203-281 checks pass without removing or skipping earlier tests.
 - Revision276 comparison test understands old manifests that recorded GPU cache files before they were excluded.
 - Rust unit tests reproduce an exclusive Windows file-sharing lock on cache.db and ensure path classification skips the cache before hashing.
 - The same scan still hashes persistent Local Storage and IndexedDB files.

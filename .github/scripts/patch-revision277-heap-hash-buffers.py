@@ -10,15 +10,15 @@ s = rust_path.read_text(encoding="utf-8")
 
 old_translation = "let mut buffer = [0u8; 1024 * 1024];"
 new_translation = "let mut buffer = vec![0u8; 64 * 1024];"
-if s.count(old_translation) != 2:
-    raise SystemExit(f"Expected two 1 MiB translation stack buffers, found {s.count(old_translation)}")
+if s.count(old_translation) != 1:
+    raise SystemExit(f"Expected one 1 MiB translation hash stack buffer, found {s.count(old_translation)}")
 s = s.replace(old_translation, new_translation)
 
 old_storage = "let mut buffer = [0_u8; 1024 * 1024];"
 new_storage = "let mut buffer = vec![0_u8; 64 * 1024];"
-if s.count(old_storage) != 1:
-    raise SystemExit(f"Expected one 1 MiB storage stack buffer, found {s.count(old_storage)}")
-s = s.replace(old_storage, new_storage, 1)
+if s.count(old_storage) != 2:
+    raise SystemExit(f"Expected two 1 MiB u8 stack buffers (download and storage hash), found {s.count(old_storage)}")
+s = s.replace(old_storage, new_storage)
 
 test_anchor = """    #[test]
     fn conflicting_target_files_fail_closed() {

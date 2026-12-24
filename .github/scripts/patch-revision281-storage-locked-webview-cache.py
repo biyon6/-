@@ -109,7 +109,13 @@ write_text(root, "scripts/check-revision273-pin-types-a11y.mjs", context273_pin)
 context273_blank = read_text(root, "scripts/check-revision273-tab-blank-context-menu.mjs")
 context273_blank = replace_once(
     context273_blank,
-    "  assert.ok(!headingTag.includes('oncontextmenu='), headingClass + ' does not suppress context menus outside the tab strip');",
+    "assert.ok(editor.includes(\"event.currentTarget.matches('.prompt-tab-strip')\"));",
+    "assert.ok(editor.includes(\"event.currentTarget.matches('.prompt-tab-strip,.field-heading.prompt-field-heading,.field-heading.trigger-heading')\"));",
+    "Update Revision273 guard selector contract",
+)
+context273_blank = replace_once(
+    context273_blank,
+    "  assert.ok(!headingTag.includes('oncontextmenu='), headingClass + ' does not suppress context menus outside the tab strip');"
     "  assert.ok(headingTag.includes('oncontextmenu={suppressNativeEditorTabBlankContextMenu}'), headingClass + ' outer heading catches the blank gap while interactive descendants remain excluded');",
     "Update Revision273 tab-gap contract for expanded hit area",
 )

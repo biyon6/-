@@ -34,6 +34,14 @@ name: Build and publish LotPrompt v0.3.239 (Revision250-272)
       - ".github/scripts/revision271-patch.py.gz.b64"
       - ".github/scripts/patch-revision272-mini-find-panes.py"
       - ".github/scripts/revision272-patch.py.gz.b64"
+      - ".github/scripts/revision272-payload-chunks/00.b64"
+      - ".github/scripts/revision272-payload-chunks/01.b64"
+      - ".github/scripts/revision272-payload-chunks/02.b64"
+      - ".github/scripts/revision272-payload-chunks/03.b64"
+      - ".github/scripts/revision272-payload-chunks/04.b64"
+      - ".github/scripts/revision272-payload-chunks/05.b64"
+      - ".github/scripts/revision272-payload-chunks/06.b64"
+      - ".github/scripts/revision272-payload-chunks/07.b64"
       - ".github/scripts/revision265-patch.py.gz.b64"
       - ".github/scripts/migrate-revision250-test-contracts.ps1"
   workflow_dispatch:
@@ -75,6 +83,21 @@ jobs:
           python -c "import json,sys; p=json.load(open(sys.argv[1])); assert p['version']=='0.3.217',p['version']" "$SOURCE_ROOT/package.json"
           echo "LOT_PROMPT_SOURCE=$SOURCE_ROOT" >> "$GITHUB_ENV"
           echo "Verified exact v0.3.217 / Revision249 baseline."
+
+      - name: Reassemble and verify exact Revision272 payload
+        shell: bash
+        run: |
+          cat .github/scripts/revision272-payload-chunks/{00,01,02,03,04,05,06,07}.b64 > .github/scripts/revision272-patch.py.gz.b64
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          payload = Path(".github/scripts/revision272-patch.py.gz.b64").read_bytes()
+          assert len(payload) == 14808, f"Revision272 payload length mismatch: {len(payload)}"
+          digest = hashlib.sha256(payload).hexdigest()
+          assert digest == "8d1ccd015ec7f7dc666589d038569ced02d946d5a94c9dd233d0282682283673", f"Revision272 payload SHA-256 mismatch: {digest}"
+          print(f"REVISION272_PAYLOAD_SIZE={len(payload)}")
+          print(f"REVISION272_PAYLOAD_SHA256={digest}")
+          PY
 
       - name: Check patch syntax
         run: |

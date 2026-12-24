@@ -287,7 +287,7 @@ if len(checks) != 98:
     fail(f"Expected 98 active Revision203-281 checks; found {len(checks)}")
 test_paths = set()
 for name, command in checks.items():
-    match = re.search(r"(?P<path>scripts/check-revision[^\\s'\\\"]+\\.(?:mjs|js|ts))", command)
+    match = re.search(r"(?P<path>scripts/check-revision[^\s]+\.(?:mjs|js|ts))", command)
     if not match:
         fail(f"Could not resolve regression test path for {name}: {command}")
     relative = match.group("path")
@@ -297,9 +297,9 @@ for name, command in checks.items():
 if len(test_paths) != 98:
     fail(f"Expected 98 unique regression test files; found {len(test_paths)}")
 
-version_marker = re.compile(r"version|version-tag|Cargo\\.(?:toml|lock)", re.IGNORECASE)
-old_forms = ("0.3.245", r"0\\.3\\.245", r"0\\\\.3\\\\.245")
-new_forms = ("0.3.246", r"0\\.3\\.246", r"0\\\\.3\\\\.246")
+version_marker = re.compile(r"version|version-tag|Cargo\.(?:toml|lock)", re.IGNORECASE)
+old_forms = ("0.3.245", r"0\.3\.245", r"0\\.3\\.245")
+new_forms = ("0.3.246", r"0\.3\.246", r"0\\.3\\.246")
 changed_refs = 0
 changed_files = 0
 for relative in sorted(test_paths):

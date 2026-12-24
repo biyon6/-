@@ -622,3 +622,18 @@ Ctrl+Zをひとつのグローバル履歴へ統合しない。フォーカス�
 - Size: 54,077,549 bytes
 - SHA-256: `eead389765191ca49e5b55b44730f3dac98e86c8b25aba9885ccb2e037f3129a`
 - Windows GUIの手動受け入れ試験は未実施。自動検証を手動試験済みとは扱わない。
+
+
+---
+
+## 11. 未実装の設計改善案：保存先のLotPrompt統一
+
+2026-12-25に、PromptStudio名で保存されるデータをLotPrompt配下へ安全に統一する相談を記録した。詳細な移行設計・危険箇所・検証要件・未解決事項は次の引継ぎメモを参照する。
+
+詳細メモ：https://github.com/biyon6/souko/blob/main/LotPrompt/DATA-DIRECTORY-MIGRATION-DESIGN-2026-12-25.md
+
+この設計案はまだ実装していない。src-tauri/src/lib.rs のdata_dir()だけを変更して済ませず、Tauriのapp data/localData解決先、WebView localStorage等の永続プロファイル、SQLite・設定・バックアップ・復旧・翻訳データを一体として扱う。旧データをコピー主体で移行し、ハッシュとDB／JSON整合性を確認し、新旧データが共存するときは自動マージしない。旧データの自動削除は禁止する。
+
+### 引継ぎルールの補強
+
+ユーザーとの会話で出た設計改善案は、実装指示の有無にかかわらず、要求・根拠・設計・不採用案・データ保全・失敗時の扱い・テスト・未解決事項・実装状態まで詳細に引継ぎメモへ記録する。ソースで確認した事実と推測を分け、未確認の手動試験を合格扱いしない。LotPromptとImageRenamerの記録を混在させない。

@@ -51,8 +51,8 @@ foreach ($check in $checks) {
     [void]$scriptPaths.Add($relativePath)
 }
 
-if ($scriptPaths.Count -ne 95) {
-    throw "Expected 95 unique regression test files; found $($scriptPaths.Count)."
+if ($scriptPaths.Count -ne 96) {
+    throw "Expected 96 unique regression test files; found $($scriptPaths.Count)."
 }
 
 # Discover the previous pinned test version from version-contract lines only.

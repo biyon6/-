@@ -109,6 +109,21 @@ jobs:
           print(f"REVISION272_PAYLOAD_SHA256={digest}")
           PY
 
+      - name: Reassemble and verify exact Revision273 payload
+        shell: bash
+        run: |
+          cat .github/scripts/revision273-payload-chunks/{00,01,02,03,04,05,06,07}.b64 > .github/scripts/revision273-patch.py.gz.b64
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          payload = Path(".github/scripts/revision273-patch.py.gz.b64").read_bytes()
+          assert len(payload) == 13276, f"Revision273 payload length mismatch: {len(payload)}"
+          digest = hashlib.sha256(payload).hexdigest()
+          assert digest == "8b2e711b437e445ed3d85401bb995a40df29d89ef2dae5c41dfecac8d815bcb9", f"Revision273 payload SHA-256 mismatch: {digest}"
+          print(f"REVISION273_PAYLOAD_SIZE={len(payload)}")
+          print(f"REVISION273_PAYLOAD_SHA256={digest}")
+          PY
+
       - name: Check patch syntax
         run: |
           python -m py_compile .github/scripts/patch-revision250-backup-restore-exit-snapshot.py .github/scripts/patch-revision251-manual-backup-merge.py .github/scripts/patch-revision252-trigger-tab-name-part-save.py .github/scripts/patch-revision253-neutral-aux-colors.py .github/scripts/patch-revision254-pane-hierarchy-startup.py .github/scripts/patch-revision255-library-cross-pane-drag-selection.py .github/scripts/patch-revision256-toolbar-hover-pane-title.py .github/scripts/patch-revision257-bulk-register-background.py .github/scripts/patch-revision258-toolbar-target-dead-code.py .github/scripts/patch-revision259-library-batch-import-button.py .github/scripts/patch-revision260-library-batch-import-background.py .github/scripts/patch-revision261-window-content-slot-routing.py .github/scripts/patch-revision262-titlebar-cursor-and-editor-reopen.py .github/scripts/patch-revision265-context-menu-and-symbol-color.py .github/scripts/patch-revision266-editor-context-menu-lora-text-color.py .github/scripts/patch-revision267-all-parts-bulk-replace-free-pane-group-resize.py .github/scripts/patch-revision268-pane-layout-undo-redo.py .github/scripts/patch-revision269-editor-find-mini-pin.py .github/scripts/patch-revision270-search-and-mini.py .github/scripts/patch-revision271-mini-layout-search-scroll.py .github/scripts/patch-revision272-mini-find-panes.py
@@ -212,6 +227,9 @@ jobs:
 
       - name: Apply Revision272 persistent Mini dimensions, Ctrl+F toggle, contained panes and offscreen layout
         run: python .github/scripts/patch-revision272-mini-find-panes.py "$LOT_PROMPT_SOURCE"
+
+      - name: Apply Revision273 hidden scrollbars, pane rescue, Mini pin persistence and blank context menu suppression
+        run: python .github/scripts/patch-revision273-scroll-rescue-mini-pin.py "$LOT_PROMPT_SOURCE"
 
       - name: Add fix notes and patch manifest
         shell: pwsh

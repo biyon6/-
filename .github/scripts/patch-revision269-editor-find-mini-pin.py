@@ -8,12 +8,12 @@ import sys
 
 root = Path(__file__).resolve().parent
 encoded = (root / "revision269-patch.py.gz.b64").read_text(encoding="ascii").strip()
-expected_encoded_sha256 = "f95fce2660cd73f2a9e8087abf7f1329cfa8c417be3d2071cb73428642a8957b"
+expected_encoded_sha256 = "754e50975cd3f0a1ef22d50cbd76328cadd238d4e7504088c63d8707459259ed"
 actual_encoded_sha256 = hashlib.sha256(encoded.encode("ascii")).hexdigest()
 if actual_encoded_sha256 != expected_encoded_sha256:
     raise RuntimeError(f"Revision269 payload SHA-256 mismatch: {actual_encoded_sha256}")
 source_bytes = gzip.decompress(base64.b64decode(encoded, validate=True))
-expected_source_sha256 = "8aaff4041615b7e02d35592e1445df475cf59f3965d51307516dec79517ce1bf"
+expected_source_sha256 = "137bfe0c8c1bc9337f1337571c001a0fcbf31d24984a5ff946fbb1a586353571"
 actual_source_sha256 = hashlib.sha256(source_bytes).hexdigest()
 if actual_source_sha256 != expected_source_sha256:
     raise RuntimeError(f"Revision269 source SHA-256 mismatch: {actual_source_sha256}")

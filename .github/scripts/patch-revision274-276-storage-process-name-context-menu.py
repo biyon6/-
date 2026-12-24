@@ -122,7 +122,7 @@ assert.ok(/<div class="library-controls"[^>]*role="group"[^>]*oncontextmenu=\{su
 console.log('Revision274 blank input-tab gap is suppressed without changing tab, button, or editable-input menus.');
 '''
 context_path = root / "scripts/check-revision273-tab-blank-context-menu.mjs"
-context_path.write_text(context_test, encoding="utf-8", newline="\\n")
+context_path.write_text(context_test, encoding="utf-8", newline="\n")
 
 # Svelte's strict accessibility gate requires a role on static elements with contextmenu
 # handlers. The heading is the actual hit area for blank tab-row gaps, so give each heading
@@ -140,18 +140,18 @@ for old_tag, new_tag, expected_count in role_changes:
     if count != expected_count:
         raise RuntimeError(f"Expected {expected_count} exact field-heading contextmenu tags, found {count}: {old_tag}")
     editor_source = editor_source.replace(old_tag, new_tag)
-editor_path.write_text(editor_source, encoding="utf-8", newline="\\n")
+editor_path.write_text(editor_source, encoding="utf-8", newline="\n")
 
 # Make the dedicated Revision274 contract check assert the accessible role as well as
 # the correct outer hit area. This prevents a future visual/menu fix from breaking CI.
 revision274_test_path = root / "scripts/check-revision274-input-tab-blank-context-menu.mjs"
 revision274_test = revision274_test_path.read_text(encoding="utf-8")
 revision274_anchor = "  const headingAt=editor.lastIndexOf('oncontextmenu={suppressNativeEditorTabBlankContextMenu}',at);"
-revision274_addition = revision274_anchor + "\\n  const headingStart=editor.lastIndexOf('<div class=\\\"field-heading',at);\\n  const headingTag=editor.slice(headingStart,editor.indexOf('>',headingStart)+1);\\n  assert.match(headingTag,/role=\\\"group\\\"/, selector + ' heading has an ARIA role');"
+revision274_addition = revision274_anchor + "\n  const headingStart=editor.lastIndexOf('<div class=\"field-heading',at);\n  const headingTag=editor.slice(headingStart,editor.indexOf('>',headingStart)+1);\n  assert.match(headingTag,/role=\"group\"/, selector + ' heading has an ARIA role');"
 if revision274_test.count(revision274_anchor) != 1:
     raise RuntimeError("Revision274 accessibility regression-test anchor was not unique")
 revision274_test = revision274_test.replace(revision274_anchor, revision274_addition)
-revision274_test_path.write_text(revision274_test, encoding="utf-8", newline="\\n")
+revision274_test_path.write_text(revision274_test, encoding="utf-8", newline="\n")
 
 package = json.loads(package_path.read_text(encoding="utf-8"))
 tauri = json.loads((root / "src-tauri/tauri.conf.json").read_text(encoding="utf-8"))

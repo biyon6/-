@@ -1,4 +1,4 @@
-# LotPrompt handoff / regression log — current through v0.3.239 Revision272
+# LotPrompt handoff / regression log — current through v0.3.240 Revision273
 
 > **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.239.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.239.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
 
@@ -448,3 +448,43 @@ The first successful upload confirmed that the release asset name existed and re
 - SHA-256: `dba5c0d35ffbc91acf9adfe57bd747e92fea6612e1bdb7990230e366cf1e9c84`
 - Download: https://github.com/biyon6/-/releases/download/v0.3.239/Lot.Prompt_0.3.239_x64-setup.exe
 - GUI手動確認は未実施。実機でMiniサイズ保持、Ctrl+F再押下、検索入力と隣接余白のドラッグ可否、IME、重なり順、画面外ペインの復帰を確認する。
+
+
+---
+
+## Final validation — v0.3.240 / Revision273
+
+### Scope
+- Hide free-pane viewport scrollbar visuals without disabling viewport scroll or reserving scrollbar gutter width.
+- Add new free-layout panes at a centered fixed 30% × 30% rectangle without dividing/resizing existing panes.
+- Add Ctrl+W rescue: close the Ctrl/Meta-click-selected pane group, or the active pane when no group is selected. Protect the last pane and keep typing/dialog shortcuts intact.
+- Persist Mini topmost on/off separately from normal always-on-top, and restore it on startup and Mini/normal mode switches.
+- Suppress native WebView context menus only on blank whitespace in the Positive/Negative/Trigger tab-control areas and the Library mode-control strip. Keep actual tab custom menus, buttons and editable-input menus.
+
+### Root causes and corrections
+- The Library viewport reserved horizontal space for the scrollbar. Hide only the scrollbar visuals and reserved gutter; leave overflow scrolling enabled.
+- Existing free-pane add behavior coupled new-pane creation to the current split/sizing geometry. Add a fixed centered rectangle for the new pane, leaving all existing rectangles untouched. Route Ctrl+W through the existing pane-close path and protect the last remaining pane.
+- Mini topmost state was not isolated from normal-window state and startup forced pinning. Add a dedicated per-physical-window Mini map that initializes all nine window-label keys to boolean values and persists Mini toggles independently.
+- Blank-space context-menu suppression must not block the existing tab context menus or input editing context menus. Scope it to the tab-control whitespace and Library control area; add ARIA roles/labels to event-handling groups, and enforce zero Svelte warnings.
+- Initial CI failures: (1) generated source patch expected a baseline-version marker before the workflow had generated it, so the workflow seeds the 0.3.239 marker before applying Revision273; (2) two strict TypeScript errors from partial Mini topmost maps, corrected by complete nine-key maps; (3) four accessibility warnings, corrected by ARIA group roles/labels; (4) the memory audit asserted the old partial map shape, updated to assert the new full map. Regression checks were preserved and strengthened; no warning gate was removed.
+
+### Regression prevention and resource use
+- New dedicated checks: hidden Library scrollbar, centered pane creation/Ctrl+W, Mini topmost persistence, blank-tab context-menu scoping, memory lifecycle audit, and complete Mini pin map + ARIA contract.
+- All inherited checks retained. Run all checks from Revision203 through Revision273 before packaging.
+- Reuse existing pane layout and settings storage; no new permanent layout store, prompt-body cache, global event listener, polling loop, or per-pointermove persistence is added.
+- Do not declare release complete based on a local build hash alone: re-download the uploaded Release EXE and compare exact byte size and SHA-256.
+
+### Final CI and release
+- CI: https://github.com/biyon6/-/actions/runs/51590880181 — success
+- Revision203–273 regression tests: **84/84 PASS**
+- Source redundancy/dead-code audit: PASS
+- Svelte/Vite production build, strict checks: PASS with zero Svelte warnings
+- Rust tests: PASS
+- Windows NSIS installer: PASS
+- Release read-back of public EXE and exact size/hash comparison: PASS
+- Release: https://github.com/biyon6/-/releases/tag/v0.3.240
+- EXE: `Lot.Prompt_0.3.240_x64-setup.exe`
+- Size: 54,077,549 bytes
+- SHA-256: `eead389765191ca49e5b55b44730f3dac98e86c8b25aba9885ccb2e037f3129a`
+- Direct download: https://github.com/biyon6/-/releases/download/v0.3.240/Lot.Prompt_0.3.240_x64-setup.exe
+- Manual Windows interactive GUI acceptance test: not performed.

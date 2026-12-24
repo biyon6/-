@@ -683,3 +683,18 @@ EXEファイル名、Tauri `productName`、Tauri `identifier = jp.promptstudio`�
 詳細：https://github.com/biyon6/souko/blob/main/LotPrompt/DATA-DIRECTORY-MIGRATION-DESIGN-2026-12-25.md
 
 **未実装。設計方針と優先度のみ記録。**
+
+
+## 16. Consolidated issue list — clarified input blank-space context menu and other pending changes
+
+**1. Input-window native context menu (not the tab itself):** User clarified the target is the unused blank area on the right side of the tab row in an input window. Right-clicking there shows the native Windows/WebView menu (including “Save as”); no LotPrompt custom menu appears. The Library/保管庫 equivalent is fixed; input windows remain unresolved. Trace the actual hit-target DOM and suppress the native menu on that blank area only. Do not change tab-button behavior or globally suppress the input field's editing context menu. Add a distinct regression test and manual Windows GUI check.
+
+**2. Data path:** Migrate from user-reported %LOCALAPPDATA%\\PromptStudio to %LOCALAPPDATA%\\LotPrompt_userdata, outside installer-managed app files. Align native DB/settings and Tauri WebView persistent state before startup; preserve old data on failure and keep identifier stable while migrating.
+
+**3. Translation data:** Exclude translation model/package/runtime/cache/config data from migration, as user does not use translation. Show as intentional exclusion during comparison.
+
+**4. Compare and explicit old-folder deletion:** Add post-migration comparison using a migration-time manifest, relative paths, size/hash, DB integrity, JSON validation and WebView persistent-state validation. Only enable deletion if checks pass and no unresolved migration omissions/errors remain. Confirm exact path and deletion scope; refuse unsafe path/link relationships. Never auto-delete old data.
+
+**5. Process name:** User reports Task Manager displays prompt-studio.exe. Identify bundle/NSIS naming and preferably rename only the EXE, leaving jp.promptstudio and data/WebView/localStorage identifiers unchanged. Check upgrade/shortcut/single-instance and confirm the actual Windows process image name manually.
+
+**Current instruction: do not build or publish yet.** Source/design review only until explicitly authorized.

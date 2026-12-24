@@ -70,7 +70,7 @@ rust = once(rust,
     'let target_tab_name = match field.as_str() { "negative" => "Negative", "trigger" => "構図", "lora" => "LoRA", _ => "Positive" };',
     "LoRA event label")
 rust = once(rust,
-    '    assert!(normalize_prompt_input_target("lora", "editor").is_err());',
+    '        assert!(normalize_prompt_input_target("lora", "editor").is_err());',
     '    assert_eq!(normalize_prompt_input_target("lora", "editor").unwrap().field, "lora");',
     "LoRA target unit assertion")
 

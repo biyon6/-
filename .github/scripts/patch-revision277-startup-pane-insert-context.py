@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Build trigger: validate the full XZ payload and run seeded Windows migration smoke.
 from __future__ import annotations
 
 import base64

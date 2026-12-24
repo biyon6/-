@@ -43,6 +43,7 @@ name: Build and publish LotPrompt v0.3.240 (Revision250-273)
       - ".github/scripts/revision272-payload-chunks/06.b64"
       - ".github/scripts/revision272-payload-chunks/07.b64"
       - ".github/scripts/patch-revision273-scroll-rescue-mini-pin.py"
+      - ".github/scripts/fix-revision273-type-and-a11y.py"
       - ".github/scripts/revision273-patch.py.gz.b64"
       - ".github/scripts/revision273-payload-chunks/00.b64"
       - ".github/scripts/revision273-payload-chunks/01.b64"
@@ -126,7 +127,7 @@ jobs:
 
       - name: Check patch syntax
         run: |
-          python -m py_compile .github/scripts/patch-revision250-backup-restore-exit-snapshot.py .github/scripts/patch-revision251-manual-backup-merge.py .github/scripts/patch-revision252-trigger-tab-name-part-save.py .github/scripts/patch-revision253-neutral-aux-colors.py .github/scripts/patch-revision254-pane-hierarchy-startup.py .github/scripts/patch-revision255-library-cross-pane-drag-selection.py .github/scripts/patch-revision256-toolbar-hover-pane-title.py .github/scripts/patch-revision257-bulk-register-background.py .github/scripts/patch-revision258-toolbar-target-dead-code.py .github/scripts/patch-revision259-library-batch-import-button.py .github/scripts/patch-revision260-library-batch-import-background.py .github/scripts/patch-revision261-window-content-slot-routing.py .github/scripts/patch-revision262-titlebar-cursor-and-editor-reopen.py .github/scripts/patch-revision265-context-menu-and-symbol-color.py .github/scripts/patch-revision266-editor-context-menu-lora-text-color.py .github/scripts/patch-revision267-all-parts-bulk-replace-free-pane-group-resize.py .github/scripts/patch-revision268-pane-layout-undo-redo.py .github/scripts/patch-revision269-editor-find-mini-pin.py .github/scripts/patch-revision270-search-and-mini.py .github/scripts/patch-revision271-mini-layout-search-scroll.py .github/scripts/patch-revision272-mini-find-panes.py .github/scripts/patch-revision273-scroll-rescue-mini-pin.py
+          python -m py_compile .github/scripts/patch-revision250-backup-restore-exit-snapshot.py .github/scripts/patch-revision251-manual-backup-merge.py .github/scripts/patch-revision252-trigger-tab-name-part-save.py .github/scripts/patch-revision253-neutral-aux-colors.py .github/scripts/patch-revision254-pane-hierarchy-startup.py .github/scripts/patch-revision255-library-cross-pane-drag-selection.py .github/scripts/patch-revision256-toolbar-hover-pane-title.py .github/scripts/patch-revision257-bulk-register-background.py .github/scripts/patch-revision258-toolbar-target-dead-code.py .github/scripts/patch-revision259-library-batch-import-button.py .github/scripts/patch-revision260-library-batch-import-background.py .github/scripts/patch-revision261-window-content-slot-routing.py .github/scripts/patch-revision262-titlebar-cursor-and-editor-reopen.py .github/scripts/patch-revision265-context-menu-and-symbol-color.py .github/scripts/patch-revision266-editor-context-menu-lora-text-color.py .github/scripts/patch-revision267-all-parts-bulk-replace-free-pane-group-resize.py .github/scripts/patch-revision268-pane-layout-undo-redo.py .github/scripts/patch-revision269-editor-find-mini-pin.py .github/scripts/patch-revision270-search-and-mini.py .github/scripts/patch-revision271-mini-layout-search-scroll.py .github/scripts/patch-revision272-mini-find-panes.py  .github/scripts/patch-revision273-scroll-rescue-mini-pin.py
 
       - name: Apply Revision250
         run: |
@@ -240,6 +241,9 @@ jobs:
 
       - name: Apply Revision273 hidden scrollbars, pane rescue, Mini pin persistence and blank context menu suppression
         run: python .github/scripts/patch-revision273-scroll-rescue-mini-pin.py "$LOT_PROMPT_SOURCE"
+
+      - name: Fix strict Mini-pin typing and accessible context-menu groups
+        run: python .github/scripts/fix-revision273-type-and-a11y.py "$LOT_PROMPT_SOURCE"
 
       - name: Add fix notes and patch manifest
         shell: pwsh

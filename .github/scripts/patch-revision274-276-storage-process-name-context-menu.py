@@ -5,6 +5,7 @@ import base64
 import gzip
 import hashlib
 import json
+import re
 import subprocess
 import sys
 
@@ -37,13 +38,89 @@ if package.get("version") != "0.3.240":
 subprocess.run(["git", "apply", "--check", "-"], cwd=root, input=patch_bytes, check=True)
 subprocess.run(["git", "apply", "-"], cwd=root, input=patch_bytes, check=True)
 
-# Version-only assertions existed in checks from older revisions too. Update the literals
-# rather than removing or disabling any inherited check.
+# Older inherited tests encode the Cargo.lock version in regex source. Replace the numeric
+# version while preserving zero, one, or multiple escaping backslashes around its dots.
+# Never delete or skip an inherited assertion; fail if a stale version remains.
+stale_version = re.compile(r'0(\\*)\.3(\\*)\.240')
 for test_path in sorted((root / "scripts").glob("check-*.mjs")):
     original = test_path.read_text(encoding="utf-8")
-    updated = original.replace("0.3.240", "0.3.241").replace(r"0\.3\.240", r"0\.3\.241")
+    updated = stale_version.sub(lambda match: f"0{match.group(1)}.3{match.group(2)}.241", original)
+    if stale_version.search(updated):
+        raise RuntimeError(f"Stale 0.3.240 assertion remains in {test_path.relative_to(root)}")
     if updated != original:
         test_path.write_text(updated, encoding="utf-8", newline="\n")
+
+# Revision273's two context-menu assertions were authored before Revision274 moved the guard
+# from each button group to the encompassing field-heading hit area. Update both tests to
+# verify the new correct boundary, the existing ARIA grouping, and preserved interactive paths.
+pin_test = r'''import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const read = p => readFileSync(p, 'utf8');
+const backend = read('src/lib/backend.ts');
+const editor = read('src/lib/Editor.svelte');
+const library = read('src/lib/Library.svelte');
+assert.match(backend, /miniAlwaysOnTop=\{editor:false,'editor-right':false,'editor-3':false,'editor-4':false,'editor-5':false,'editor-6':false,'editor-7':false,'editor-8':false,'editor-9':false,\.\.\.\(d\.settings\.miniAlwaysOnTop\?\?\{\}\),\[windowLabel\]:Boolean\(args\.alwaysOnTop\)\}/, 'mock Mini pin writes keep every physical-window key');
+assert.match(editor, /miniAlwaysOnTop:\{editor:false,'editor-right':false,'editor-3':false,'editor-4':false,'editor-5':false,'editor-6':false,'editor-7':false,'editor-8':false,'editor-9':false,\.\.\.\(settings\.miniAlwaysOnTop\?\?\{\}\),\[physicalWindowLabel\]:next\}/, 'UI Mini pin writes keep every physical-window key');
+for (const [selector, headingClass, label] of [
+  ['positive-tab-controls', 'prompt-field-heading', 'Positive heading'],
+  ['negative-tab-controls', 'prompt-field-heading', 'Negative heading'],
+  ['trigger-tab-controls', 'trigger-heading', 'Trigger heading'],
+]) {
+  const groupNeedle = 'class="tab-control-group ' + selector + '"';
+  const groupAt = editor.indexOf(groupNeedle);
+  assert.notEqual(groupAt, -1, selector + ' exists');
+  const groupTag = editor.slice(groupAt, editor.indexOf('>', groupAt) + 1);
+  assert.match(groupTag, /role="group"/, selector + ' retains its accessible group role');
+  assert.ok(!groupTag.includes('oncontextmenu='), selector + ' does not intercept the tab/button menu');
+  const headingNeedle = 'class="field-heading ' + headingClass + '"';
+  const headingAt = editor.lastIndexOf(headingNeedle, groupAt);
+  assert.notEqual(headingAt, -1, label + ' exists before its group');
+  assert.ok(headingAt < groupAt, label + ' contains its group');
+  const headingTag = editor.slice(headingAt, editor.indexOf('>', headingAt) + 1);
+  assert.match(headingTag, /oncontextmenu=\{suppressNativeEditorTabBlankContextMenu\}/, label + ' owns the narrowly scoped blank-space guard');
+}
+assert.match(library, /<div class="library-controls"[^>]*role="group"[^>]*oncontextmenu=\{suppressNativeLibraryBlankContextMenu\}/, 'Library controls retain their blank-space guard');
+console.log('Revision273 Mini-pin typing and accessible context-menu boundaries verified.');
+'''
+pin_path = root / "scripts/check-revision273-pin-types-a11y.mjs"
+pin_path.write_text(pin_test, encoding="utf-8", newline="\n")
+
+context_test = r'''import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const read = path => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
+const pkg = JSON.parse(read('../package.json'));
+const editor = read('../src/lib/Editor.svelte');
+const library = read('../src/lib/Library.svelte');
+assert.equal(pkg.version, '0.3.241');
+assert.ok(editor.includes('function suppressNativeEditorTabBlankContextMenu(event:MouseEvent)'));
+assert.ok(editor.includes("if(target?.closest('.prompt-tab,button,input,textarea,select,[role=\"button\"],[contenteditable=\"true\"]'))return;"));
+assert.ok(editor.includes('const inTabRow=event.clientY>=groupRect.top&&event.clientY<=groupRect.bottom'));
+assert.ok(editor.includes('if(inTabRow){event.preventDefault();event.stopPropagation();}'));
+for (const [group, headingClass] of [
+  ['positive-tab-controls', 'prompt-field-heading'],
+  ['negative-tab-controls', 'prompt-field-heading'],
+  ['trigger-tab-controls', 'trigger-heading'],
+]) {
+  const groupNeedle = 'class="tab-control-group ' + group + '"';
+  const groupAt = editor.indexOf(groupNeedle);
+  assert.notEqual(groupAt, -1, group + ' remains available');
+  const groupTag = editor.slice(editor.lastIndexOf('<div', groupAt), editor.indexOf('>', groupAt) + 1);
+  assert.ok(!groupTag.includes('oncontextmenu='), group + ' does not gain a duplicate blank-space handler');
+  assert.ok(groupTag.includes('role="group"'), group + ' retains its accessible role');
+  const headingNeedle = 'class="field-heading ' + headingClass + '"';
+  const headingAt = editor.lastIndexOf(headingNeedle, groupAt);
+  assert.notEqual(headingAt, -1, headingClass + ' exists before ' + group);
+  const headingTag = editor.slice(editor.lastIndexOf('<div', headingAt), editor.indexOf('>', headingAt) + 1);
+  assert.ok(headingTag.includes('oncontextmenu={suppressNativeEditorTabBlankContextMenu}'), headingClass + ' handles the actual blank tab-row hit area');
+  assert.ok(headingAt < groupAt);
+}
+assert.ok(library.includes('function suppressNativeLibraryBlankContextMenu(event:MouseEvent)'));
+assert.ok(library.includes('if(target?.closest(\'button,input,textarea,select,[role="button"],[contenteditable="true"],.search-box\'))return;'));
+assert.ok(/<div class="library-controls"[^>]*role="group"[^>]*oncontextmenu=\{suppressNativeLibraryBlankContextMenu\}/.test(library));
+console.log('Revision274 blank input-tab gap is suppressed without changing tab, button, or editable-input menus.');
+'''
+context_path = root / "scripts/check-revision273-tab-blank-context-menu.mjs"
+context_path.write_text(context_test, encoding="utf-8", newline="\n")
 
 package = json.loads(package_path.read_text(encoding="utf-8"))
 tauri = json.loads((root / "src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
@@ -56,4 +133,4 @@ if tauri.get("identifier") != "jp.promptstudio" or tauri.get("mainBinaryName") !
     raise RuntimeError("Process-name patch changed or failed to preserve the expected identity boundary.")
 if not (root / "docs/REVISION274-276-DATA-PROTECTION-LOG.md").is_file():
     raise RuntimeError("Required Revision274-276 handoff log is missing.")
-print("Applied Revision274-276 patch with verified payload and preserved all inherited checks.")
+print("Applied Revision274-276 patch, corrected inherited assertions without disabling them, and verified payload integrity.")

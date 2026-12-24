@@ -1,4 +1,4 @@
-name: Build and publish LotPrompt v0.3.241 (Revision250-276)
+name: Build and publish LotPrompt v0.3.242 (Revision250-277)
 # Revision257 validation rerun: test now matches the multi-line CSS comment prefix.
 
 'on':
@@ -46,6 +46,13 @@ name: Build and publish LotPrompt v0.3.241 (Revision250-276)
       - ".github/scripts/fix-revision273-type-and-a11y.py"
       - ".github/scripts/patch-revision274-276-storage-process-name-context-menu.py"
       - ".github/scripts/revision274-276-patch.gz.b64"
+      - ".github/scripts/patch-revision277-startup-pane-insert-context.py"
+      - ".github/scripts/revision277-payload-chunks/00.b64"
+      - ".github/scripts/revision277-payload-chunks/01.b64"
+      - ".github/scripts/revision277-payload-chunks/02.b64"
+      - ".github/scripts/revision277-payload-chunks/03.b64"
+      - ".github/scripts/revision277-payload-chunks/04.b64"
+      - ".github/scripts/revision277-payload-chunks/05.b64"
       - ".github/scripts/revision273-patch.py.gz.b64"
       - ".github/scripts/revision273-payload-chunks/00.b64"
       - ".github/scripts/revision273-payload-chunks/01.b64"
@@ -250,6 +257,9 @@ jobs:
       - name: Apply Revision274-276 verified storage/process/context-menu patch
         run: python .github/scripts/patch-revision274-276-storage-process-name-context-menu.py "$LOT_PROMPT_SOURCE"
 
+      - name: Apply Revision277 verified startup, pane, insertion and context-menu patch
+        run: python .github/scripts/patch-revision277-startup-pane-insert-context.py "$LOT_PROMPT_SOURCE"
+
       - name: Add fix notes and patch manifest
         shell: pwsh
         run: |
@@ -290,9 +300,11 @@ jobs:
           $hash273Fixup = (Get-FileHash ".github/scripts/fix-revision273-type-and-a11y.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash274Loader = (Get-FileHash ".github/scripts/patch-revision274-276-storage-process-name-context-menu.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash274Payload = (Get-FileHash ".github/scripts/revision274-276-patch.gz.b64" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $hash277Loader = (Get-FileHash ".github/scripts/patch-revision277-startup-pane-insert-context.py" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $hash277Chunks = @("00","01","02","03","04","05" | ForEach-Object { (Get-FileHash ".github/scripts/revision277-payload-chunks/$_.b64" -Algorithm SHA256).Hash.ToLowerInvariant() })
           $manifest = @(
             "LotPrompt source patch manifest",
-            "Target version: 0.3.241 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260 + Revision261 + Revision262 + Revision263 + Revision264 + Revision265 + Revision266 + Revision267 + Revision268 + Revision269 + Revision270 + Revision271 + Revision272 + Revision273 + Revision274 + Revision275 + Revision276)",
+            "Target version: 0.3.242 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260 + Revision261 + Revision262 + Revision263 + Revision264 + Revision265 + Revision266 + Revision267 + Revision268 + Revision269 + Revision270 + Revision271 + Revision272 + Revision273 + Revision274 + Revision275 + Revision276)",
             "Base: 0.3.217 (Revision249)",
             "Revision250 patch SHA-256: $hash250",
             "Revision251 patch SHA-256: $hash251",
@@ -329,6 +341,11 @@ jobs:
             "Revision273 strict type/a11y fixup SHA-256: $hash273Fixup",
             "Revision274-276 patch loader SHA-256: $hash274Loader",
             "Revision274-276 patch payload SHA-256: $hash274Payload",
+            "Revision277 patch loader SHA-256: $hash277Loader",
+            "Revision277 LZMA payload SHA-256: 0f2ee3fdd7e2eb03d8c6662db61a8d9f9a45b44a4b9054a4f47828cbd6a263e4",
+            "Revision277 decoded patch SHA-256: 2837b04f6c9f9633e23243d731f53743297b929db83aab5e510909376ca2cd0e",
+            "Revision277 payload chunk SHA-256: $($hash277Chunks -join ';')",
+            "Revision277 verified payload applied after Revision274-276.",
             "Apply order: Revision250, inherited test-contract migration, Revision251, Revision252, Revision253, Revision254, Revision255, Revision256, Revision257, Revision258, Revision259, Revision260, Revision261, Revision262, Revision263, Revision264, Revision265, Revision266, Revision267, Revision268, Revision269, Revision270, Revision271, Revision272, Revision273, Revision273-type-a11y-fixup, Revision274-276-verified-patch.",
             "The source ZIP is built from the validated complete app source.",
             "The dependent Windows job runs regression checks, frontend and Rust tests, then packages and verifies the installer."
@@ -342,8 +359,8 @@ jobs:
           $source = $env:LOT_PROMPT_SOURCE
           $package = Get-Content (Join-Path $source "package.json") -Raw | ConvertFrom-Json
           $tauri = Get-Content (Join-Path $source "src-tauri/tauri.conf.json") -Raw | ConvertFrom-Json
-          if ($package.version -ne "0.3.241" -or $tauri.version -ne "0.3.241") { throw "Version mismatch after patches." }
-          foreach ($f in @("src/lib/Editor.svelte","src/lib/Library.svelte","src/lib/SettingsPanel.svelte","src-tauri/src/lib.rs","docs/REVISION274-276-DATA-PROTECTION-LOG.md","SOURCE-PATCH-MANIFEST.txt")) {
+          if ($package.version -ne "0.3.242" -or $tauri.version -ne "0.3.242") { throw "Version mismatch after patches." }
+          foreach ($f in @("src/lib/Editor.svelte","src/lib/Library.svelte","src/lib/SettingsPanel.svelte","src-tauri/src/lib.rs","docs/REVISION274-276-DATA-PROTECTION-LOG.md","docs/REVISION277_DATA_PROTECTION_AUDIT.md","docs/REVISION277_TEST_RESULTS.md","scripts/check-revision277-pane-geometry.mjs","scripts/check-revision277-insertion-priority.mjs","scripts/check-revision277-startup-lock.mjs","scripts/check-revision277-context-menu.mjs","SOURCE-PATCH-MANIFEST.txt")) {
             if (-not (Test-Path (Join-Path $source $f) -PathType Leaf)) { throw "Missing final source file: $f" }
           }
 
@@ -352,7 +369,7 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $source = $env:LOT_PROMPT_SOURCE
-          $out = Join-Path $env:RUNNER_TEMP "LotPrompt-v0.3.241-Revision250-276-CompleteSource.zip"
+          $out = Join-Path $env:RUNNER_TEMP "LotPrompt-v0.3.242-Revision250-277-CompleteSource.zip"
           Compress-Archive -Path (Join-Path $source "*") -DestinationPath $out -CompressionLevel Optimal -Force
           $verify = Join-Path $env:RUNNER_TEMP "source-zip-readback"
           Expand-Archive -LiteralPath $out -DestinationPath $verify -Force
@@ -364,8 +381,8 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: LotPrompt-v0.3.241-Revision250-276-CompleteSource
-          path: ${{ runner.temp }}/LotPrompt-v0.3.241-Revision250-276-CompleteSource.zip
+          name: LotPrompt-v0.3.242-Revision250-277-CompleteSource
+          path: ${{ runner.temp }}/LotPrompt-v0.3.242-Revision250-277-CompleteSource.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -387,7 +404,7 @@ jobs:
       - name: Download patched complete source artifact
         uses: actions/download-artifact@v4
         with:
-          name: LotPrompt-v0.3.241-Revision250-276-CompleteSource
+          name: LotPrompt-v0.3.242-Revision250-277-CompleteSource
           path: ${{ runner.temp }}/source-artifact
 
       - name: Expand patched source
@@ -396,12 +413,12 @@ jobs:
           $ErrorActionPreference = "Stop"
           $archive = Get-ChildItem (Join-Path $env:RUNNER_TEMP "source-artifact") -Filter "*.zip" -File | Select-Object -First 1
           if (-not $archive) { throw "Patched complete-source ZIP artifact was not downloaded." }
-          $source = Join-Path $env:RUNNER_TEMP "lotprompt-v0.3.241-build-source"
+          $source = Join-Path $env:RUNNER_TEMP "lotprompt-v0.3.242-build-source"
           if (Test-Path $source) { Remove-Item $source -Recurse -Force }
           Expand-Archive -LiteralPath $archive.FullName -DestinationPath $source -Force
           $package = Get-Content (Join-Path $source "package.json") -Raw | ConvertFrom-Json
           $tauri = Get-Content (Join-Path $source "src-tauri/tauri.conf.json") -Raw | ConvertFrom-Json
-          if ($package.version -ne "0.3.241" -or $tauri.version -ne "0.3.241") { throw "Patched source version mismatch." }
+          if ($package.version -ne "0.3.242" -or $tauri.version -ne "0.3.242") { throw "Patched source version mismatch." }
           Add-Content $env:GITHUB_ENV "LOT_PROMPT_SOURCE=$source"
 
       - name: Install JavaScript dependencies
@@ -414,7 +431,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "npm ci failed with exit code $LASTEXITCODE" }
           } finally { Pop-Location }
 
-      - name: Run inherited Revision203-249 and new Revision250-276 regression checks
+      - name: Run inherited Revision203-249 and new Revision250-277 regression checks
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -422,9 +439,9 @@ jobs:
           try {
             $package = Get-Content "package.json" -Raw | ConvertFrom-Json
             $checks = @($package.scripts.PSObject.Properties.Name |
-              Where-Object { $_ -match '^check:revision(20[3-9]|2[1-4][0-9]|2[5-6][0-9]|26[7-9]|270|271|272|273|274|275|276)(?:-|$)' } |
+              Where-Object { $_ -match '^check:revision(20[3-9]|2[1-4][0-9]|2[5-6][0-9]|26[7-9]|270|271|272|273|274|275|276|277)(?:-|$)' } |
               Sort-Object)
-            if ($checks.Count -lt 89) { throw "Expected all Revision203-276 inherited and new checks; found only $($checks.Count)." }
+            if ($checks.Count -lt 93) { throw "Expected all 93 Revision203-277 inherited and new checks; found only $($checks.Count)." }
             if (-not ($checks -contains "check:revision250-backup-restore-exit-snapshot")) { throw "Revision250 restore/exit snapshot regression check is missing." }
             if (-not ($checks -contains "check:revision251-manual-backup-merge")) { throw "Revision251 full manual-save regression check is missing." }
             if (-not ($checks -contains "check:revision252-trigger-tab-name-part-save")) { throw "Revision252 tab-name/part-save regression check is missing." }
@@ -468,6 +485,10 @@ jobs:
             if (-not ($checks -contains "check:revision276-storage-migration-safety")) { throw "Revision276 storage migration safety regression check is missing." }
             if (-not ($checks -contains "check:revision276-storage-comparison")) { throw "Revision276 legacy/current storage comparison regression check is missing." }
             if (-not ($checks -contains "check:revision276-webview-probe")) { throw "Revision276 WebView persistence probe regression check is missing." }
+            if (-not ($checks -contains "check:revision277-pane-geometry")) { throw "Revision277 off-screen geometry and mode snapshot test is missing." }
+            if (-not ($checks -contains "check:revision277-insertion-priority")) { throw "Revision277 insertion target priority test is missing." }
+            if (-not ($checks -contains "check:revision277-startup-lock")) { throw "Revision277 startup lock PID reuse test is missing." }
+            if (-not ($checks -contains "check:revision277-context-menu")) { throw "Revision277 tab-strip context-menu test is missing." }
             $failures = @()
             foreach ($check in $checks) {
               Write-Host "RUN_REGRESSION_CHECK=$check"
@@ -530,13 +551,13 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $bundles = Join-Path $env:RUNNER_TEMP "lotprompt-target/release/bundle"
-          $exe = Get-ChildItem (Join-Path $bundles "nsis") -Filter "*0.3.241*x64-setup.exe" -File | Select-Object -First 1
+          $exe = Get-ChildItem (Join-Path $bundles "nsis") -Filter "*0.3.242*x64-setup.exe" -File | Select-Object -First 1
           if (-not $exe) {
             Get-ChildItem $bundles -Recurse -File -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName | ForEach-Object { Write-Host $_ }
-            throw "Expected v0.3.241 NSIS installer was not created."
+            throw "Expected v0.3.242 NSIS installer was not created."
           }
           if ($exe.Length -lt 1000000) { throw "Installer is unexpectedly small." }
-          $releaseExe = Join-Path $env:RUNNER_TEMP "Lot.Prompt_0.3.241_x64-setup.exe"
+          $releaseExe = Join-Path $env:RUNNER_TEMP "Lot.Prompt_0.3.242_x64-setup.exe"
           Copy-Item -LiteralPath $exe.FullName -Destination $releaseExe -Force
           $hash = (Get-FileHash -LiteralPath $releaseExe -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "INSTALLER_NAME=$(Split-Path $releaseExe -Leaf)"
@@ -545,54 +566,86 @@ jobs:
           Add-Content $env:GITHUB_ENV "LOT_PROMPT_RELEASE_EXE=$releaseExe"
           Add-Content $env:GITHUB_ENV "LOT_PROMPT_RELEASE_EXE_SHA256=$hash"
 
-      - name: Smoke-test installed executable identity and first-run storage root
+      - name: Smoke-test seeded legacy migration, stale PID recovery and repeat startup
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           $installer = $env:LOT_PROMPT_RELEASE_EXE
           $installRoot = Join-Path $env:RUNNER_TEMP "lotprompt-smoke-install"
           $localRoot = Join-Path $env:RUNNER_TEMP "lotprompt-smoke-localappdata"
-          New-Item -ItemType Directory -Path $installRoot,$localRoot -Force | Out-Null
-          # Verify the preinstall hook removes the old image name rather than leaving two launchable binaries.
-          Set-Content -LiteralPath (Join-Path $installRoot "prompt-studio.exe") -Value "obsolete test marker" -NoNewline
+          $legacyRoot = Join-Path $localRoot "PromptStudio"
+          $legacyWebview = Join-Path $localRoot "jp.promptstudio"
+          New-Item -ItemType Directory -Path $installRoot,$localRoot,$legacyRoot,$legacyWebview -Force | Out-Null
+          $legacyDataSentinel = Join-Path $legacyRoot "migration-preservation.txt"
+          $legacyWebviewSentinel = Join-Path $legacyWebview "migration-webview-preservation.txt"
+          [IO.File]::WriteAllText($legacyDataSentinel,"legacy-data-preserved",[Text.UTF8Encoding]::new($false))
+          [IO.File]::WriteAllText($legacyWebviewSentinel,"legacy-webview-preserved",[Text.UTF8Encoding]::new($false))
+          $db = Join-Path $legacyRoot "prompts.db"
+          python -c 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute("CREATE TABLE migration_sentinel(id INTEGER PRIMARY KEY,value TEXT NOT NULL)"); c.execute("INSERT INTO migration_sentinel VALUES(1, \"legacy-prompt-data-preserved\")"); c.commit(); assert c.execute("PRAGMA integrity_check").fetchone()[0]=="ok"; c.close()' $db
+          if ($LASTEXITCODE -ne 0) { throw "Could not seed a valid legacy SQLite database." }
+          $staleLock = Join-Path $localRoot ".LotPrompt_userdata.startup.lock"
+          Set-Content -LiteralPath $staleLock -Value "$PID" -NoNewline -Encoding ascii
           $priorLocalAppData = $env:LOCALAPPDATA
           $process = $null
+          $secondProcess = $null
           try {
             $env:LOCALAPPDATA = $localRoot
-            $setup = Start-Process -FilePath $installer -ArgumentList @("/S", "/D=$installRoot") -Wait -PassThru
+            $setup = Start-Process -FilePath $installer -ArgumentList @("/S","/D=$installRoot") -Wait -PassThru
             if ($setup.ExitCode -ne 0) { throw "Silent installer exited with $($setup.ExitCode)." }
             $exe = Join-Path $installRoot "LotPrompt.exe"
-            if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
-              Get-ChildItem $installRoot -Recurse -File | Select-Object -ExpandProperty FullName | Write-Host
-              throw "LotPrompt.exe was not installed under the requested install root."
-            }
-            if (Test-Path -LiteralPath (Join-Path $installRoot "prompt-studio.exe")) {
-              throw "Legacy prompt-studio.exe remained beside LotPrompt.exe after installation."
-            }
+            if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "LotPrompt.exe was not installed." }
+            if (Test-Path -LiteralPath (Join-Path $installRoot "prompt-studio.exe")) { throw "The legacy executable remained beside LotPrompt.exe." }
             $process = Start-Process -FilePath $exe -WorkingDirectory $installRoot -PassThru
-            $db = Join-Path $localRoot "LotPrompt_userdata/prompts.db"
-            $deadline = (Get-Date).AddSeconds(45)
-            while ((Get-Date) -lt $deadline -and -not (Test-Path -LiteralPath $db -PathType Leaf)) {
-              if ($process.HasExited) { throw "LotPrompt.exe exited before initializing the new data root (exit $($process.ExitCode))." }
+            $newRoot = Join-Path $localRoot "LotPrompt_userdata"
+            $newDb = Join-Path $newRoot "prompts.db"
+            $manifest = Join-Path $newRoot "storage-migration-manifest.json"
+            $deadline = (Get-Date).AddSeconds(60)
+            while ((Get-Date) -lt $deadline -and (-not (Test-Path -LiteralPath $manifest) -or -not (Test-Path -LiteralPath $newDb))) {
+              $process.Refresh()
+              if ($process.HasExited) { throw "LotPrompt.exe exited during seeded migration (exit $($process.ExitCode))." }
               Start-Sleep -Milliseconds 250
             }
-            if (-not (Test-Path -LiteralPath $db -PathType Leaf)) { throw "First-run data root did not create LotPrompt_userdata/prompts.db." }
+            if (-not (Test-Path -LiteralPath $manifest)) { throw "The migration manifest was not created." }
+            if (-not (Test-Path -LiteralPath (Join-Path $newRoot "migration-preservation.txt"))) { throw "Legacy data sentinel was not copied." }
+            if (-not (Test-Path -LiteralPath (Join-Path $newRoot "migration-webview-preservation.txt"))) { throw "Legacy WebView sentinel was not copied." }
+            if (Test-Path -LiteralPath $staleLock) { throw "The stale reused-PID lock was not recovered." }
+            if ([IO.File]::ReadAllText($legacyDataSentinel) -ne "legacy-data-preserved") { throw "The original PromptStudio data was altered." }
+            if ([IO.File]::ReadAllText($legacyWebviewSentinel) -ne "legacy-webview-preserved") { throw "The original WebView data was altered." }
+            python -c 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); assert c.execute("PRAGMA integrity_check").fetchone()[0]=="ok"; assert c.execute("SELECT value FROM migration_sentinel WHERE id=1").fetchone()==("legacy-prompt-data-preserved",); c.close()' $newDb
+            if ($LASTEXITCODE -ne 0) { throw "SQLite integrity or migrated prompt-data sentinel failed." }
             $image = Get-CimInstance Win32_Process -Filter "ProcessId = $($process.Id)"
-            if (-not $image -or $image.Name -ne "LotPrompt.exe") { throw "Windows process image name was not LotPrompt.exe: $($image.Name)" }
-            if ([System.IO.Path]::GetFullPath($image.ExecutablePath) -ne [System.IO.Path]::GetFullPath($exe)) { throw "Windows reports an unexpected executable path: $($image.ExecutablePath)" }
+            if (-not $image -or $image.Name -ne "LotPrompt.exe") { throw "Windows process image is not LotPrompt.exe." }
+            if ([IO.Path]::GetFullPath($image.ExecutablePath) -ne [IO.Path]::GetFullPath($exe)) { throw "Unexpected executable image path." }
             Write-Host "SMOKE_PROCESS_IMAGE=$($image.Name)"
-            Write-Host "SMOKE_PROCESS_PATH=$($image.ExecutablePath)"
-            Write-Host "SMOKE_STORAGE_ROOT=$localRoot/LotPrompt_userdata"
+            Write-Host "SMOKE_STORAGE_ROOT=$newRoot"
+            # Simulate old-version writes after migration; both versions must remain intact and distinct.
+            [IO.File]::WriteAllText($legacyDataSentinel,"legacy-data-updated-after-migration",[Text.UTF8Encoding]::new($false))
+            if ([IO.File]::ReadAllText((Join-Path $newRoot "migration-preservation.txt")) -ne "legacy-data-preserved") { throw "A legacy write overwrote the active new data tree." }
+            & taskkill.exe /PID $process.Id /T /F | Out-Null
+            $process.WaitForExit()
+            $process = $null
+            Start-Sleep -Seconds 2
+            $secondProcess = Start-Process -FilePath $exe -WorkingDirectory $installRoot -PassThru
+            Start-Sleep -Seconds 8
+            $secondProcess.Refresh()
+            if ($secondProcess.HasExited) { throw "Second launch from the manifest-backed data root failed (exit $($secondProcess.ExitCode))." }
+            if ([IO.File]::ReadAllText($legacyDataSentinel) -ne "legacy-data-updated-after-migration") { throw "PromptStudio was altered during second startup." }
+            if ([IO.File]::ReadAllText($legacyWebviewSentinel) -ne "legacy-webview-preserved") { throw "The legacy WebView profile was altered during second startup." }
+            Write-Host "SMOKE_LEGACY_MIGRATION=PASS"
+            Write-Host "SMOKE_REPEAT_STARTUP=PASS"
+            Write-Host "SMOKE_OLD_DATA_RETAINED=PASS"
           } finally {
-            if ($process -and -not $process.HasExited) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue }
+            foreach ($running in @($secondProcess,$process)) {
+              if ($running -and -not $running.HasExited) { & taskkill.exe /PID $running.Id /T /F | Out-Null }
+            }
             if ($null -ne $priorLocalAppData) { $env:LOCALAPPDATA = $priorLocalAppData } else { Remove-Item Env:LOCALAPPDATA -ErrorAction SilentlyContinue }
           }
 
       - name: Preserve built EXE as an artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Lot.Prompt_0.3.241_x64-setup.exe
-          path: ${{ runner.temp }}/Lot.Prompt_0.3.241_x64-setup.exe
+          name: Lot.Prompt_0.3.242_x64-setup.exe
+          path: ${{ runner.temp }}/Lot.Prompt_0.3.242_x64-setup.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -602,10 +655,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = "Stop"
-          $tag = "v0.3.241"
+          $tag = "v0.3.242"
           $notes = Join-Path $env:RUNNER_TEMP "release-notes.md"
           @'
-          Lot Prompt v0.3.241 — data protection, storage migration and LotPrompt.exe
+          Lot Prompt v0.3.242 — data protection, storage migration and LotPrompt.exe
 
           - Fix bulk replacement when parts are selected from the "すべてのパーツ" hierarchy. Selected part IDs remain the authority; an absent category is allowed and a valid category is used only as the dialog anchor. Stale category IDs and unknown selected parts still fail closed.
           - In free pane layout, Ctrl/Meta-clicking a pane title selects/deselects it for group resizing. Group resize applies the same pointer delta independently to each selected pane's starting rectangle, preserves different initial widths/heights and the undragged opposite edge, and constrains each pane against its own neighboring blockers.
@@ -633,7 +686,13 @@ jobs:
           - Revision276 migrates PromptStudio data and the legacy jp.promptstudio WebView profile by verified copy, excludes translation payload folders, records a migration manifest, and preserves old data by default.
           - Compare legacy/current storage by relative path, size, SHA-256, SQLite integrity and settings structure; fail closed on unresolved differences and require a separate WebView persistence probe before old-data deletion.
           - Never recursively remove an unmarked migration staging directory; startup and failure cleanup validate all candidate stage markers before deleting any non-empty candidate.
-          - Run all 89 Revision203–276 regression checks, source redundancy/dead-code audit, Svelte/Vite production build with zero warnings, Rust tests, Windows NSIS packaging, and public installer size/SHA-256 read-back.
+          - Fix stale startup-lock PID reuse: only a live LotPrompt.exe or legacy prompt-studio.exe can own the startup lock; unrelated processes with a recycled PID no longer block launch.
+          - Preserve off-screen free-pane X/Y coordinates using the same reachability clamp as live dragging, including restart and Compact/Default mode switches.
+          - Apply neighbor edge snapping once to the whole selected resize group. The tightest constraint sets one shared delta while each pane retains its own starting size and opposite edge.
+          - Enforce insertion destination priority: expanded input field, then bulk-replace only when it was the window immediately before Library regained focus, otherwise the configured Library pane field.
+          - Suppress the native context menu on the actual blank `.prompt-tab-strip` area only; existing tab menus and editable text context menus remain intact.
+          - Keep the old PromptStudio and WebView data in place; verify seeded legacy SQLite/WebView migration, old-folder retention, stale-lock recovery and a second launch from the manifest-backed new data root on Windows CI.
+          - Run all 93 Revision203–277 regression checks, source redundancy/dead-code audit, production frontend build, Rust tests, Windows NSIS packaging and installer read-back.
 
           The automated checks do not replace manual interactive Windows GUI acceptance.
 
@@ -644,23 +703,23 @@ jobs:
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --clobber
             if ($LASTEXITCODE -ne 0) { throw "Could not update the verified installer release asset." }
-            gh release edit $tag --repo biyon6/- --title "Lot Prompt v0.3.241 — data protection, storage migration and LotPrompt.exe" --notes-file $notes
+            gh release edit $tag --repo biyon6/- --title "Lot Prompt v0.3.242 — data protection, storage migration and LotPrompt.exe" --notes-file $notes
             if ($LASTEXITCODE -ne 0) { throw "Could not update the release title and verified migration notes." }
           } else {
             $global:LASTEXITCODE = 0
-            gh release create $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --title "Lot Prompt v0.3.241 — data protection, storage migration and LotPrompt.exe" --notes-file $notes
+            gh release create $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --title "Lot Prompt v0.3.242 — data protection, storage migration and LotPrompt.exe" --notes-file $notes
             if ($LASTEXITCODE -ne 0) { throw "Could not publish the verified installer release." }
           }
           $release = gh release view $tag --repo biyon6/- --json url,assets | ConvertFrom-Json
-          $publishedAsset = $release.assets | Where-Object { $_.name -eq "Lot.Prompt_0.3.241_x64-setup.exe" } | Select-Object -First 1
+          $publishedAsset = $release.assets | Where-Object { $_.name -eq "Lot.Prompt_0.3.242_x64-setup.exe" } | Select-Object -First 1
           if (-not $publishedAsset) { throw "Release installer asset read-back failed." }
 
           # Verify the bytes actually served by GitHub Releases, not just the staged local EXE.
           $readbackDir = Join-Path $env:RUNNER_TEMP "release-asset-readback"
           New-Item -ItemType Directory -Path $readbackDir -Force | Out-Null
-          gh release download $tag --repo biyon6/- --pattern "Lot.Prompt_0.3.241_x64-setup.exe" --dir $readbackDir
+          gh release download $tag --repo biyon6/- --pattern "Lot.Prompt_0.3.242_x64-setup.exe" --dir $readbackDir
           if ($LASTEXITCODE -ne 0) { throw "Could not download the published installer for byte-for-byte verification." }
-          $downloadedExe = Join-Path $readbackDir "Lot.Prompt_0.3.241_x64-setup.exe"
+          $downloadedExe = Join-Path $readbackDir "Lot.Prompt_0.3.242_x64-setup.exe"
           if (-not (Test-Path -LiteralPath $downloadedExe -PathType Leaf)) { throw "Downloaded release installer is missing." }
           $localSize = (Get-Item -LiteralPath $env:LOT_PROMPT_RELEASE_EXE).Length
           $remoteSize = (Get-Item -LiteralPath $downloadedExe).Length

@@ -78,6 +78,7 @@ for (const [selector, headingClass, label] of [
   assert.ok(headingAt < groupAt, label + ' contains its group');
   const headingTag = editor.slice(headingAt, editor.indexOf('>', headingAt) + 1);
   assert.match(headingTag, /oncontextmenu=\{suppressNativeEditorTabBlankContextMenu\}/, label + ' owns the narrowly scoped blank-space guard');
+  assert.match(headingTag, /role="group"/, label + ' has an explicit ARIA role for contextmenu handling');
 }
 assert.match(library, /<div class="library-controls"[^>]*role="group"[^>]*oncontextmenu=\{suppressNativeLibraryBlankContextMenu\}/, 'Library controls retain their blank-space guard');
 console.log('Revision273 Mini-pin typing and accessible context-menu boundaries verified.');
@@ -112,6 +113,7 @@ for (const [group, headingClass] of [
   assert.notEqual(headingAt, -1, headingClass + ' exists before ' + group);
   const headingTag = editor.slice(editor.lastIndexOf('<div', headingAt), editor.indexOf('>', headingAt) + 1);
   assert.ok(headingTag.includes('oncontextmenu={suppressNativeEditorTabBlankContextMenu}'), headingClass + ' handles the actual blank tab-row hit area');
+  assert.ok(headingTag.includes('role="group"'), headingClass + ' supplies an ARIA role for contextmenu handling');
   assert.ok(headingAt < groupAt);
 }
 assert.ok(library.includes('function suppressNativeLibraryBlankContextMenu(event:MouseEvent)'));
@@ -120,7 +122,36 @@ assert.ok(/<div class="library-controls"[^>]*role="group"[^>]*oncontextmenu=\{su
 console.log('Revision274 blank input-tab gap is suppressed without changing tab, button, or editable-input menus.');
 '''
 context_path = root / "scripts/check-revision273-tab-blank-context-menu.mjs"
-context_path.write_text(context_test, encoding="utf-8", newline="\n")
+context_path.write_text(context_test, encoding="utf-8", newline="\\n")
+
+# Svelte's strict accessibility gate requires a role on static elements with contextmenu
+# handlers. The heading is the actual hit area for blank tab-row gaps, so give each heading
+# a group role without moving the handler back onto tab buttons or editable controls.
+editor_path = root / "src/lib/Editor.svelte"
+editor_source = editor_path.read_text(encoding="utf-8")
+role_changes = [
+    ('<div class="field-heading prompt-field-heading" oncontextmenu={suppressNativeEditorTabBlankContextMenu}>',
+     '<div class="field-heading prompt-field-heading" role="group" oncontextmenu={suppressNativeEditorTabBlankContextMenu}>', 2),
+    ('<div class="field-heading trigger-heading" oncontextmenu={suppressNativeEditorTabBlankContextMenu}>',
+     '<div class="field-heading trigger-heading" role="group" oncontextmenu={suppressNativeEditorTabBlankContextMenu}>', 1),
+]
+for old_tag, new_tag, expected_count in role_changes:
+    count = editor_source.count(old_tag)
+    if count != expected_count:
+        raise RuntimeError(f"Expected {expected_count} exact field-heading contextmenu tags, found {count}: {old_tag}")
+    editor_source = editor_source.replace(old_tag, new_tag)
+editor_path.write_text(editor_source, encoding="utf-8", newline="\\n")
+
+# Make the dedicated Revision274 contract check assert the accessible role as well as
+# the correct outer hit area. This prevents a future visual/menu fix from breaking CI.
+revision274_test_path = root / "scripts/check-revision274-input-tab-blank-context-menu.mjs"
+revision274_test = revision274_test_path.read_text(encoding="utf-8")
+revision274_anchor = "  const headingAt=editor.lastIndexOf('oncontextmenu={suppressNativeEditorTabBlankContextMenu}',at);"
+revision274_addition = revision274_anchor + "\\n  const headingStart=editor.lastIndexOf('<div class=\\\"field-heading',at);\\n  const headingTag=editor.slice(headingStart,editor.indexOf('>',headingStart)+1);\\n  assert.match(headingTag,/role=\\\"group\\\"/, selector + ' heading has an ARIA role');"
+if revision274_test.count(revision274_anchor) != 1:
+    raise RuntimeError("Revision274 accessibility regression-test anchor was not unique")
+revision274_test = revision274_test.replace(revision274_anchor, revision274_addition)
+revision274_test_path.write_text(revision274_test, encoding="utf-8", newline="\\n")
 
 package = json.loads(package_path.read_text(encoding="utf-8"))
 tauri = json.loads((root / "src-tauri/tauri.conf.json").read_text(encoding="utf-8"))

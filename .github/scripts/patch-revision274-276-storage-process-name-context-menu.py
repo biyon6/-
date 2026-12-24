@@ -153,6 +153,54 @@ if revision274_test.count(revision274_anchor) != 1:
 revision274_test = revision274_test.replace(revision274_anchor, revision274_addition)
 revision274_test_path.write_text(revision274_test, encoding="utf-8", newline="\n")
 
+# Close the startup race between database initialization and Tauri single-instance setup.
+# Keep the same process-wide lock alive until the plugin is registered and startup windows
+# have been established; never release it in the pre-builder initialization path.
+rust_path = root / "src-tauri/src/lib.rs"
+rust_source = rust_path.read_text(encoding="utf-8")
+early_release = "    // Migration/database initialization is protected, but later launches must reach Tauri's single-instance plugin.\\n    drop(storage_startup_lock);\\n"
+if rust_source.count(early_release) != 1:
+    raise RuntimeError(f"Expected one pre-builder storage lock release, found {rust_source.count(early_release)}")
+rust_source = rust_source.replace(
+    early_release,
+    "    // Retain the startup lock until the single-instance plugin and initial windows are configured.\\n",
+    1,
+)
+setup_end = "            Ok(())\\n        })\\n        .on_window_event(|window, event| {"
+if rust_source.count(setup_end) != 1:
+    raise RuntimeError(f"Expected one Editor startup setup end anchor, found {rust_source.count(setup_end)}")
+rust_source = rust_source.replace(
+    setup_end,
+    "            // The single-instance plugin is active; startup windows are configured before releasing the data lock.\\n"
+    "            drop(storage_startup_lock);\\n"
+    "            Ok(())\\n"
+    "        })\\n"
+    "        .on_window_event(|window, event| {",
+    1,
+)
+rust_path.write_text(rust_source, encoding="utf-8", newline="\\n")
+
+# Pin startup-lock lifetime/order into the migration safety test.
+migration_test_path = root / "scripts/check-revision276-storage-migration-safety.mjs"
+migration_test = migration_test_path.read_text(encoding="utf-8")
+migration_anchor = "assert.ok(rust.includes('storage_ensure_no_legacy_process()?'));"
+migration_addition = migration_anchor + "\\nconst runStart=rust.indexOf('pub fn run()');\\nconst setupAt=rust.indexOf('.setup(move |app| {',runStart);\\nconst lockRelease=rust.indexOf('drop(storage_startup_lock);',setupAt);\\nconst setupEnd=rust.indexOf('.on_window_event',setupAt);\\nassert.ok(setupAt>runStart&&lockRelease>setupAt&&setupEnd>lockRelease,'startup lock is held until after single-instance registration and startup-window setup');\\nassert.ok(!rust.slice(runStart,setupAt).includes('drop(storage_startup_lock);'),'startup lock is not released before Tauri single-instance setup');"
+if migration_test.count(migration_anchor) != 1:
+    raise RuntimeError("Migration safety test startup-lock assertion anchor was not unique")
+migration_test = migration_test.replace(migration_anchor, migration_addition, 1)
+migration_test_path.write_text(migration_test, encoding="utf-8", newline="\\n")
+
+# Record why this ordering is a data-integrity condition.
+handoff_path = root / "docs/REVISION274-276-DATA-PROTECTION-LOG.md"
+handoff = handoff_path.read_text(encoding="utf-8")
+race_marker = "### Startup single-instance lock lifetime hardening"
+if race_marker not in handoff:
+    handoff += "\\n\\n" + race_marker + "\\n\\n" + """- Final safety review found a startup race: the process lock had been released after SQLite/settings initialization but before Tauri registered its single-instance plugin. A second simultaneous launch could therefore enter initialization during that interval.
+- Keep the same RAII lock through plugin registration and initial main/editor window setup, releasing it at the end of the setup closure. Early initialization errors still release by scope drop; a failed or stuck setup keeps the lock for the lifetime of that process.
+- check:revision276-storage-migration-safety asserts that release appears only inside the setup closure, after plugin setup begins. Do not move it back above tauri::Builder::default() or suppress this assertion.
+"""
+    handoff_path.write_text(handoff, encoding="utf-8", newline="\\n")
+
 package = json.loads(package_path.read_text(encoding="utf-8"))
 tauri = json.loads((root / "src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
 cargo = (root / "src-tauri/Cargo.toml").read_text(encoding="utf-8")

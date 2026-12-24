@@ -765,9 +765,12 @@ jobs:
           - Apply neighbor edge snapping once to the whole selected resize group. The tightest constraint sets one shared delta while each pane retains its own starting size and opposite edge.
           - Enforce insertion destination priority: expanded input field, then bulk-replace only when it was the window immediately before Library regained focus, otherwise the configured Library pane field.
           - Suppress the native context menu on the actual blank `.prompt-tab-strip` area only; existing tab menus and editable text context menus remain intact.
+          - Treat LoRA as a first-class prompt insertion target while preserving existing Positive, Negative and Trigger tab history, caret, Undo/Redo and native insertion routes.
+          - Restore each Library pane's workspace scroll across restart and Compact/Default switches without introducing a duplicate prompt-content cache.
+          - For BulkReplace launched from the synthetic all-parts hierarchy, use explicit selected part IDs as the target authority even when there is no category ID. Keep category-wide mode category-bound, and abort on unknown part IDs or stale category references.
           - Keep the old PromptStudio and WebView data in place; verify seeded legacy SQLite/WebView migration, old-folder retention, stale-lock recovery and a second launch from the manifest-backed new data root on Windows CI.
           - Fix the Windows legacy-migration stack overflow: 1 MiB stack-local buffers in storage/translation SHA-256 processing are replaced with 64 KiB heap-backed buffers; multi-chunk hashing is covered by Rust tests.
-          - Run all 93 Revision203–277 regression checks, source redundancy/dead-code audit, production frontend build, Rust tests, Windows NSIS packaging and installer read-back.
+          - Run all 96 Revision203–279 regression checks, source redundancy/dead-code audit, production frontend build, Rust tests, Windows NSIS packaging, seeded legacy migration/restart smoke test and published-installer SHA-256 read-back.
 
           The automated checks do not replace manual interactive Windows GUI acceptance.
 

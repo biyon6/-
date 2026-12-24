@@ -78,7 +78,7 @@ permissions:
 
 concurrency:
   group: lotprompt-build-release
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   export-source:
@@ -681,7 +681,13 @@ jobs:
             if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) { throw "The migration manifest was not committed as a file." }
             if (-not (Test-Path -LiteralPath (Join-Path $newRoot "migration-preservation.txt"))) { throw "Legacy data sentinel was not copied." }
             if (-not (Test-Path -LiteralPath (Join-Path $newRoot "migration-webview-preservation.txt"))) { throw "Legacy WebView sentinel was not copied." }
-            if (Test-Path -LiteralPath $staleLock) { throw "The stale reused-PID lock was not recovered." }
+            # A successful startup may still hold the fresh lock until Tauri has configured its windows.
+          # The stale PowerShell PID must either be gone (lock released) or replaced by this LotPrompt PID.
+          if (Test-Path -LiteralPath $staleLock) {
+            $lockOwnerText = [IO.File]::ReadAllText($staleLock).Trim()
+            if ($lockOwnerText -eq "$PID") { throw "The stale reused-PID lock was not replaced." }
+            if ($lockOwnerText -ne "$($process.Id)") { throw "The startup lock does not point to the new LotPrompt.exe process." }
+          }
             if ([IO.File]::ReadAllText($legacyDataSentinel) -ne "legacy-data-preserved") { throw "The original PromptStudio data was altered." }
             if ([IO.File]::ReadAllText($legacyWebviewSentinel) -ne "legacy-webview-preserved") { throw "The original WebView data was altered." }
             python -c 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); assert c.execute("PRAGMA integrity_check").fetchone()[0]=="ok"; assert c.execute("SELECT value FROM migration_sentinel WHERE id=1").fetchone()==("legacy-prompt-data-preserved",); c.close()' $newDb

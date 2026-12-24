@@ -92,8 +92,8 @@ if ($staleVersions.Count -eq 0) {
 
 $previousVersion = [string]$staleVersions[0]
 $staleReferenceCount = [int]$versionCounts[$previousVersion]
-if ($staleReferenceCount -lt 20) {
-    throw "Only $staleReferenceCount stale version references were found; refusing a broad migration."
+if ($staleReferenceCount -lt 1) {
+    throw "No stale regression version references were available to migrate."
 }
 
 $changedFiles = 0

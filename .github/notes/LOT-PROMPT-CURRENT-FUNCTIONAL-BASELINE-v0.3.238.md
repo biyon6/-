@@ -1,9 +1,10 @@
 # Lot Prompt 現行機能ベースライン・引き継ぎ仕様
 更新基準: **v0.3.238 / Revision271**（2026-12-24）
-現行リリース: 公開・照合完了後に記入（CI: https://github.com/biyon6/-/actions/runs/51495335140）
+現行リリース: https://github.com/biyon6/-/releases/tag/v0.3.238
 現行ビルド・検証ログ: https://github.com/biyon6/-/actions/runs/51495335140
-現行EXE: `Lot.Prompt_0.3.238_x64-setup.exe`（CI公開・照合中）
-EXE size / SHA-256: CI公開・読み戻し照合完了後に記入
+現行EXE: `Lot.Prompt_0.3.238_x64-setup.exe`
+EXE size: 54,072,201 bytes
+EXE SHA-256: `bf37b0f241e619ff9d149712f51af862280f3a4f93aaf48a2df0d3a23736267a`
 
 この文書は以降の修正における機能保全の基準。古いRevision別メモよりも、ここに記載した「現行動作」と新しいユーザー指示を優先する。既存機能と矛盾する場合は、実装を変える前に現在のソース、関連テスト、直近の修正記録を確認し、古い仕様を根拠に動作を戻さないこと。
 
@@ -530,9 +531,19 @@ Ctrl+Zをひとつのグローバル履歴へ統合しない。フォーカス�
 - 版数更新で古いテストが過去のバージョン文字列を固定していた部分は期待値だけを更新し、確認項目自体は保持する。
 - CIのSvelte/Vite、Rust、Windows NSIS、公開EXEの取得後SHA-256照合がすべて成功するまで完成品として配布しない。
 
-### 検証・公開（最終結果待ち）
+### 最終検証・公開結果
 - ローカルRevision203～271回帰テスト：74/74 PASS。
 - ソース重複／不要コード監査：PASS。
-- CIでRevision203～271の74回帰テスト、ソース監査、Svelte/Vite本番ビルド：PASS。
-- Rustテスト、Windows NSIS生成、Release公開・サイズ/SHA-256読み戻し照合：CI実行中。最終結果は完了後に追記する。
-- 手動Windows GUI確認は未実施。実機ではMiniリサイズとボタンの追従、検索欄の文字選択とIME、保管庫モード切替後のスクロール位置を確認する。自動テスト成功を手動GUI確認済みと扱わない。
+- CIでRevision203～271の74回帰テスト：PASS。
+- ソース重複／不要コード監査：PASS。
+- Svelte/Vite本番ビルド：PASS。
+- Rustユニットテスト：PASS。
+- Windows NSISインストーラー生成：PASS。
+- GitHub Release公開後のEXE読み戻し：サイズとSHA-256が一致。
+- Installer: `Lot.Prompt_0.3.238_x64-setup.exe`
+- Size: 54,072,201 bytes
+- SHA-256: `bf37b0f241e619ff9d149712f51af862280f3a4f93aaf48a2df0d3a23736267a`
+- Release download: https://github.com/biyon6/-/releases/download/v0.3.238/Lot.Prompt_0.3.238_x64-setup.exe
+- CI: https://github.com/biyon6/-/actions/runs/51495335140
+
+手動Windows GUI確認は未実施。実機ではMiniリサイズとボタンの追従、検索欄の文字選択とIME、保管庫モード切替後のスクロール位置を確認する。自動テスト成功を手動GUI確認済みと扱わない。

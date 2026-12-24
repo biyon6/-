@@ -175,6 +175,10 @@ editor = once(editor,
 '''    const targetField=field==='positive'?(isRightEditor?'positive-right':'positive'):field==='negative'||field==='trigger'||field==='lora'?field:null;''',
 "expanded LoRA target registration")
 editor = once(editor,
+    '''    if(isNativeApp())void call('set_expanded_prompt_input_target',{field:targetField,windowLabel:physicalWindowLabel,contentWindowLabel:activeWindowLabel}).catch(()=>{});''',
+    '''    if(isNativeApp())void (async()=>{await call('set_expanded_prompt_input_target',{field:targetField,windowLabel:physicalWindowLabel,contentWindowLabel:activeWindowLabel});if(field==='lora'){lastActivePromptTabField='lora';await call('set_active_prompt_input_field',{field:'lora',windowLabel:physicalWindowLabel,contentWindowLabel:activeWindowLabel});await publishPromptInsertionSelection('lora');}})().catch(()=>{});''',
+    "serialize LoRA expanded target before selection publication")
+editor = once(editor,
 '''  function promptArea(field:'positive'|'positive-right'|'negative'|'trigger'):HTMLTextAreaElement|undefined {
     return field==='positive'?positiveField?.getArea():field==='positive-right'?(isRightEditor?positiveField?.getArea():undefined):field==='negative'?negativeField?.getArea():triggerField?.getArea();
   }''',

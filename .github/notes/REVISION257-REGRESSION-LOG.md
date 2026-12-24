@@ -438,10 +438,13 @@ The first successful upload confirmed that the release asset name existed and re
 - 専用テスト4件：Miniジオメトリ永続化、Ctrl+Fトグル／検索欄限定no-drag、ペインstacking context、表示領域外free-pane座標。
 - 既存Revision203～271の回帰テストは保持し、計78件で実行する。
 - 初回のCIで圧縮payload SHAが不一致となったため適用が停止した。原因はbase64内容の一括手動転記。チャンク単位でGit blob SHAを照合し、CIで連結後の全体長・SHAを照合してから適用する方式に変更。
-- ローカル78/78 PASS、ソース監査PASS。CIの最終テスト／ビルド結果を追記する。
+- ローカル78/78 PASS、ソース監査PASS。CIでも78/78 PASS、ソース監査／フロントエンド本番ビルド／Rustテスト／NSIS生成／公開EXE照合がすべてPASS。
 
 ### 最終検証・公開
 - CI: https://github.com/biyon6/-/actions/runs/51565358169
-- Release: v0.3.239（公開後に記入）
-- Installer size/SHA-256: 公開EXE読み戻し照合後に記入
+- Release: https://github.com/biyon6/-/releases/tag/v0.3.239
+- Installer: `Lot.Prompt_0.3.239_x64-setup.exe`
+- Size: 54,072,181 bytes
+- SHA-256: `dba5c0d35ffbc91acf9adfe57bd747e92fea6612e1bdb7990230e366cf1e9c84`
+- Download: https://github.com/biyon6/-/releases/download/v0.3.239/Lot.Prompt_0.3.239_x64-setup.exe
 - GUI手動確認は未実施。実機でMiniサイズ保持、Ctrl+F再押下、検索入力と隣接余白のドラッグ可否、IME、重なり順、画面外ペインの復帰を確認する。

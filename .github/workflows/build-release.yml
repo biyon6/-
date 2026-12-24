@@ -50,6 +50,7 @@ name: Build and publish LotPrompt v0.3.242 (Revision250-277)
       - ".github/scripts/patch-revision277-build-lifetime-guard.py"
       - ".github/scripts/patch-revision277-startup-diagnostics.py"
       - ".github/scripts/patch-revision277-heap-hash-buffers.py"
+      - ".github/workflows/build-release.yml"
       - ".github/scripts/revision277-payload-chunks/00.b64"
       - ".github/scripts/revision277-payload-chunks/01.b64"
       - ".github/scripts/revision277-payload-chunks/02.b64"
@@ -636,7 +637,22 @@ jobs:
               }
               Start-Sleep -Milliseconds 250
             }
-            if (-not (Test-Path -LiteralPath $manifest)) { throw "The migration manifest was not created." }
+            if (-not (Test-Path -LiteralPath $manifest)) {
+              $process.Refresh()
+              Write-Host "LOT_PROMPT_TIMEOUT_PROCESS_ID=$($process.Id)"
+              Write-Host "LOT_PROMPT_TIMEOUT_PROCESS_RUNNING=$(-not $process.HasExited)"
+              if ($process.HasExited) { Write-Host "LOT_PROMPT_EXIT_CODE=$($process.ExitCode)" }
+              Write-Host "LOT_PROMPT_LOCALDATA_CONTENTS=$((Get-ChildItem -LiteralPath $localRoot -Force | Select-Object -ExpandProperty Name) -join ';')"
+              Write-Host "LOT_PROMPT_STAGE_TREE_BEGIN"
+              Get-ChildItem -LiteralPath $localRoot -Recurse -Force -File -ErrorAction SilentlyContinue |
+                Select-Object -First 200 FullName,Length | Format-Table -AutoSize | Out-String | Write-Host
+              Write-Host "LOT_PROMPT_STDOUT_BEGIN"
+              if (Test-Path -LiteralPath $stdoutLog) { Get-Content -LiteralPath $stdoutLog -Raw | Write-Host }
+              Write-Host "LOT_PROMPT_STDERR_BEGIN"
+              if (Test-Path -LiteralPath $stderrLog) { Get-Content -LiteralPath $stderrLog -Raw | Write-Host }
+              if (Test-Path -LiteralPath $staleLock) { Write-Host "LOT_PROMPT_LOCK_CONTENT=$([IO.File]::ReadAllText($staleLock))" }
+              throw "The migration manifest was not created within the smoke-test deadline."
+            }
             if (-not (Test-Path -LiteralPath (Join-Path $newRoot "migration-preservation.txt"))) { throw "Legacy data sentinel was not copied." }
             if (-not (Test-Path -LiteralPath (Join-Path $newRoot "migration-webview-preservation.txt"))) { throw "Legacy WebView sentinel was not copied." }
             if (Test-Path -LiteralPath $staleLock) { throw "The stale reused-PID lock was not recovered." }

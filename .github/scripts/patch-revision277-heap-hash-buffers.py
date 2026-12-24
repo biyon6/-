@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Build trigger: verify legacy file hashing uses heap-backed chunks and does not exhaust the Windows stack.
 from pathlib import Path
 import sys
 

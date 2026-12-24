@@ -644,6 +644,8 @@ jobs:
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --clobber
             if ($LASTEXITCODE -ne 0) { throw "Could not update the verified installer release asset." }
+            gh release edit $tag --repo biyon6/- --title "Lot Prompt v0.3.241 — data protection, storage migration and LotPrompt.exe" --notes-file $notes
+            if ($LASTEXITCODE -ne 0) { throw "Could not update the release title and verified migration notes." }
           } else {
             $global:LASTEXITCODE = 0
             gh release create $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --title "Lot Prompt v0.3.241 — data protection, storage migration and LotPrompt.exe" --notes-file $notes

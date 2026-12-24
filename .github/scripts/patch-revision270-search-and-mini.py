@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verified Revision270 loader for the search/IME/Mini titlebar correction."""
+# Current payload restores all-match highlighting and removes unused count/index helpers.
 from pathlib import Path
 import base64
 import gzip

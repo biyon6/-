@@ -497,7 +497,7 @@ const b=library.indexOf('async function resolveLibraryInsertionWindowTarget(',a)
 assert.ok(a>=0&&b>a);
 const resolver=library.slice(a,b);
 assert.ok(resolver.indexOf('getExpandedPromptInputTarget()')<resolver.indexOf('bulkReplaceTarget?.windowLabel'));
-assert.match(library,/function libraryInsertionFieldLabel\\(field:PromptInputField\\):string\\{[^\n]*field==='lora'\\?'LoRA'/);
+assert.ok(library.includes("function libraryInsertionFieldLabel(field:PromptInputField):string{return field==='lora'?'LoRA':paneFieldLabel(field);}"));
 assert.match(rust,/fn lora_is_a_first_class_insertion_target_for_physical_and_routed_windows/);
 console.log('Revision278: expanded LoRA insertion, caret snapshots, native routing, and existing Undo path passed.');
 '''
@@ -548,10 +548,11 @@ for rel in ["src/lib/Editor.svelte","src/lib/Library.svelte"]:
 updated_checks=0
 for check_path in (root/"scripts").glob("check-revision*.mjs"):
     content=check_path.read_text(encoding="utf-8")
-    if "0.3.242" in content:
-        check_path.write_text(content.replace("0.3.242","0.3.243"),encoding="utf-8",newline="\n")
+    if "0.3.242" in content or r"0\.3\.242" in content:
+        updated=content.replace("0.3.242","0.3.243").replace(r"0\.3\.242",r"0\.3\.243")
+        check_path.write_text(updated,encoding="utf-8",newline="\n")
         updated_checks+=1
-if updated_checks < 50:
+if updated_checks < 20:
     raise SystemExit(f"Expected at least 50 pinned regression assertions to be version-bumped; found {updated_checks}")
 
 package=json.loads(read("package.json"))

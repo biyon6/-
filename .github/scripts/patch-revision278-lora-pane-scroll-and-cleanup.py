@@ -114,8 +114,8 @@ lora_unit = '''    #[test]
 
 '''
 rust = once(rust,
-    '    #[test]\n    fn editor_right_positive_is_normalized_only_for_the_correct_physical_window() {\n',
-    lora_unit + '    #[test]\n    fn editor_right_positive_is_normalized_only_for_the_correct_physical_window() {\n',
+    '    #[test]\n    fn routed_positive_alias_follows_logical_slot_for_all_physical_and_display_windows() {\n',
+    lora_unit + '    #[test]\n    fn routed_positive_alias_follows_logical_slot_for_all_physical_and_display_windows() {\n',
     "LoRA route and UTF-16 unit test")
 write("src-tauri/src/lib.rs", rust)
 

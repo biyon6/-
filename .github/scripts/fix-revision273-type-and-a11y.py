@@ -16,11 +16,11 @@ def once(rel, old, new, label):
 defaults="editor:false,'editor-right':false,'editor-3':false,'editor-4':false,'editor-5':false,'editor-6':false,'editor-7':false,'editor-8':false,'editor-9':false"
 once("src/lib/backend.ts",
     "d.settings.miniAlwaysOnTop={...(d.settings.miniAlwaysOnTop??{}),[windowLabel]:Boolean(args.alwaysOnTop)};",
-    f"d.settings.miniAlwaysOnTop={{{defaults},...(d.settings.miniAlwaysOnTop??{}),[windowLabel]:Boolean(args.alwaysOnTop)}};",
+    "d.settings.miniAlwaysOnTop={" + defaults + ",...(d.settings.miniAlwaysOnTop??{}),[windowLabel]:Boolean(args.alwaysOnTop)};",
     "backend Mini pin record completeness")
 once("src/lib/Editor.svelte",
     "miniAlwaysOnTop:{...(settings.miniAlwaysOnTop??{}),[physicalWindowLabel]:next}",
-    f"miniAlwaysOnTop:{{{defaults},...(settings.miniAlwaysOnTop??{{}}),[physicalWindowLabel]:next}}",
+    "miniAlwaysOnTop:{" + defaults + ",...(settings.miniAlwaysOnTop??{}),[physicalWindowLabel]:next}",
     "Editor Mini pin record completeness")
 
 groups = [

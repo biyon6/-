@@ -1,6 +1,6 @@
-# LotPrompt handoff / regression log — current through v0.3.234 Revision267
+# LotPrompt handoff / regression log — current through v0.3.236 Revision269
 
-> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.234.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.234.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
+> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.236.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.234.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
 
 ## Scope
 Fix only the 保管庫 top-right 一括登録 background so it matches the adjacent 一括追加 button. Keep the click action, button sizing/position, text and border feedback, the adjacent 一括追加 and 前面固定 controls, editor-open behavior, startup pane title, and existing save/restore/selection/tab behavior unchanged.
@@ -314,3 +314,42 @@ The first successful upload confirmed that the release asset name existed and re
 - サイズ: 54,067,309 bytes
 - SHA-256: `62a40e583d53855fdfb99e1cf67e023d36ff005e6b7c76e74a266ad19d19c670`
 - 手動GUI受け入れ操作はこの環境では未実施。実機では、開始高さの異なる複数ペインのリサイズ、下側ペインの非移動、Undo／Redo、キャンセル時の復元を確認すること。自動テストの成功を実機GUI確認済みとは扱わない。
+
+
+## Revision269 — 入力ウィンドウの暗色検索パネル／Mini前面表示ピン切替（v0.3.236）
+
+### ユーザー報告と原因
+- 入力ウィンドウでCtrl+F4（ユーザー設定の検索ショートカット）を押すと、WebView/Windows標準の検索UIが出て、LotPromptの配色・配置と一致しなかった。既存のEditor key handlerがブラウザー標準Ctrl+Fと設定済みの検索ショートカットの双方を消費していなかった。
+- Mini中はウィンドウを常に最前面へ固定する処理があり、Miniだけ通常表示へ戻すための操作がなかった。通常ウィンドウ用の保存済み前面表示設定をそのまま書き換えると、Mini終了後にユーザー設定まで変わってしまう。
+- 初回のRevision269 export CIは、手作業で登録した圧縮ソースpayloadの内容がローカル生成物と異なり、SHA-256検証で停止。バイナリを含む長い文字列を手入力転記したことが原因。未検証のソース／EXEは公開していない。
+- 次のWindows CIでは、検索パネルのfocus snapshotにある lastActiveField: typeof lastActivePromptTabField がSvelte型検査で "positive" に狭く推論され、ほかの入力欄タイプを代入できない型エラーとなった。回帰テストは通過してもコンパイラーが失敗した実例として記録する。
+
+### 修正内容
+- 標準Ctrl+Fと設定済み検索ショートカットをEditor WebView内で捕捉し、preventDefault と stopPropagation でネイティブ検索UIを抑止する。OS全体のグローバルキー登録は追加しない。
+- LotPromptのチャコール／ライム配色で検索語入力、件数表示、前／次、閉じる操作を持つ専用パネルを追加。表示されているPositive／Negative／Trigger／LoRA欄をオンデマンド走査し、検索語をリテラル・大文字小文字無視で一致させる。Enter／Shift+Enter、F3／Shift+F3、Escapeに対応する。
+- 検索は1件ずつ見つけ、該当欄の選択とスクロールを移動。全一致位置リストは保持せず、件数は必要時に再計算する。閉じると元のフォーカス／キャレット／スクロールを戻し、検索操作が通常の挿入先選択を恒久的に変更しない。
+- Miniタイトルバーに、最小化ボタンの直前（左側）のピンボタンを追加。Miniの現在のTauriウィンドウで setAlwaysOnTop を切り替え、アイコン・アクセッシブルラベル・ツールチップを更新する。Miniの切替では save_always_on_top を呼ばず、通常ウィンドウの保存済みpin設定を変更しない。Mini終了時は元の通常モード設定を復帰する。
+- Svelte型エラーは名前付きunion PromptLastActiveField を追加し、実状態とフォーカススナップショットの両方に使うことで解決。検索パネルがPositive以外の欄から開かれてもフォーカス状態の型を保つ。新しい専用テストにもこの型契約を加えた。
+
+### メモリ・不要処理
+- src/lib/promptFind.ts は現在表示中の4入力欄を検索要求ごとに走査する。検索テキストや全一致配列をlocalStorage/sessionStorage、永続履歴、追加Map/WeakMapに保存しない。
+- 検索パネルのフォーカス復元スナップショットは一時状態のみで、閉じる時に破棄。新しいグローバルkeydownリスナーは作らず、既存Editor key handlerへ統合。Mini pinはbooleanのみで独立の本文キャッシュを持たない。
+- 旧来の保存済み通常pin状態は維持し、Mini runtime pin状態と混在させない。
+
+### 回帰防止
+- check:revision269-editor-find-mini-pin: 検索ショートカットの抑止、暗色スタイル、literal/case-insensitive検索、一致index、Miniピンの配置・クリック動作・通常pin設定との非連動、focus snapshot型を検査。
+- check:revision269-memory-audit: 全一致キャッシュやストレージ保存の不在、既存keydown listener 1個、検索状態の破棄、Miniランタイム状態を確認。
+- コンパイラーエラーが出た場合、既存テストが通過していても配布工程を続けない。Svelte/Viteの --fail-on-warnings ゲートを保持し、型修正後に全回帰・本番ビルドを再実行する。
+- バイナリ／圧縮payloadは手作業で転記しない。ローカル生成物を正確にアップロードし、SHA-256をloaderと照合してからクリーンソース適用・CIへ進む。
+
+### 検証結果・最終公開
+- Revision203〜269の回帰チェック 70/70 PASS。
+- source redundancy/dead-code audit PASS。
+- Svelte/Vite production build PASS、Rust unit tests PASS。
+- Windows NSIS installer generation PASS、artifact upload PASS、GitHub Release publish and read-back size/SHA-256 check PASS。
+- 最終CI: https://github.com/biyon6/-/actions/runs/51470382617（全工程成功）。
+- Release: https://github.com/biyon6/-/releases/tag/v0.3.236
+- EXE: Lot.Prompt_0.3.236_x64-setup.exe
+- サイズ: 54,069,640 bytes
+- SHA-256: a977f43d2788f00b00fc3ad6c0835ae058c06b6f3bf92fa04e27f11c9cd4cae0
+- 手動GUI受け入れ確認は未実施。自動検証だけで実際のWindows操作を済ませたとは扱わない。実機ではCtrl+F4で暗色パネルが表示されること、前／次とEscape、Mini pinを切り替えて前後関係が変わること、通常モードへ戻した際に以前のpin設定が保持されることを確認する。

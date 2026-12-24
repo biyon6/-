@@ -605,7 +605,7 @@ jobs:
           $tag = "v0.3.241"
           $notes = Join-Path $env:RUNNER_TEMP "release-notes.md"
           @'
-          Lot Prompt v0.3.241 — persistent Mini size, Ctrl+F toggle and free-pane workspace
+          Lot Prompt v0.3.241 — data protection, storage migration and LotPrompt.exe
 
           - Fix bulk replacement when parts are selected from the "すべてのパーツ" hierarchy. Selected part IDs remain the authority; an absent category is allowed and a valid category is used only as the dialog anchor. Stale category IDs and unknown selected parts still fail closed.
           - In free pane layout, Ctrl/Meta-clicking a pane title selects/deselects it for group resizing. Group resize applies the same pointer delta independently to each selected pane's starting rectangle, preserves different initial widths/heights and the undragged opposite edge, and constrains each pane against its own neighboring blockers.

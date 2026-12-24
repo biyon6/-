@@ -45,6 +45,18 @@ name: Build and publish LotPrompt v0.3.241 (Revision250-274)
       - ".github/scripts/patch-revision273-scroll-rescue-mini-pin.py"
       - ".github/scripts/fix-revision273-type-and-a11y.py"
       - ".github/scripts/patch-revision274-user-data-context-exe.py"
+      - ".github/scripts/revision274-payload-chunks/00.b64"
+      - ".github/scripts/revision274-payload-chunks/01.b64"
+      - ".github/scripts/revision274-payload-chunks/02.b64"
+      - ".github/scripts/revision274-payload-chunks/03.b64"
+      - ".github/scripts/revision274-payload-chunks/04.b64"
+      - ".github/scripts/revision274-payload-chunks/05.b64"
+      - ".github/scripts/revision274-payload-chunks/06.b64"
+      - ".github/scripts/revision274-payload-chunks/07.b64"
+      - ".github/scripts/revision274-payload-chunks/08.b64"
+      - ".github/scripts/revision274-payload-chunks/09.b64"
+      - ".github/scripts/revision274-payload-chunks/10.b64"
+      - ".github/scripts/revision274-payload-chunks/11.b64"
       - ".github/scripts/revision273-patch.py.gz.b64"
       - ".github/scripts/revision273-payload-chunks/00.b64"
       - ".github/scripts/revision273-payload-chunks/01.b64"
@@ -288,6 +300,7 @@ jobs:
           $hash273Payload = (Get-FileHash ".github/scripts/revision273-patch.py.gz.b64" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash273Fixup = (Get-FileHash ".github/scripts/fix-revision273-type-and-a11y.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash274 = (Get-FileHash ".github/scripts/patch-revision274-user-data-context-exe.py" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $hash274Payload = (Get-FileHash ".github/scripts/revision274-patch.py.gz.b64" -Algorithm SHA256).Hash.ToLowerInvariant()
           $manifest = @(
             "LotPrompt source patch manifest",
             "Target version: 0.3.241 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260 + Revision261 + Revision262 + Revision263 + Revision264 + Revision265 + Revision266 + Revision267 + Revision268 + Revision269 + Revision270 + Revision271 + Revision272)",
@@ -326,6 +339,7 @@ jobs:
             "Revision273 source payload SHA-256: $hash273Payload",
             "Revision273 strict type/a11y fixup SHA-256: $hash273Fixup",
             "Revision274 safe data root/context menu/EXE name SHA-256: $hash274",
+            "Revision274 compressed payload SHA-256: $hash274Payload",
             "Apply order: Revision250, inherited test-contract migration, Revision251, Revision252, Revision253, Revision254, Revision255, Revision256, Revision257, Revision258, Revision259, Revision260, Revision261, Revision262, Revision263, Revision264, Revision265, Revision266, Revision267, Revision268, Revision269, Revision270, Revision271, Revision272, Revision273, Revision273-type-a11y-fixup, Revision274.",
             "The source ZIP is built from the validated complete app source.",
             "The dependent Windows job runs regression checks, frontend and Rust tests, then packages and verifies the installer."

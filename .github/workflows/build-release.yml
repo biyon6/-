@@ -69,6 +69,7 @@ name: Build and publish LotPrompt v0.3.243 (Revision250-278)
       - ".github/scripts/revision273-payload-chunks/07.b64"
       - ".github/scripts/revision265-patch.py.gz.b64"
       - ".github/scripts/migrate-revision250-test-contracts.ps1"
+      - ".github/scripts/migrate-regression-version-contracts.ps1"
   workflow_dispatch:
 
 permissions:
@@ -277,6 +278,12 @@ jobs:
       - name: Apply Revision278 LoRA insertion and off-screen workspace scroll restoration
         run: python .github/scripts/patch-revision278-lora-pane-scroll-and-cleanup.py "$LOT_PROMPT_SOURCE"
 
+      - name: Synchronize inherited regression version contracts with the target release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          & ".github/scripts/migrate-regression-version-contracts.ps1" "$env:LOT_PROMPT_SOURCE"
+
       - name: Add fix notes and patch manifest
         shell: pwsh
         run: |
@@ -322,6 +329,7 @@ jobs:
           $hash277StartupDiagnostics = (Get-FileHash ".github/scripts/patch-revision277-startup-diagnostics.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash277HeapHashBuffers = (Get-FileHash ".github/scripts/patch-revision277-heap-hash-buffers.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash278Loader = (Get-FileHash ".github/scripts/patch-revision278-lora-pane-scroll-and-cleanup.py" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $hashRegressionVersionContracts = (Get-FileHash ".github/scripts/migrate-regression-version-contracts.ps1" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash277Chunks = @("00","01","02","03","04","05" | ForEach-Object { (Get-FileHash ".github/scripts/revision277-payload-chunks/$_.b64" -Algorithm SHA256).Hash.ToLowerInvariant() })
           $manifest = @(
             "LotPrompt source patch manifest",
@@ -371,7 +379,9 @@ jobs:
             "Revision277 payload chunk SHA-256: $($hash277Chunks -join ';')",
             "Revision277 verified payload applied after Revision274-276.",
             "Revision278 LoRA insertion and off-screen workspace scroll restoration patch SHA-256: $hash278Loader",
+            "Inherited regression test version-contract migration SHA-256: $hashRegressionVersionContracts",
             "Apply order: Revision250, inherited test-contract migration, Revision251, Revision252, Revision253, Revision254, Revision255, Revision256, Revision257, Revision258, Revision259, Revision260, Revision261, Revision262, Revision263, Revision264, Revision265, Revision266, Revision267, Revision268, Revision269, Revision270, Revision271, Revision272, Revision273, Revision273-type-a11y-fixup, Revision274-276-verified-patch, Revision277 startup and hash fixes, Revision278 LoRA and workspace scroll fixes.",
+            "Post-patch validation first updates only active regression version assertions to the package/Tauri/Cargo version; it never removes or skips tests.",
             "The source ZIP is built from the validated complete app source.",
             "The dependent Windows job runs regression checks, frontend and Rust tests, then packages and verifies the installer."
           ) -join [Environment]::NewLine

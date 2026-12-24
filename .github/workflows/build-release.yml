@@ -482,7 +482,7 @@ jobs:
             $checks = @($package.scripts.PSObject.Properties.Name |
               Where-Object { $_ -match '^check:revision(20[3-9]|2[1-4][0-9]|2[5-6][0-9]|26[7-9]|270|271|272|273|274|275|276|277|278|279)(?:-|$)' } |
               Sort-Object)
-            if ($checks.Count -lt 96) { throw "Expected all 96 Revision203-279 inherited and new checks; found only $($checks.Count)." }
+            if ($checks.Count -ne 96) { throw "Expected exactly 96 Revision203-279 inherited and new checks; found $($checks.Count)." }
             if (-not ($checks -contains "check:revision250-backup-restore-exit-snapshot")) { throw "Revision250 restore/exit snapshot regression check is missing." }
             if (-not ($checks -contains "check:revision251-manual-backup-merge")) { throw "Revision251 full manual-save regression check is missing." }
             if (-not ($checks -contains "check:revision252-trigger-tab-name-part-save")) { throw "Revision252 tab-name/part-save regression check is missing." }

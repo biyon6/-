@@ -64,6 +64,7 @@ name: Build and publish LotPrompt v0.3.245 (Revision250-280)
       - ".github/scripts/revision280-payload-chunks/07.b64"
       - ".github/scripts/revision280-payload-chunks/08.b64"
       - ".github/scripts/revision280-payload-chunks/09.b64"
+      - ".github/scripts/revision280-payload-chunks/10.b64"
       - ".github/workflows/build-release.yml"
       - ".github/scripts/revision277-payload-chunks/00.b64"
       - ".github/scripts/revision277-payload-chunks/01.b64"
@@ -297,7 +298,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cat .github/scripts/revision280-payload-chunks/{00,01,02,03,04,05,06,07,08,09}.b64 > .github/scripts/revision280-patch.py.gz.b64
+          cat .github/scripts/revision280-payload-chunks/{00,01,02,03,04,05,06,07,08,09,10}.b64 > .github/scripts/revision280-patch.py.gz.b64
           python - <<'PY'
           import hashlib
           from pathlib import Path

@@ -28,7 +28,6 @@ if (-not $cargoMatch.Success -or $cargoMatch.Groups[1].Value -ne $targetVersion)
     throw "Cargo.toml version authority does not match package.json."
 }
 
-# Keep the check selection identical to build-release.yml. Do not edit inactive historical tests.
 $checkPattern = '^check:revision(20[3-9]|2[1-4][0-9]|2[5-6][0-9]|26[7-9]|270|271|272|273|274|275|276|277|278|279|280)(?:-|$)'
 $checks = @($package.scripts.PSObject.Properties | Where-Object { $_.Name -match $checkPattern })
 if ($checks.Count -ne 97) {
@@ -42,7 +41,6 @@ foreach ($check in $checks) {
     if (-not $match.Success) {
         throw "Could not resolve the test file for $($check.Name): $command"
     }
-
     $relativePath = $match.Groups["path"].Value.Replace("/", [System.IO.Path]::DirectorySeparatorChar)
     $absolutePath = Join-Path $SourcePath $relativePath
     if (-not (Test-Path -LiteralPath $absolutePath -PathType Leaf)) {
@@ -55,21 +53,13 @@ if ($scriptPaths.Count -ne 97) {
     throw "Expected 97 unique regression test files; found $($scriptPaths.Count)."
 }
 
-# Discover the previous pinned test version from version-contract lines only.
-# If multiple stale versions appear, stop rather than rewriting ambiguous historical fixtures.
 $versionCounts = @{}
 foreach ($relativePath in $scriptPaths) {
     $absolutePath = Join-Path $SourcePath $relativePath
-    $content = [System.IO.File]::ReadAllText($absolutePath)
-    foreach ($line in [regex]::Split($content, "\r\n|\n|\r")) {
+    foreach ($line in [regex]::Split([System.IO.File]::ReadAllText($absolutePath), "\r\n|\n|\r")) {
         if ($line -match '(?i)version|version-tag|Cargo\.(?:toml|lock)') {
-            $versionMatches = @(
-                [regex]::Matches($line, '(?<!\d)\d+\.\d+\.\d+(?!\d)') |
-                    ForEach-Object { $_.Value }
-                [regex]::Matches($line, '(?<!\d)\d+(?:\\{1,2}\.)\d+(?:\\{1,2}\.)\d+(?!\d)') |
-                    ForEach-Object { $_.Value.Replace('\\.', '.').Replace('\.', '.') }
-            )
-            foreach ($version in $versionMatches) {
+            foreach ($match in [regex]::Matches($line, '(?<!\d)\d+\.\d+\.\d+(?!\d)')) {
+                $version = $match.Value
                 if (-not $versionCounts.ContainsKey($version)) {
                     $versionCounts[$version] = 0
                 }
@@ -86,18 +76,22 @@ if ($staleVersions.Count -gt 1) {
 
 if ($staleVersions.Count -eq 0) {
     Write-Host "REGRESSION_VERSION_CONTRACTS_ALREADY_CURRENT=$targetVersion"
-    Write-Host "REGRESSION_VERSION_CHECK_FILES=$($scriptPaths.Count)"
+    Write-Host "REGRESSION_VERSION_CHECKS=$($checks.Count)"
+    Write-Host "REGRESSION_VERSION_FILES=$($scriptPaths.Count)"
     exit 0
 }
 
 $previousVersion = [string]$staleVersions[0]
-$staleReferenceCount = [int]$versionCounts[$previousVersion]
-if ($staleReferenceCount -lt 1) {
-    throw "No stale regression version references were available to migrate."
-}
+$plainPrevious = $previousVersion
+$escapedPrevious = $previousVersion.Replace(".", "\.")
+$doubleEscapedPrevious = $previousVersion.Replace(".", "\\.")
+$plainTarget = $targetVersion
+$escapedTarget = $targetVersion.Replace(".", "\.")
+$doubleEscapedTarget = $targetVersion.Replace(".", "\\.")
 
 $changedFiles = 0
 $replacedReferences = 0
+
 foreach ($relativePath in $scriptPaths) {
     $absolutePath = Join-Path $SourcePath $relativePath
     $content = [System.IO.File]::ReadAllText($absolutePath)
@@ -106,17 +100,29 @@ foreach ($relativePath in $scriptPaths) {
 
     for ($index = 0; $index -lt $lines.Length; $index++) {
         if ($lines[$index] -match '(?i)version|version-tag|Cargo\.(?:toml|lock)') {
-            $plainCount = [regex]::Matches($lines[$index], [regex]::Escape($previousVersion)).Count
-            $escapedPreviousVersion = $previousVersion.Replace(".", "\.")
-            $doubleEscapedPreviousVersion = $previousVersion.Replace(".", "\\.")
-            $escapedTargetVersion = $targetVersion.Replace(".", "\.")
-            $doubleEscapedTargetVersion = $targetVersion.Replace(".", "\\.")
-            $escapedCount = [regex]::Matches($lines[$index], [regex]::Escape($escapedPreviousVersion)).Count
-            $doubleEscapedCount = [regex]::Matches($lines[$index], [regex]::Escape($doubleEscapedPreviousVersion)).Count
-            $count = $plainCount + $escapedCount + $doubleEscapedCount
-            if ($count -gt 0) {
-                $lines[$index] = $lines[$index].Replace($previousVersion, $targetVersion).Replace($escapedPreviousVersion, $escapedTargetVersion).Replace($doubleEscapedPreviousVersion, $doubleEscapedTargetVersion)
-                $replacedReferences += $count
+            $lineBefore = $lines[$index]
+            $updated = $lineBefore
+
+            $plainMatches = [regex]::Matches($updated, [regex]::Escape($plainPrevious)).Count
+            if ($plainMatches -gt 0) {
+                $updated = $updated.Replace($plainPrevious, $plainTarget)
+                $replacedReferences += $plainMatches
+            }
+
+            $escapedMatches = [regex]::Matches($updated, [regex]::Escape($escapedPrevious)).Count
+            if ($escapedMatches -gt 0) {
+                $updated = $updated.Replace($escapedPrevious, $escapedTarget)
+                $replacedReferences += $escapedMatches
+            }
+
+            $doubleEscapedMatches = [regex]::Matches($updated, [regex]::Escape($doubleEscapedPrevious)).Count
+            if ($doubleEscapedMatches -gt 0) {
+                $updated = $updated.Replace($doubleEscapedPrevious, $doubleEscapedTarget)
+                $replacedReferences += $doubleEscapedMatches
+            }
+
+            if ($updated -ne $lineBefore) {
+                $lines[$index] = $updated
                 $fileChanged = $true
             }
         }
@@ -132,21 +138,24 @@ foreach ($relativePath in $scriptPaths) {
     }
 }
 
-if ($replacedReferences -ne $staleReferenceCount -or $changedFiles -eq 0) {
-    throw "Regression version migration count mismatch: discovered=$staleReferenceCount replaced=$replacedReferences files=$changedFiles."
-}
-
-# Re-read every selected file and fail closed if any stale version remains on a contract line.
+$remaining = 0
 foreach ($relativePath in $scriptPaths) {
     $absolutePath = Join-Path $SourcePath $relativePath
     foreach ($line in [regex]::Split([System.IO.File]::ReadAllText($absolutePath), "\r\n|\n|\r")) {
-        $escapedPreviousVersion = $previousVersion.Replace(".", "\.")
-        $doubleEscapedPreviousVersion = $previousVersion.Replace(".", "\\.")
-        if ($line -match '(?i)version|version-tag|Cargo\.(?:toml|lock)' -and
-            ($line.Contains($previousVersion) -or $line.Contains($escapedPreviousVersion) -or $line.Contains($doubleEscapedPreviousVersion))) {
-            throw "Stale regression version contract remains in $relativePath."
+        if ($line -match '(?i)version|version-tag|Cargo\.(?:toml|lock)') {
+            $remaining += [regex]::Matches($line, [regex]::Escape($previousVersion)).Count
+            $remaining += [regex]::Matches($line, [regex]::Escape($escapedPrevious)).Count
+            $remaining += [regex]::Matches($line, [regex]::Escape($doubleEscapedPrevious)).Count
         }
     }
+}
+
+if ($remaining -gt 0) {
+    throw "Stale regression version contracts remain after migration: $remaining reference(s) to $previousVersion."
+}
+
+if ($changedFiles -eq 0 -or $replacedReferences -eq 0) {
+    throw "Regression version migration made no effective changes although stale version $previousVersion was detected."
 }
 
 Write-Host "REGRESSION_VERSION_PREVIOUS=$previousVersion"

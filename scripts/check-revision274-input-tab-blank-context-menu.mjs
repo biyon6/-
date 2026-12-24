@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const read=p=>readFileSync(p,'utf8');
+const pkg=JSON.parse(read('package.json')); assert.equal(pkg.version,'0.3.241');
+const editor=read('src/lib/Editor.svelte');
+assert.match(editor,/function suppressNativePromptTabHeadingBlankContextMenu/);
+assert.match(editor,/<div class="field-heading prompt-field-heading"[^>]*oncontextmenu=\{suppressNativePromptTabHeadingBlankContextMenu\}>/);
+assert.match(editor,/<div class="field-heading trigger-heading"[^>]*oncontextmenu=\{suppressNativePromptTabHeadingBlankContextMenu\}>/);
+const helper=editor.slice(editor.indexOf('function suppressNativePromptTabHeadingBlankContextMenu'),editor.indexOf('function suppressNativePromptTabHeadingBlankContextMenu')+1000);
+for(const token of ['.tab-control-group','.field-actions','.prompt-tab','textarea','input','select','[contenteditable="true"]'])assert.ok(helper.includes(token),`blank guard preserves ${token}`);
+assert.match(editor,/class="tab-control-group positive-tab-controls"[^>]*oncontextmenu=/);
+assert.match(editor,/class="tab-control-group negative-tab-controls"[^>]*oncontextmenu=/);
+assert.match(editor,/class="tab-control-group trigger-tab-controls"[^>]*oncontextmenu=/);
+console.log('Revision274 input heading blank context-menu scope verified.');

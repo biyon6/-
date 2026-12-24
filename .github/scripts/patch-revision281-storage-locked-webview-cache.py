@@ -115,7 +115,7 @@ context273_blank = replace_once(
 )
 context273_blank = replace_once(
     context273_blank,
-    "  assert.ok(!headingTag.includes('oncontextmenu='), headingClass + ' does not suppress context menus outside the tab strip');"
+    "  assert.ok(!headingTag.includes('oncontextmenu='), headingClass + ' does not suppress context menus outside the tab strip');",
     "  assert.ok(headingTag.includes('oncontextmenu={suppressNativeEditorTabBlankContextMenu}'), headingClass + ' outer heading catches the blank gap while interactive descendants remain excluded');",
     "Update Revision273 tab-gap contract for expanded hit area",
 )

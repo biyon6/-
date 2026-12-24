@@ -2,8 +2,9 @@
 更新基準: **v0.3.239 / Revision272**（2026-12-24）
 現行リリース: https://github.com/biyon6/-/releases/tag/v0.3.239
 現行ビルド・検証ログ: https://github.com/biyon6/-/actions/runs/51565358169
-現行EXE: `Lot.Prompt_0.3.239_x64-setup.exe`（CI最終検証待ち）
-EXE size / SHA-256: 公開後の読み戻し照合完了後に記入
+現行EXE: `Lot.Prompt_0.3.239_x64-setup.exe`
+EXE size: 54,072,181 bytes
+EXE SHA-256: `dba5c0d35ffbc91acf9adfe57bd747e92fea6612e1bdb7990230e366cf1e9c84`
 
 この文書は以降の修正における機能保全の基準。古いRevision別メモよりも、ここに記載した「現行動作」と新しいユーザー指示を優先する。既存機能と矛盾する場合は、実装を変える前に現在のソース、関連テスト、直近の修正記録を確認し、古い仕様を根拠に動作を戻さないこと。
 
@@ -542,6 +543,7 @@ Ctrl+Zをひとつのグローバル履歴へ統合しない。フォーカス�
 - Size: 54,072,201 bytes
 - SHA-256: `bf37b0f241e619ff9d149712f51af862280f3a4f93aaf48a2df0d3a23736267a`
 - Release download: https://github.com/biyon6/-/releases/download/v0.3.238/Lot.Prompt_0.3.238_x64-setup.exe
+- 
 - CI: https://github.com/biyon6/-/actions/runs/51565358169
 
 手動Windows GUI確認は未実施。実機ではMiniリサイズとボタンの追従、検索欄の文字選択とIME、保管庫モード切替後のスクロール位置を確認する。自動テスト成功を手動GUI確認済みと扱わない。
@@ -571,10 +573,18 @@ Ctrl+Zをひとつのグローバル履歴へ統合しない。フォーカス�
 - Revision203～271の既存チェックを削除せず、Revision272の4件を追加し計78件で検証。
 - 初回のCIではRevision272圧縮payloadのSHA-256不一致を検出し、適用と配布を停止。長いbase64を手作業で一括転記したことが原因。8個の内容固定チャンクをGitに記録し、CIで連結した後に14808 bytesとSHA-256 `8d1ccd015ec7f7dc666589d038569ced02d946d5a94c9dd233d0282682283673`を検証するよう変更。以後、転送された生成データは適用前に必ずハッシュ照合する。
 - ローカル回帰テスト：78/78 PASS。ローカルソース冗長／不要コード監査：PASS。
-- CI：回帰チェック、ソース監査、Svelte/Vite本番ビルド、Rustテスト、NSIS生成、公開EXE read-back照合の最終結果を完了後に反映する。
+- CI Revision203～272回帰チェック：78/78 PASS。
+- Source redundancy／dead-code audit：PASS。
+- Svelte/Vite production build：PASS。
+- Rust unit tests：PASS。
+- Windows NSIS installer build：PASS。
+- Public release asset read-back size／SHA-256 comparison：PASS.
 
 ### 最終検証・公開
 - CI: https://github.com/biyon6/-/actions/runs/51565358169
-- Release: v0.3.239（最終公開／照合後に記入）
-- EXE size / SHA-256: 公開ファイル読み戻し照合後に記入
+- Release: https://github.com/biyon6/-/releases/tag/v0.3.239
+- EXE: `Lot.Prompt_0.3.239_x64-setup.exe`
+- Size: 54,072,181 bytes
+- SHA-256: `dba5c0d35ffbc91acf9adfe57bd747e92fea6612e1bdb7990230e366cf1e9c84`
+- Download: https://github.com/biyon6/-/releases/download/v0.3.239/Lot.Prompt_0.3.239_x64-setup.exe
 - 手動Windows GUIテストは未実施。実機でMiniサイズの再起動／モード切替後の保持、Ctrl+F再押下、検索欄以外のドラッグ、IME、重なり順、表示領域外配置と復帰を確認すること。

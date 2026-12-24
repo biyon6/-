@@ -1,5 +1,6 @@
 name: Build and publish LotPrompt v0.3.245 (Revision250-280)
 # Revision257 validation rerun: test now matches the multi-line CSS comment prefix.
+# Revision280: hardened regression-version migration is required before packaging.
 
 'on':
   push:

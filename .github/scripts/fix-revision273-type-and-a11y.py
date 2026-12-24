@@ -45,7 +45,7 @@ test_rel="scripts/check-revision273-tab-blank-context-menu.mjs"
 test_path=root/test_rel
 test=test_path.read_text(encoding="utf-8")
 test_lines=test.splitlines()
-matching=[i for i,line in enumerate(test_lines) if "library.includes(" in line and "suppressNativeLibraryBlankContextMenu" in line]
+matching=[i for i,line in enumerate(test_lines) if "library.includes(" in line and "suppressNativeLibraryBlankContextMenu" in line and "library-controls" in line]
 if len(matching)!=1:
     raise RuntimeError(f"update Library context-menu regression assertion: expected one anchor, got {len(matching)}")
 test_lines[matching[0]]='assert.ok(/<div class="library-controls"[^>]*role="group"[^>]*oncontextmenu=\\{suppressNativeLibraryBlankContextMenu\\}/.test(library));'

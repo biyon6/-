@@ -1,6 +1,6 @@
 name: Build and publish LotPrompt v0.3.245 (Revision250-280)
 # Revision257 validation rerun: test now matches the multi-line CSS comment prefix.
-# Revision280: hardened regression-version migration is required before packaging.
+# Revision280: version-contract migration is integrated into the data-safe source patch.
 
 'on':
   push:
@@ -302,8 +302,8 @@ jobs:
           import hashlib
           from pathlib import Path
           payload = Path(".github/scripts/revision280-patch.py.gz.b64").read_bytes()
-          expected_size = 9804
-          expected_sha = "a63233756092257579fcf59d9fde1a129b2379af087b5c0db9fd2692e1749739"
+          expected_size = 10020
+          expected_sha = "081c06f42bb19f1787e9ef74b04c1fbcafc97a78514bc2d1baeb16ccef220923"
           if len(payload) != expected_size:
               raise SystemExit(f"Revision280 payload length mismatch: {len(payload)}")
           digest = hashlib.sha256(payload).hexdigest()
@@ -315,11 +315,6 @@ jobs:
 
       - name: Apply Revision280 pane layout and shared resize snap
         run: python .github/scripts/patch-revision280-pane-layout.py "$LOT_PROMPT_SOURCE"
-
-      - name: Synchronize inherited regression version contracts with the target release
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
 
       - name: Add fix notes and patch manifest
         shell: pwsh

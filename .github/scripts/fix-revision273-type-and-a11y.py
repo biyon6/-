@@ -44,11 +44,12 @@ memory_path.write_text(memory.replace(old_memory,new_memory,1),encoding="utf-8",
 test_rel="scripts/check-revision273-tab-blank-context-menu.mjs"
 test_path=root/test_rel
 test=test_path.read_text(encoding="utf-8")
-old="assert.ok(library.includes('<div class=\\"library-controls\\" oncontextmenu={suppressNativeLibraryBlankContextMenu}>'));"
-new="assert.ok(/<div class=\\"library-controls\\"[^>]*role=\\"group\\"[^>]*oncontextmenu=\\{suppressNativeLibraryBlankContextMenu\\}/.test(library));"
-if test.count(old)!=1:
-    raise RuntimeError(f"update Library context-menu regression assertion: expected one anchor, got {test.count(old)}")
-test_path.write_text(test.replace(old,new,1),encoding="utf-8",newline="\n")
+test_lines=test.splitlines()
+matching=[i for i,line in enumerate(test_lines) if "library.includes(" in line and "suppressNativeLibraryBlankContextMenu" in line]
+if len(matching)!=1:
+    raise RuntimeError(f"update Library context-menu regression assertion: expected one anchor, got {len(matching)}")
+test_lines[matching[0]]='assert.ok(/<div class="library-controls"[^>]*role="group"[^>]*oncontextmenu=\\{suppressNativeLibraryBlankContextMenu\\}/.test(library));'
+test_path.write_text("\\n".join(test_lines)+"\\n",encoding="utf-8",newline="\\n")
 
 test_new="""import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

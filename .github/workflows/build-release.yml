@@ -228,6 +228,16 @@ jobs:
       - name: Apply Revision272 persistent Mini dimensions, Ctrl+F toggle, contained panes and offscreen layout
         run: python .github/scripts/patch-revision272-mini-find-panes.py "$LOT_PROMPT_SOURCE"
 
+      - name: Seed manifest's base version marker before Revision273
+        shell: bash
+        run: |
+          set -euo pipefail
+          MANIFEST="$LOT_PROMPT_SOURCE/SOURCE-PATCH-MANIFEST.txt"
+          test -f "$MANIFEST"
+          if ! grep -q "0.3.239" "$MANIFEST"; then
+            printf '\nPatch base version: 0.3.239\n' >> "$MANIFEST"
+          fi
+
       - name: Apply Revision273 hidden scrollbars, pane rescue, Mini pin persistence and blank context menu suppression
         run: python .github/scripts/patch-revision273-scroll-rescue-mini-pin.py "$LOT_PROMPT_SOURCE"
 

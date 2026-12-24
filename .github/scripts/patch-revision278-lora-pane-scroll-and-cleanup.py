@@ -97,6 +97,10 @@ dead_overlap = '''fn storage_paths_overlap(left: &Path, right: &Path) -> bool {
 
 '''
 rust = once(rust, dead_overlap, "", "unused storage path overlap helper")
+rust = once(rust,
+    "mod routed_prompt_insertion_target_tests {\\n    use super::resolve_prompt_insertion_target;",
+    "mod routed_prompt_insertion_target_tests {\\n    use super::{insert_prompt_at_selection, resolve_prompt_insertion_target};",
+    "Import UTF-16 insertion helper in its unit-test module")
 lora_unit = '''    #[test]
     fn lora_is_a_first_class_insertion_target_for_physical_and_routed_windows() {
         assert_eq!(
@@ -504,6 +508,7 @@ assert.ok(a>=0&&b>a);
 const resolver=library.slice(a,b);
 assert.ok(resolver.indexOf('getExpandedPromptInputTarget()')<resolver.indexOf('bulkReplaceTarget?.windowLabel'));
 assert.ok(library.includes("function libraryInsertionFieldLabel(field:PromptInputField):string{return field==='lora'?'LoRA':paneFieldLabel(field);}"));
+assert.match(rust,/mod routed_prompt_insertion_target_tests\\s*\\{\\s*use super::\\{insert_prompt_at_selection,\\s*resolve_prompt_insertion_target\\};/);
 assert.match(rust,/fn lora_is_a_first_class_insertion_target_for_physical_and_routed_windows/);
 console.log('Revision278: expanded LoRA insertion, caret snapshots, native routing, and existing Undo path passed.');
 '''

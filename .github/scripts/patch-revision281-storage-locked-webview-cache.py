@@ -266,6 +266,7 @@ const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
 const rust = read('../src-tauri/src/lib.rs');
 const library = read('../src/lib/Library.svelte');
 const layout = read('../src/lib/libraryLayout.ts');
+const editor = read('../src/lib/Editor.svelte');
 const pkg = JSON.parse(read('../package.json'));
 
 assert.equal(pkg.version, '0.3.246');
@@ -281,10 +282,49 @@ assert.ok(rust.includes('storage_scan_webview_tree(&legacy_webview).unwrap()'));
 assert.ok(rust.includes('storage_scan_tree(&current_root, false, true).unwrap()'));
 assert.ok(rust.includes('excluded_webview_volatile_by_key'));
 assert.ok(library.includes('freePaneScrollExtent = paneCountMode===\\'free\\' ? freePaneWorkspaceExtent(libraryPanes)'));
+assert.match(editor, /event\\.currentTarget\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);
+assert.equal((editor.match(/class="field-heading prompt-field-heading" role="group" oncontextmenu=\\{suppressNativeEditorTabBlankContextMenu\\}/g) || []).length, 2);
+assert.ok(editor.includes('class="field-heading trigger-heading" role="group" oncontextmenu={suppressNativeEditorTabBlankContextMenu}'));
+assert.match(editor, /oncontextmenu=\\{\\(event\\)=>openPromptTabContextMenu\\('positive',tab\\.id,event\\)\\}/);
+assert.match(editor, /oncontextmenu=\\{\\(event\\)=>openPromptTabContextMenu\\('negative',tab\\.id,event\\)\\}/);
+assert.match(editor, /oncontextmenu=\\{\\(event\\)=>openPromptTabContextMenu\\('trigger',tab\\.id,event\\)\\}/);
+assert.match(editor, /function openPromptInputContextMenu\\(field:'positive'\\|'negative'\\|'trigger'\\|'lora',event:MouseEvent\\)/);
 
-console.log('Revision281: locked WebView2 GPU caches are excluded from hashing; persistent state remains checked; Revision280 helper import is fixed.');
+console.log('Revision281: locked WebView2 GPU caches are excluded from hashing; persistent state remains checked; actual Editor heading gaps and the Revision280 helper import are fixed.');
 '''
 write_text(root, "scripts/check-revision281-storage-locked-webview-cache.mjs", new_check)
+
+context_check = '''import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
+const editor = read('../src/lib/Editor.svelte');
+const pkg = JSON.parse(read('../package.json'));
+
+assert.equal(pkg.version, '0.3.246');
+assert.match(editor, /function suppressNativeEditorTabBlankContextMenu\\(event:MouseEvent\\)/);
+assert.match(editor, /event\\.currentTarget\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);
+assert.equal((editor.match(/class="field-heading prompt-field-heading" role="group" oncontextmenu=\\{suppressNativeEditorTabBlankContextMenu\\}/g) || []).length, 2);
+assert.ok(editor.includes('class="field-heading trigger-heading" role="group" oncontextmenu={suppressNativeEditorTabBlankContextMenu}'));
+for (const selector of ['positive-tab-controls','negative-tab-controls','trigger-tab-controls']) {
+  const controlAt = editor.indexOf('class="tab-control-group ' + selector + '"');
+  assert.ok(controlAt >= 0, selector + ' remains available');
+  const headingAt = editor.lastIndexOf('<div class="field-heading', controlAt);
+  const headingTag = editor.slice(headingAt, editor.indexOf('>', headingAt) + 1);
+  assert.match(headingTag,/oncontextmenu=\\{suppressNativeEditorTabBlankContextMenu\\}/, selector + ' actual heading catches its blank gap');
+  const stripAt = editor.indexOf('class="prompt-tab-strip', controlAt);
+  const stripTag = editor.slice(editor.lastIndexOf('<div', stripAt), editor.indexOf('>', stripAt) + 1);
+  assert.match(stripTag,/oncontextmenu=\\{suppressNativeEditorTabBlankContextMenu\\}/, selector + ' retains its inner strip guard');
+}
+assert.match(editor,/oncontextmenu=\\{\\(event\\)=>openPromptTabContextMenu\\('positive',tab\\.id,event\\)\\}/);
+assert.match(editor,/oncontextmenu=\\{\\(event\\)=>openPromptTabContextMenu\\('negative',tab\\.id,event\\)\\}/);
+assert.match(editor,/oncontextmenu=\\{\\(event\\)=>openPromptTabContextMenu\\('trigger',tab\\.id,event\\)\\}/);
+assert.match(editor,/function openPromptInputContextMenu\\(field:'positive'\\|'negative'\\|'trigger'\\|'lora',event:MouseEvent\\)/);
+assert.ok(read('../src/lib/PromptField.svelte').includes('onContextMenu'), 'editable prompt text menus remain wired');
+
+console.log('Revision281: Editor heading blank gaps suppress native menus while custom tab and text-edit menus remain.');
+'''
+write_text(root, "scripts/check-revision281-editor-tab-blank-context-menu.mjs", context_check)
 
 # Version is advanced in every build authority together. The Tauri identifier and EXE name
 # are intentionally not modified: the user confirmed Task Manager already shows LotPrompt.
@@ -346,35 +386,29 @@ for name, command in checks.items():
 if len(test_paths) != 99:
     fail(f"Expected 99 unique regression test files; found {len(test_paths)}")
 
-version_marker = re.compile(r"version|version-tag|Cargo\.(?:toml|lock)", re.IGNORECASE)
-old_forms = ("0.3.245", r"0\.3\.245", r"0\\.3\\.245")
-new_forms = ("0.3.246", r"0\.3\.246", r"0\\.3\\.246")
+old_forms = ("0.3.245", r"0.3.245", r"0\\.3\\.245")
+new_forms = ("0.3.246", r"0.3.246", r"0\\.3\\.246")
 changed_refs = 0
 changed_files = 0
 for relative in sorted(test_paths):
     path = root / relative
-    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
-    changed = False
-    for index, line in enumerate(lines):
-        if not version_marker.search(line):
-            continue
-        for old, new in zip(old_forms, new_forms):
-            count = line.count(old)
-            if count:
-                line = line.replace(old, new)
-                changed_refs += count
-                changed = True
-        lines[index] = line
-    if changed:
-        path.write_text("".join(lines), encoding="utf-8", newline="\n")
+    original_text = path.read_text(encoding="utf-8")
+    updated_text = original_text
+    for old, new in zip(old_forms, new_forms):
+        count = updated_text.count(old)
+        if count:
+            updated_text = updated_text.replace(old, new)
+            changed_refs += count
+    if updated_text != original_text:
+        path.write_text(updated_text, encoding="utf-8", newline="\\n")
         changed_files += 1
 
 if changed_files == 0 or changed_refs == 0:
     fail(f"No inherited version assertions were migrated (files={changed_files}, references={changed_refs})")
 for relative in sorted(test_paths):
-    for line in (root / relative).read_text(encoding="utf-8").splitlines():
-        if version_marker.search(line) and any(old in line for old in old_forms):
-            fail(f"Stale v0.3.245 assertion remains in {relative}")
+    remaining = (root / relative).read_text(encoding="utf-8")
+    if any(old in remaining for old in old_forms):
+        fail(f"Stale v0.3.245 assertion remains in {relative}")
 
 write_text(
     root,
@@ -383,6 +417,9 @@ write_text(
 
 ## Problem
 The comparison screen could not finish SHA-256 scanning while WebView2 owned a generated GPU cache database such as EBWebView/GPUPersistentCache/DawnGraphiteCache/<id>/cache.db. Windows sharing mode errors must not make a whole-tree comparison impossible.
+
+## Editor tab blank-space context menu
+CSS keeps .prompt-tab-strip at content width, so the unused space between the last tab and adjacent header actions is owned by the outer .field-heading row, not the inner strip. The handler remains on the inner strip and is also attached to the two Positive/Negative heading rows and Trigger heading. It returns for tabs, buttons, inputs, textareas, selects and editable controls, preserving custom tab menus and text editing menus. The dedicated checks cover the actual outer hit area and all three tab controls.
 
 ## Scope
 - Only explicit, regenerable WebView2 cache path segments are excluded: GPUPersistentCache, DawnGraphiteCache and DawnWebGPUCache, in addition to the existing cache/crash/lock patterns.

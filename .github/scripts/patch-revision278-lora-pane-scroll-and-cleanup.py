@@ -549,7 +549,7 @@ updated_checks=0
 for check_path in (root/"scripts").glob("check-revision*.mjs"):
     content=check_path.read_text(encoding="utf-8")
     if "0.3.242" in content or r"0\.3\.242" in content:
-        updated=content.replace("0.3.242","0.3.243").replace(r"0\.3\.242",r"0\.3\.243")
+        updated=content.replace("0.3.242","0.3.243").replace(r"0\.3\.242",r"0\.3\.243").replace(r"0\\.3\\.242",r"0\\.3\\.243")
         check_path.write_text(updated,encoding="utf-8",newline="\n")
         updated_checks+=1
 if updated_checks < 20:

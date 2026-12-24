@@ -1,6 +1,6 @@
-# LotPrompt handoff / regression log — current through v0.3.238 Revision271
+# LotPrompt handoff / regression log — current through v0.3.239 Revision272
 
-> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.238.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.238.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
+> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.239.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.239.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
 
 ## Scope
 Fix only the 保管庫 top-right 一括登録 background so it matches the adjacent 一括追加 button. Keep the click action, button sizing/position, text and border feedback, the adjacent 一括追加 and 前面固定 controls, editor-open behavior, startup pane title, and existing save/restore/selection/tab behavior unchanged.
@@ -417,3 +417,31 @@ The first successful upload confirmed that the release asset name existed and re
 - SHA-256: `bf37b0f241e619ff9d149712f51af862280f3a4f93aaf48a2df0d3a23736267a`
 - Download: https://github.com/biyon6/-/releases/download/v0.3.238/Lot.Prompt_0.3.238_x64-setup.exe
 - 手動Windows GUI受け入れ試験は未実施。実機でMiniのボタン追従、検索欄のテキスト選択・IME、モード切替後の位置保持を確認する。
+
+
+## Revision272 — Miniサイズ永続化／Ctrl+Fトグル／ペイン重なり・表示領域外配置（v0.3.239、2026-12-24）
+
+### 症状・原因
+- Miniで変更した幅・高さが起動時／モード切替時に既定値へ戻る。位置は管理されても寸法が既存の保存形式から落ちていた。
+- 検索バーのコンテナ全体がno-dragで、周辺の広い余白からタイトルバーをドラッグできない。
+- Ctrl+Fは検索が開いているときに閉じず、検索欄のフォーカスを取り直すだけだった。
+- 独立したstacking contextがないため、下側ペインのカテゴリソートメニュー等が上のペインを突き抜ける。
+- 自由配置のx/yがウィンドウ内にクランプされ、表示領域外へペインを退避できなかった。
+
+### 修正・既存機能維持
+- Mini width/height/x/yを既存の設定レコードで保存し、起動とモード切替で復元。離脱前に同期保存してタイマー待ちのロストを防ぐ。
+- no-dragを実際の検索入力／操作ボタンだけに限定。空き領域はドラッグ可能とし、Ctrl+F再押下で検索バーを閉じる。検索のIME安全性、全一致ハイライト、前後移動を保持。
+- 自由配置ペインを `isolation:isolate` で区切り、上下ペインの前後関係と選択／ドラッグ状態を保つ。
+- 位置制約を変更して一部を表示領域外に置けるようにする。左／上に1%アクセス可能範囲を残し、右／下はスクロールで再アクセス可能。既存レイアウト保存形式を再利用し、新規の永続ストアを作らない。
+
+### 回帰防止／失敗履歴
+- 専用テスト4件：Miniジオメトリ永続化、Ctrl+Fトグル／検索欄限定no-drag、ペインstacking context、表示領域外free-pane座標。
+- 既存Revision203～271の回帰テストは保持し、計78件で実行する。
+- 初回のCIで圧縮payload SHAが不一致となったため適用が停止した。原因はbase64内容の一括手動転記。チャンク単位でGit blob SHAを照合し、CIで連結後の全体長・SHAを照合してから適用する方式に変更。
+- ローカル78/78 PASS、ソース監査PASS。CIの最終テスト／ビルド結果を追記する。
+
+### 最終検証・公開
+- CI: https://github.com/biyon6/-/actions/runs/51565358169
+- Release: v0.3.239（公開後に記入）
+- Installer size/SHA-256: 公開EXE読み戻し照合後に記入
+- GUI手動確認は未実施。実機でMiniサイズ保持、Ctrl+F再押下、検索入力と隣接余白のドラッグ可否、IME、重なり順、画面外ペインの復帰を確認する。

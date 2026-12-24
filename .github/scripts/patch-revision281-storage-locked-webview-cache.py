@@ -249,7 +249,7 @@ rust = replace_once(rust, old_test, new_test, "Add exclusive-lock regression for
 write_text(root, "src-tauri/src/lib.rs", rust)
 
 comparison_test = read_text(root, "scripts/check-revision276-storage-comparison.mjs")
-comparison_anchor = "console.log('Revision276 storage comparison contracts verified.');"
+comparison_anchor = "console.log('Revision276: old/new file comparison, integrity checks and fail-closed delete UI are wired.');"
 comparison_addition = '''assert.ok(rust.includes('"/gpupersistentcache/"') && rust.includes('"/dawngraphitecache/"'), 'WebView2 GPU cache paths are explicitly classified as regenerable volatile data');
 assert.ok(rust.includes('kind == "webview" && storage_is_volatile_webview_path(&original.relative_path)'), 'old manifests with former GPU-cache hashes do not create false removed-from-legacy differences');
 assert.ok(rust.includes('current_webview_volatile') && rust.includes('legacy_webview_volatile'), 'current and legacy volatile-cache exclusions are scanned');

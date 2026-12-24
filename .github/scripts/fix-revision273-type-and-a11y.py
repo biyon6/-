@@ -1,3 +1,4 @@
+# Release workflow now applies verified Revision274-276 migration, executable identity and input context-menu patch after this unchanged Revision273 fixup.
 #!/usr/bin/env python3
 """Revision273 follow-up: close strict Svelte typing and accessibility findings without changing runtime behavior."""
 from pathlib import Path

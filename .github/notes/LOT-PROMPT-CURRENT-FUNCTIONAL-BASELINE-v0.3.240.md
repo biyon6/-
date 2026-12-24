@@ -648,3 +648,16 @@ Tauriの `appDirectoriesOverride` を実行時に構築前設定する方法も�
 詳細設計・移行手順・UI案・必須テスト：https://github.com/biyon6/souko/blob/main/LotPrompt/DATA-DIRECTORY-MIGRATION-DESIGN-2026-12-25.md
 
 **未実装。** 詳細設計の記録のみで、アプリコードやデータ、ビルドは変更していない。
+
+
+## 13. 具体化した未実装要件：LotPrompt_userdata／照合／旧フォルダー削除
+
+2026-12-25にユーザーが保存先を具体化した。旧保存先はユーザー報告による `C:\\Users\\roter\\AppData\\Local\\PromptStudio`、新しい保存先候補は `C:\\Users\\roter\\AppData\\Local\\LotPrompt_userdata`。実行ファイルの更新先とユーザーデータを分離し、アップデート／通常アンインストールからユーザーデータを守る。
+
+翻訳データは利用しないとの指定のため、翻訳モデル・パッケージ・ランタイム関連フォルダーは移行対象外。照合ではその意図的除外を表示して、コピー漏れと区別する。
+
+移行後の内容照合機能で旧・現保存先を比較し、移行元／移行先の完全パス、相対パス、件数／サイズ／SHA-256、SQLite整合性、JSON構造、WebView永続状態、移行マニフェストと通常更新による差分を確認する。照合後、ユーザーが明示的に削除ボタンを押し、確認ダイアログで対象パスを承認した場合のみ旧フォルダーを削除する。照合未実施、検査エラー、未解決の欠落、パス同一／親子関係／リンク等の安全性問題があれば削除を拒否する。旧フォルダーの自動削除は禁止。
+
+詳細：https://github.com/biyon6/souko/blob/main/LotPrompt/DATA-DIRECTORY-MIGRATION-DESIGN-2026-12-25.md
+
+**状態：設計記録のみ。アプリコード、ユーザーデータ、ビルド、リリースは未変更。**

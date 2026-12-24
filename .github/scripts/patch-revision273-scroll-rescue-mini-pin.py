@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verified Revision273 loader: hide Library scrollbars, rescue panes, persist Mini pin and suppress blank context menus."""
+# Final payload was reassembled from individually checked chunks; its size and SHA-256 are enforced by CI.
 from pathlib import Path
 import base64, gzip, hashlib
 root = Path(__file__).resolve().parent

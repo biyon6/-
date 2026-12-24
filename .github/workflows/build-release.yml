@@ -49,6 +49,7 @@ name: Build and publish LotPrompt v0.3.242 (Revision250-277)
       - ".github/scripts/patch-revision277-startup-pane-insert-context.py"
       - ".github/scripts/patch-revision277-build-lifetime-guard.py"
       - ".github/scripts/patch-revision277-startup-diagnostics.py"
+      - ".github/scripts/patch-revision277-heap-hash-buffers.py"
       - ".github/scripts/revision277-payload-chunks/00.b64"
       - ".github/scripts/revision277-payload-chunks/01.b64"
       - ".github/scripts/revision277-payload-chunks/02.b64"
@@ -138,7 +139,7 @@ jobs:
 
       - name: Check patch syntax
         run: |
-          python -m py_compile .github/scripts/patch-revision250-backup-restore-exit-snapshot.py .github/scripts/patch-revision251-manual-backup-merge.py .github/scripts/patch-revision252-trigger-tab-name-part-save.py .github/scripts/patch-revision253-neutral-aux-colors.py .github/scripts/patch-revision254-pane-hierarchy-startup.py .github/scripts/patch-revision255-library-cross-pane-drag-selection.py .github/scripts/patch-revision256-toolbar-hover-pane-title.py .github/scripts/patch-revision257-bulk-register-background.py .github/scripts/patch-revision258-toolbar-target-dead-code.py .github/scripts/patch-revision259-library-batch-import-button.py .github/scripts/patch-revision260-library-batch-import-background.py .github/scripts/patch-revision261-window-content-slot-routing.py .github/scripts/patch-revision262-titlebar-cursor-and-editor-reopen.py .github/scripts/patch-revision265-context-menu-and-symbol-color.py .github/scripts/patch-revision266-editor-context-menu-lora-text-color.py .github/scripts/patch-revision267-all-parts-bulk-replace-free-pane-group-resize.py .github/scripts/patch-revision268-pane-layout-undo-redo.py .github/scripts/patch-revision269-editor-find-mini-pin.py .github/scripts/patch-revision270-search-and-mini.py .github/scripts/patch-revision271-mini-layout-search-scroll.py .github/scripts/patch-revision272-mini-find-panes.py .github/scripts/patch-revision273-scroll-rescue-mini-pin.py .github/scripts/fix-revision273-type-and-a11y.py .github/scripts/patch-revision277-startup-pane-insert-context.py .github/scripts/patch-revision277-build-lifetime-guard.py .github/scripts/patch-revision277-startup-diagnostics.py
+          python -m py_compile .github/scripts/patch-revision250-backup-restore-exit-snapshot.py .github/scripts/patch-revision251-manual-backup-merge.py .github/scripts/patch-revision252-trigger-tab-name-part-save.py .github/scripts/patch-revision253-neutral-aux-colors.py .github/scripts/patch-revision254-pane-hierarchy-startup.py .github/scripts/patch-revision255-library-cross-pane-drag-selection.py .github/scripts/patch-revision256-toolbar-hover-pane-title.py .github/scripts/patch-revision257-bulk-register-background.py .github/scripts/patch-revision258-toolbar-target-dead-code.py .github/scripts/patch-revision259-library-batch-import-button.py .github/scripts/patch-revision260-library-batch-import-background.py .github/scripts/patch-revision261-window-content-slot-routing.py .github/scripts/patch-revision262-titlebar-cursor-and-editor-reopen.py .github/scripts/patch-revision265-context-menu-and-symbol-color.py .github/scripts/patch-revision266-editor-context-menu-lora-text-color.py .github/scripts/patch-revision267-all-parts-bulk-replace-free-pane-group-resize.py .github/scripts/patch-revision268-pane-layout-undo-redo.py .github/scripts/patch-revision269-editor-find-mini-pin.py .github/scripts/patch-revision270-search-and-mini.py .github/scripts/patch-revision271-mini-layout-search-scroll.py .github/scripts/patch-revision272-mini-find-panes.py .github/scripts/patch-revision273-scroll-rescue-mini-pin.py .github/scripts/fix-revision273-type-and-a11y.py .github/scripts/patch-revision277-startup-pane-insert-context.py .github/scripts/patch-revision277-build-lifetime-guard.py .github/scripts/patch-revision277-startup-diagnostics.py .github/scripts/patch-revision277-heap-hash-buffers.py
 
       - name: Apply Revision250
         run: |
@@ -268,6 +269,9 @@ jobs:
       - name: Add gated startup diagnostics for legacy migration smoke
         run: python .github/scripts/patch-revision277-startup-diagnostics.py "$LOT_PROMPT_SOURCE"
 
+      - name: Move SHA-256 streaming buffers off the Windows stack
+        run: python .github/scripts/patch-revision277-heap-hash-buffers.py "$LOT_PROMPT_SOURCE"
+
       - name: Add fix notes and patch manifest
         shell: pwsh
         run: |
@@ -311,6 +315,7 @@ jobs:
           $hash277Loader = (Get-FileHash ".github/scripts/patch-revision277-startup-pane-insert-context.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash277LifetimeFix = (Get-FileHash ".github/scripts/patch-revision277-build-lifetime-guard.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash277StartupDiagnostics = (Get-FileHash ".github/scripts/patch-revision277-startup-diagnostics.py" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $hash277HeapHashBuffers = (Get-FileHash ".github/scripts/patch-revision277-heap-hash-buffers.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash277Chunks = @("00","01","02","03","04","05" | ForEach-Object { (Get-FileHash ".github/scripts/revision277-payload-chunks/$_.b64" -Algorithm SHA256).Hash.ToLowerInvariant() })
           $manifest = @(
             "LotPrompt source patch manifest",
@@ -354,6 +359,7 @@ jobs:
             "Revision277 patch loader SHA-256: $hash277Loader",
             "Revision277 Windows Rust lifetime follow-up SHA-256: $hash277LifetimeFix",
             "Revision277 gated startup diagnostics follow-up SHA-256: $hash277StartupDiagnostics",
+            "Revision277 64 KiB heap hash-buffer follow-up SHA-256: $hash277HeapHashBuffers",
             "Revision277 LZMA payload SHA-256: 0f2ee3fdd7e2eb03d8c6662db61a8d9f9a45b44a4b9054a4f47828cbd6a263e4",
             "Revision277 decoded patch SHA-256: 2837b04f6c9f9633e23243d731f53743297b929db83aab5e510909376ca2cd0e",
             "Revision277 payload chunk SHA-256: $($hash277Chunks -join ';')",
@@ -718,6 +724,7 @@ jobs:
           - Enforce insertion destination priority: expanded input field, then bulk-replace only when it was the window immediately before Library regained focus, otherwise the configured Library pane field.
           - Suppress the native context menu on the actual blank `.prompt-tab-strip` area only; existing tab menus and editable text context menus remain intact.
           - Keep the old PromptStudio and WebView data in place; verify seeded legacy SQLite/WebView migration, old-folder retention, stale-lock recovery and a second launch from the manifest-backed new data root on Windows CI.
+          - Fix the Windows legacy-migration stack overflow: 1 MiB stack-local buffers in storage/translation SHA-256 processing are replaced with 64 KiB heap-backed buffers; multi-chunk hashing is covered by Rust tests.
           - Run all 93 Revision203–277 regression checks, source redundancy/dead-code audit, production frontend build, Rust tests, Windows NSIS packaging and installer read-back.
 
           The automated checks do not replace manual interactive Windows GUI acceptance.

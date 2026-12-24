@@ -32,7 +32,7 @@ if (-not $cargoMatch.Success -or $cargoMatch.Groups[1].Value -ne $targetVersion)
 $checkPattern = '^check:revision(20[3-9]|2[1-4][0-9]|2[5-6][0-9]|26[7-9]|270|271|272|273|274|275|276|277|278|279|280)(?:-|$)'
 $checks = @($package.scripts.PSObject.Properties | Where-Object { $_.Name -match $checkPattern })
 if ($checks.Count -ne 97) {
-    throw "Expected the exact 96 inherited/current regression checks; found $($checks.Count)."
+    throw "Expected the exact 97 inherited/current regression checks; found $($checks.Count)."
 }
 
 $scriptPaths = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)

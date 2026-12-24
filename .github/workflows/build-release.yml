@@ -345,7 +345,7 @@ jobs:
           $hash277Chunks = @("00","01","02","03","04","05" | ForEach-Object { (Get-FileHash ".github/scripts/revision277-payload-chunks/$_.b64" -Algorithm SHA256).Hash.ToLowerInvariant() })
           $manifest = @(
             "LotPrompt source patch manifest",
-            "Target version: 0.3.245 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260 + Revision261 + Revision262 + Revision263 + Revision264 + Revision265 + Revision266 + Revision267 + Revision268 + Revision269 + Revision270 + Revision271 + Revision272 + Revision273 + Revision274 + Revision275 + Revision276)",
+            "Target version: 0.3.245 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260 + Revision261 + Revision262 + Revision263 + Revision264 + Revision265 + Revision266 + Revision267 + Revision268 + Revision269 + Revision270 + Revision271 + Revision272 + Revision273 + Revision274 + Revision275 + Revision276 + Revision277 + Revision278 + Revision279 + Revision280)",
             "Base: 0.3.217 (Revision249)",
             "Revision250 patch SHA-256: $hash250",
             "Revision251 patch SHA-256: $hash251",
@@ -489,9 +489,9 @@ jobs:
           try {
             $package = Get-Content "package.json" -Raw | ConvertFrom-Json
             $checks = @($package.scripts.PSObject.Properties.Name |
-              Where-Object { $_ -match '^check:revision(20[3-9]|2[1-4][0-9]|2[5-6][0-9]|26[7-9]|270|271|272|273|274|275|276|277|278|279)(?:-|$)' } |
+              Where-Object { $_ -match '^check:revision(20[3-9]|2[1-4][0-9]|2[5-6][0-9]|26[7-9]|270|271|272|273|274|275|276|277|278|279|280)(?:-|$)' } |
               Sort-Object)
-            if ($checks.Count -ne 96) { throw "Expected exactly 96 Revision203-279 inherited and new checks; found $($checks.Count)." }
+            if ($checks.Count -ne 97) { throw "Expected exactly 97 Revision203-280 inherited and new checks; found $($checks.Count)." }
             if (-not ($checks -contains "check:revision250-backup-restore-exit-snapshot")) { throw "Revision250 restore/exit snapshot regression check is missing." }
             if (-not ($checks -contains "check:revision251-manual-backup-merge")) { throw "Revision251 full manual-save regression check is missing." }
             if (-not ($checks -contains "check:revision252-trigger-tab-name-part-save")) { throw "Revision252 tab-name/part-save regression check is missing." }
@@ -542,6 +542,7 @@ jobs:
             if (-not ($checks -contains "check:revision278-lora-insertion-routing")) { throw "Revision278 LoRA insertion routing test is missing." }
             if (-not ($checks -contains "check:revision278-pane-workspace-scroll")) { throw "Revision278 pane workspace scroll restoration test is missing." }
             if (-not ($checks -contains "check:revision279-bulk-replace-insertion-target")) { throw "Revision279 BulkReplace input-target routing test is missing." }
+            if (-not ($checks -contains "check:revision280-pane-geometry-safety")) { throw "Revision280 free-pane geometry/shared-snap regression check is missing." }
             $failures = @()
             foreach ($check in $checks) {
               Write-Host "RUN_REGRESSION_CHECK=$check"
@@ -778,6 +779,7 @@ jobs:
           - Fix stale startup-lock PID reuse: only a live LotPrompt.exe or legacy prompt-studio.exe can own the startup lock; unrelated processes with a recycled PID no longer block launch.
           - Preserve off-screen free-pane X/Y coordinates using the same reachability clamp as live dragging, including restart and Compact/Default mode switches.
           - Apply neighbor edge snapping once to the whole selected resize group. The tightest constraint sets one shared delta while each pane retains its own starting size and opposite edge.
+          - Revision280 makes the free-pane overflow extent deterministic across restart and Compact/Default transitions, and resolves magnetic resize snapping once for the entire selected group so selected panes cannot diverge.
           - Enforce insertion destination priority: expanded input field, then bulk-replace only when it was the window immediately before Library regained focus, otherwise the configured Library pane field.
           - Suppress the native context menu on the actual blank `.prompt-tab-strip` area only; existing tab menus and editable text context menus remain intact.
           - Treat LoRA as a first-class prompt insertion target while preserving existing Positive, Negative and Trigger tab history, caret, Undo/Redo and native insertion routes.

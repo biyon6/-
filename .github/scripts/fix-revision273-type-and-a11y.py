@@ -32,6 +32,15 @@ groups = [
 for rel,old,new in groups:
     once(rel,old,new,f"{rel} accessible context-menu guard")
 
+memory_rel="scripts/check-revision273-memory-regression-audit.mjs"
+memory_path=root/memory_rel
+memory=memory_path.read_text(encoding="utf-8")
+old_memory="assert.ok(editor.includes('miniAlwaysOnTop:{...(settings.miniAlwaysOnTop??{}),[physicalWindowLabel]:next}'));"
+new_memory="""assert.ok(editor.includes("miniAlwaysOnTop:{editor:false,'editor-right':false,'editor-3':false,'editor-4':false,'editor-5':false,'editor-6':false,'editor-7':false,'editor-8':false,'editor-9':false,...(settings.miniAlwaysOnTop??{}),[physicalWindowLabel]:next}"));"""
+if memory.count(old_memory)!=1:
+    raise RuntimeError(f"update Mini pin memory audit: expected one old contract, got {memory.count(old_memory)}")
+memory_path.write_text(memory.replace(old_memory,new_memory,1),encoding="utf-8",newline="\n")
+
 test_rel="scripts/check-revision273-tab-blank-context-menu.mjs"
 test_path=root/test_rel
 test=test_path.read_text(encoding="utf-8")
@@ -82,6 +91,7 @@ doc += """
 ## Build-time type/accessibility findings and prevention
 
 - Strict CI svelte-check with fail-on-warnings found two type errors because the Mini-only pin map was written with a partial spread, leaving all Record<PromptEditorWindowLabel, boolean> keys unguaranteed in the mock backend and Editor settings update. Initialize all nine existing physical-window keys to false before merging saved state and the changed key. This preserves the typed schema and existing per-window behavior.
+- The memory regression audit itself contained an old literal assertion for the Mini-pin update object. Its assertion was updated to require the complete per-window map, preserving the memory audit instead of dropping the test.
 - The same build found four accessibility warnings on the four blank-area context-menu guards. Add role=group plus a Japanese accessible label to the Positive, Negative, Trigger and Library control groups. The runtime guard remains scoped to blank areas and continues to preserve custom tab menus and input context menus.
 - Preserve and update the existing context-menu regression assertion, and add check:revision273-pin-types-a11y to verify full map initialization and all four ARIA roles. Do not weaken the build's fail-on-warnings requirement.
 - The first build failure was due to a missing base version marker in the generated manifest. Seed the base-version marker before the Revision273 patch; the workflow regenerates the final hash-complete manifest afterward.

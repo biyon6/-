@@ -79,7 +79,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: lotprompt-build-release
+  group: lotprompt-build-release-v0.3.245
   cancel-in-progress: false
 
 jobs:

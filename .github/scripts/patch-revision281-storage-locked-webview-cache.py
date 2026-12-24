@@ -400,7 +400,7 @@ for relative in sorted(test_paths):
             updated_text = updated_text.replace(old, new)
             changed_refs += count
     if updated_text != original_text:
-        path.write_text(updated_text, encoding="utf-8", newline="\\n")
+        path.write_text(updated_text, encoding="utf-8")
         changed_files += 1
 
 if changed_files == 0 or changed_refs == 0:

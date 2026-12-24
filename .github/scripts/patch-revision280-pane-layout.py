@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Revision280: production data-safe pane geometry patch loader.
 from pathlib import Path
 import base64
 import gzip

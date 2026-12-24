@@ -207,13 +207,15 @@ new_test = '''    #[test]
             .join("000003.log");
         let legacy_cache = legacy_webview.join(&cache_relative);
         let current_cache = current_root.join(&cache_relative);
-        for path in [&legacy_cache, &current_cache, &legacy_webview.join(&persistent_relative), &current_root.join(&persistent_relative)] {
+        let legacy_persistent = legacy_webview.join(&persistent_relative);
+        let current_persistent = current_root.join(&persistent_relative);
+        for path in [&legacy_cache, &current_cache, &legacy_persistent, &current_persistent] {
             fs::create_dir_all(path.parent().unwrap()).unwrap();
         }
         fs::write(&legacy_cache, b"legacy-gpu-cache").unwrap();
         fs::write(&current_cache, b"current-gpu-cache").unwrap();
-        fs::write(legacy_webview.join(&persistent_relative), b"legacy-persistent-webview-state").unwrap();
-        fs::write(current_root.join(&persistent_relative), b"current-persistent-webview-state").unwrap();
+        fs::write(&legacy_persistent, b"legacy-persistent-webview-state").unwrap();
+        fs::write(&current_persistent, b"current-persistent-webview-state").unwrap();
 
         #[cfg(windows)]
         let _legacy_lock = {
@@ -235,8 +237,8 @@ new_test = '''    #[test]
         let (current_records, current_excluded) = storage_scan_tree(&current_root, false, true).unwrap();
         assert!(!legacy_records.iter().any(|record| record.relative_path.ends_with("cache.db")));
         assert!(!current_records.iter().any(|record| record.relative_path.ends_with("cache.db")));
-        assert!(legacy_records.iter().any(|record| record.relative_path.ends_with("000003.log")));
-        assert!(current_records.iter().any(|record| record.relative_path.ends_with("000003.log")));
+        assert!(legacy_records.iter().any(|record| record.relative_path.ends_with("000003.log") && record.sha256.len() == 64));
+        assert!(current_records.iter().any(|record| record.relative_path.ends_with("000003.log") && record.sha256.len() == 64));
         assert!(legacy_excluded.iter().any(|record| record.directory.to_ascii_lowercase().contains("gpupersistentcache")));
         assert!(current_excluded.iter().any(|record| record.directory.to_ascii_lowercase().contains("gpupersistentcache")));
         drop(_legacy_lock);
@@ -292,6 +294,7 @@ if package.get("version") != "0.3.245":
     fail(f"Unexpected package version: {package.get('version')}")
 package["version"] = "0.3.246"
 package.setdefault("scripts", {})["check:revision281-storage-locked-webview-cache"] = "node scripts/check-revision281-storage-locked-webview-cache.mjs"
+package["scripts"]["check:revision281-editor-tab-blank-context-menu"] = "node scripts/check-revision281-editor-tab-blank-context-menu.mjs"
 write_text(root, "package.json", json.dumps(package, ensure_ascii=False, indent=2) + "\n")
 
 lock_path = root / "package-lock.json"
@@ -329,8 +332,8 @@ for relative in ("src/lib/Editor.svelte", "src/lib/Library.svelte"):
 # Migrate only version-contract lines in the active Revision203-281 suite, not test logic.
 check_pattern = re.compile(r"^check:revision(20[3-9]|2[1-4][0-9]|2[5-6][0-9]|27[0-9]|280|281)(?:-|$)")
 checks = {name: value for name, value in package["scripts"].items() if check_pattern.match(name)}
-if len(checks) != 98:
-    fail(f"Expected 98 active Revision203-281 checks; found {len(checks)}")
+if len(checks) != 99:
+    fail(f"Expected 99 active Revision203-281 checks; found {len(checks)}")
 test_paths = set()
 for name, command in checks.items():
     match = re.search(r"(?P<path>scripts/check-revision[^\s]+\.(?:mjs|js|ts))", command)
@@ -340,8 +343,8 @@ for name, command in checks.items():
     if not (root / relative).is_file():
         fail(f"Regression test file is missing: {relative}")
     test_paths.add(relative)
-if len(test_paths) != 98:
-    fail(f"Expected 98 unique regression test files; found {len(test_paths)}")
+if len(test_paths) != 99:
+    fail(f"Expected 99 unique regression test files; found {len(test_paths)}")
 
 version_marker = re.compile(r"version|version-tag|Cargo\.(?:toml|lock)", re.IGNORECASE)
 old_forms = ("0.3.245", r"0\.3\.245", r"0\\.3\\.245")

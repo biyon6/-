@@ -49,7 +49,7 @@ matching=[i for i,line in enumerate(test_lines) if "library.includes(" in line a
 if len(matching)!=1:
     raise RuntimeError(f"update Library context-menu regression assertion: expected one anchor, got {len(matching)}")
 test_lines[matching[0]]='assert.ok(/<div class="library-controls"[^>]*role="group"[^>]*oncontextmenu=\\{suppressNativeLibraryBlankContextMenu\\}/.test(library));'
-test_path.write_text("\\n".join(test_lines)+"\\n",encoding="utf-8",newline="\\n")
+test_path.write_text("\n".join(test_lines)+"\n",encoding="utf-8",newline="\n")
 
 test_new="""import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

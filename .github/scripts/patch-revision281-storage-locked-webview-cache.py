@@ -139,7 +139,7 @@ new_test = '''    #[test]
         assert!(storage_is_volatile_webview_path("EBWebView/Default/Cache/data_0"));
         assert!(storage_is_volatile_webview_path("EBWebView/SingletonLock"));
         assert!(storage_is_volatile_webview_path("EBWebView/GPUPersistentCache/DawnGraphiteCache/012345/cache.db"));
-        assert!(storage_is_volatile_webview_path("EBWebView/GPUPersistentCache/DawnGraphiteCache/012345/cache.db"));
+        assert!(storage_is_volatile_webview_path("EBWebView/DawnGraphiteCache/012345/cache.db"));
         assert!(!storage_is_volatile_webview_path("EBWebView/Default/Local Storage/leveldb/000003.log"));
         assert!(!storage_is_volatile_webview_path("EBWebView/Default/IndexedDB/app/indexeddb.leveldb/000003.log"));
     }

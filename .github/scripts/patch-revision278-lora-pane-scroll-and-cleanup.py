@@ -199,7 +199,7 @@ editor = once(editor,
     const area=promptArea(field);if(!area)return;
     const range=selection??{start:area.selectionStart,end:area.selectionEnd};
     const targetField=field==='positive'&&isRightEditor?'positive-right':field;
-    const tabId=field==='lora'?'lora':currentPromptTabId(targetField);
+    const tabId=field==='lora'?'lora':currentPromptTabId(targetField as 'positive'|'positive-right'|'negative'|'trigger');
     promptHistorySelections.set(promptHistoryKey(field,field==='positive'?activePositiveTabId:field==='lora'?undefined:tabId),{start:range.start,end:range.end});
     try{await queuePromptInsertionSelection({field:targetField,tabId,text:area.value,start:range.start,end:range.end,windowLabel:physicalWindowLabel,contentWindowLabel:activeWindowLabel});}catch{/* Insertion-position tracking must never interrupt editing. */}
   }''',
@@ -277,6 +277,10 @@ library = once(library,
     "type PromptInputField = PaneField|'positive-right';",
     "type PromptInputField = PaneField|'positive-right'|'lora';",
     "Library target field type")
+library = once(library,
+    "  function partInsertionFieldLabel(field:PaneField|'positive-right'):string { return paneFieldLabel(field); }",
+    "  function partInsertionFieldLabel(field:PromptInputField):string { return field==='lora'?'LoRA':paneFieldLabel(field); }",
+    "Part insertion label supports LoRA")
 library = once(library,
     "if(!target||!['positive','positive-right','negative','trigger'].includes(target.field))return null;",
     "if(!target||!['positive','positive-right','negative','trigger','lora'].includes(target.field))return null;",
@@ -490,7 +494,9 @@ assert.match(editor,/if\\(payload\\.field==='lora'\\)[\\s\\S]*?recordProgrammati
 assert.match(editor,/restoreInsertionCaret\\('lora','lora',insertionCursor\\)/);
 assert.match(editor,/onselect=\\{\\(\\)=>void publishPromptInsertionSelection\\('lora'\\)\\}/);
 assert.match(editor,/function publishPromptInsertionSelection\\(field:'positive'\\|'positive-right'\\|'negative'\\|'trigger'\\|'lora'/);
+assert.match(editor,/currentPromptTabId\\(targetField as 'positive'\\|'positive-right'\\|'negative'\\|'trigger'\\)/);
 assert.match(library,/type PromptInputField = PaneField\\|'positive-right'\\|'lora'/);
+assert.ok(library.includes("function partInsertionFieldLabel(field:PromptInputField):string { return field==='lora'?'LoRA':paneFieldLabel(field); }"));
 assert.match(library,/!\\['positive','positive-right','negative','trigger','lora'\\]\\.includes\\(target\\.field\\)/);
 const a=library.indexOf('async function resolveLibraryInsertionTarget(');
 const b=library.indexOf('async function resolveLibraryInsertionWindowTarget(',a);

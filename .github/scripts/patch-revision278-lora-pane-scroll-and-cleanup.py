@@ -525,22 +525,34 @@ console.log('Revision278: workspace scroll is saved and restored across restart 
 '''
 write("scripts/check-revision278-pane-workspace-scroll.mjs", scroll_test)
 
-# Bump all native/package version metadata consistently.
+# Bump all build metadata, visible version labels, npm lockfile and pinned regression assertions together.
 for rel in ["package.json","src-tauri/tauri.conf.json","src-tauri/Cargo.toml"]:
     p=root/rel
     content=p.read_text(encoding="utf-8")
     if "0.3.242" not in content:
         raise SystemExit(f"{rel}: expected source version 0.3.242")
-    p.write_text(content.replace("0.3.242","0.3.243"),encoding="utf-8",newline="\n")
+    p.write_text(content.replace("0.3.242","0.3.243"),encoding="utf-8",newline="\\n")
 lock_path=root/"src-tauri/Cargo.lock"
 lock=lock_path.read_text(encoding="utf-8")
-anchor='name = "prompt-studio"\nversion = "0.3.242"'
+anchor='name = "prompt-studio"\\nversion = "0.3.242"'
 if lock.count(anchor)!=1: raise SystemExit("Cargo.lock prompt-studio package version anchor is not unique")
-lock_path.write_text(lock.replace(anchor,'name = "prompt-studio"\nversion = "0.3.243"'),encoding="utf-8",newline="\n")
-
-ui=read("src/lib/Library.svelte")
-if ui.count("0.3.242")!=1: raise SystemExit("Library UI version label must be unique")
-write("src/lib/Library.svelte",ui.replace("0.3.242","0.3.243",1))
+lock_path.write_text(lock.replace(anchor,'name = "prompt-studio"\\nversion = "0.3.243"'),encoding="utf-8",newline="\\n")
+npm_lock=json.loads(read("package-lock.json"))
+npm_lock["version"]="0.3.243"
+npm_lock.setdefault("packages",{}).setdefault("",{})["version"]="0.3.243"
+write("package-lock.json",json.dumps(npm_lock,ensure_ascii=False,indent=2)+"\\n")
+for rel in ["src/lib/Editor.svelte","src/lib/Library.svelte"]:
+    ui=read(rel)
+    if ui.count("0.3.242")!=1: raise SystemExit(f"{rel}: visible version label must be unique")
+    write(rel,ui.replace("0.3.242","0.3.243",1))
+updated_checks=0
+for check_path in (root/"scripts").glob("check-revision*.mjs"):
+    content=check_path.read_text(encoding="utf-8")
+    if "0.3.242" in content:
+        check_path.write_text(content.replace("0.3.242","0.3.243"),encoding="utf-8",newline="\\n")
+        updated_checks+=1
+if updated_checks < 50:
+    raise SystemExit(f"Expected at least 50 pinned regression assertions to be version-bumped; found {updated_checks}")
 
 package=json.loads(read("package.json"))
 package.setdefault("scripts",{})["check:revision278-lora-insertion-routing"]="node scripts/check-revision278-lora-insertion-routing.mjs"

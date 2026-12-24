@@ -35,7 +35,7 @@ rust_path.write_text(source, encoding="utf-8", newline="\n")
 
 test_path = root / "scripts/check-revision277-startup-lock.mjs"
 test = test_path.read_text(encoding="utf-8")
-anchor = "assert.match(rust,/tauri::WindowEvent::Focused\\(true\\)/);"
+anchor = "assert.match(rust,/storage_show_startup_error\\(&e\\)/);"
 assert test.count(anchor) == 1, "startup-lock regression-test anchor is not unique"
 test = test.replace(
     anchor,

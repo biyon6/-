@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Revision281: classify live WebView2 GPU cache databases as volatile and fix Revision280 import.
+# Revision281: cover the actual Editor blank hit area, classify live WebView2 GPU caches as volatile, and fix the Revision280 helper import.
 from __future__ import annotations
 
 import json
@@ -48,6 +48,52 @@ library = replace_once(
     "Import the existing free-pane workspace extent helper",
 )
 write_text(root, "src/lib/Library.svelte", library)
+
+# The tab-strip itself is width-to-content while the free space lives in the field heading.
+# Handle the blank part on the row owner, preserving tab-specific and text-edit context menus.
+editor = read_text(root, "src/lib/Editor.svelte")
+editor = replace_once(
+    editor,
+    "if(!(event.currentTarget instanceof HTMLElement)||!event.currentTarget.matches('.prompt-tab-strip'))return;",
+    "if(!(event.currentTarget instanceof HTMLElement)||!event.currentTarget.matches('.prompt-tab-strip,.field-heading.prompt-field-heading,.field-heading.trigger-heading'))return;",
+    "Allow the guard to receive the actual outer heading blank-space event",
+)
+heading_old = '<div class="field-heading prompt-field-heading" role="group">'
+heading_new = '<div class="field-heading prompt-field-heading" role="group" oncontextmenu={suppressNativeEditorTabBlankContextMenu}>'
+heading_count = editor.count(heading_old)
+if heading_count != 2:
+    fail(f"Expected 2 Positive/Negative heading rows, found {heading_count}")
+editor = editor.replace(heading_old, heading_new)
+trigger_old = '<div class="field-heading trigger-heading" role="group">'
+trigger_new = '<div class="field-heading trigger-heading" role="group" oncontextmenu={suppressNativeEditorTabBlankContextMenu}>'
+editor = replace_once(editor, trigger_old, trigger_new, "Attach guard to Trigger heading blank space")
+write_text(root, "src/lib/Editor.svelte", editor)
+
+# Strengthen the inherited tests: the inner tab strip alone does not cover the trailing
+# blank region because CSS keeps the strip content-width. Assert the outer heading handler.
+context274 = read_text(root, "scripts/check-revision274-input-tab-blank-context-menu.mjs")
+context274 = replace_once(
+    context274,
+    r"assert.match(editor, /event\.currentTarget\.matches\('\.prompt-tab-strip'\)/);",
+    r"assert.match(editor, /event\.currentTarget\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);",
+    "Update Revision274 accepted event regions",
+)
+context274 = replace_once(
+    context274,
+    "  assert.ok(!headingTag.includes('oncontextmenu='), 'heading outside the tab-strip blank area remains untouched');",
+    "  assert.match(headingTag,/oncontextmenu=\\{suppressNativeEditorTabBlankContextMenu\\}/, selector + ' heading handles the trailing blank gap');",
+    "Assert parent heading blank-gap handler",
+)
+write_text(root, "scripts/check-revision274-input-tab-blank-context-menu.mjs", context274)
+
+context277 = read_text(root, "scripts/check-revision277-context-menu.mjs")
+context277 = replace_once(
+    context277,
+    r"assert.match(fn,/event\.currentTarget\.matches\('\.prompt-tab-strip'\)/);",
+    r"assert.match(fn,/event\.currentTarget\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);",
+    "Update Revision277 accepted context-menu hit areas",
+)
+write_text(root, "scripts/check-revision277-context-menu.mjs", context277)
 
 rust = read_text(root, "src-tauri/src/lib.rs")
 rust = replace_once(

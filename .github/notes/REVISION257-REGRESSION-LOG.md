@@ -1,6 +1,6 @@
 # LotPrompt handoff / regression log — current through v0.3.238 Revision271
 
-> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.238.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.237.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
+> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.238.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.238.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
 
 ## Scope
 Fix only the 保管庫 top-right 一括登録 background so it matches the adjacent 一括追加 button. Keep the click action, button sizing/position, text and border feedback, the adjacent 一括追加 and 前面固定 controls, editor-open behavior, startup pane title, and existing save/restore/selection/tab behavior unchanged.
@@ -407,10 +407,13 @@ The first successful upload confirmed that the release asset name existed and re
 - `check:revision271-titlebar-search-responsive-mini` と `check:revision271-library-mode-scroll-guard` を新設。
 - Version依存のテスト文字列だけ更新し、過去の回帰チェックは削除せず維持。
 - ローカル74/74 PASS、source redundancy/dead-code audit PASS、CIの全74回帰テスト／Svelte/Vite build PASS。
-- Rust unit tests／Windows NSIS／公開EXE read-back検証はCI実行中。未完了工程の成果を完成扱いにしない。
+- CIのRust unit tests、Windows NSIS installer build、Release公開と読み戻しサイズ／SHA-256検証：すべてPASS。
 
 ### 最終検証・公開
 - CI: https://github.com/biyon6/-/actions/runs/51495335140
-- Release: v0.3.238 公開・照合完了後に記入
-- EXE size / SHA-256: 公開EXEを読み戻して照合後に記入
+- Release: https://github.com/biyon6/-/releases/tag/v0.3.238
+- EXE: `Lot.Prompt_0.3.238_x64-setup.exe`
+- Size: 54,072,201 bytes
+- SHA-256: `bf37b0f241e619ff9d149712f51af862280f3a4f93aaf48a2df0d3a23736267a`
+- Download: https://github.com/biyon6/-/releases/download/v0.3.238/Lot.Prompt_0.3.238_x64-setup.exe
 - 手動Windows GUI受け入れ試験は未実施。実機でMiniのボタン追従、検索欄のテキスト選択・IME、モード切替後の位置保持を確認する。

@@ -55,6 +55,18 @@ library = replace_once(
 )
 write_text("src/lib/Library.svelte", library)
 
+# Keep the visible Editor and Library version tags aligned with the release version
+# asserted by the inherited UI tests.
+for ui_relative in ("src/lib/Editor.svelte", "src/lib/Library.svelte"):
+    ui_source = read_text(ui_relative)
+    ui_source = replace_once(
+        ui_source,
+        '<span class="version-tag" data-tauri-drag-region>0.3.243</span>',
+        '<span class="version-tag" data-tauri-drag-region>0.3.244</span>',
+        f"Update visible release version in {ui_relative}",
+    )
+    write_text(ui_relative, ui_source)
+
 # BulkReplace: keep the existing per-ID detail lookup and fail-closed validation.
 # Only the category-required guard and empty category selector need to recognize
 # a dialog launched with explicit IDs and no available category.

@@ -622,7 +622,7 @@ jobs:
             $process = Start-Process -FilePath $exe -WorkingDirectory $installRoot -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog -PassThru
             $newRoot = Join-Path $localRoot "LotPrompt_userdata"
             $newDb = Join-Path $newRoot "prompts.db"
-            $manifest = Join-Path $newRoot "storage-migration-manifest.json"
+            $manifest = Join-Path $newRoot ".lotprompt-storage-migration.json"
             $deadline = (Get-Date).AddSeconds(60)
             while ((Get-Date) -lt $deadline -and (-not (Test-Path -LiteralPath $manifest) -or -not (Test-Path -LiteralPath $newDb))) {
               $process.Refresh()
@@ -653,6 +653,7 @@ jobs:
               if (Test-Path -LiteralPath $staleLock) { Write-Host "LOT_PROMPT_LOCK_CONTENT=$([IO.File]::ReadAllText($staleLock))" }
               throw "The migration manifest was not created within the smoke-test deadline."
             }
+            if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) { throw "The migration manifest was not committed as a file." }
             if (-not (Test-Path -LiteralPath (Join-Path $newRoot "migration-preservation.txt"))) { throw "Legacy data sentinel was not copied." }
             if (-not (Test-Path -LiteralPath (Join-Path $newRoot "migration-webview-preservation.txt"))) { throw "Legacy WebView sentinel was not copied." }
             if (Test-Path -LiteralPath $staleLock) { throw "The stale reused-PID lock was not recovered." }

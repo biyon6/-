@@ -497,7 +497,7 @@ const b=library.indexOf('async function resolveLibraryInsertionWindowTarget(',a)
 assert.ok(a>=0&&b>a);
 const resolver=library.slice(a,b);
 assert.ok(resolver.indexOf('getExpandedPromptInputTarget()')<resolver.indexOf('bulkReplaceTarget?.windowLabel'));
-assert.match(library,/function libraryInsertionFieldLabel\\(field:PromptInputField\\):string\\{[^\\n]*field==='lora'\\?'LoRA'/);
+assert.match(library,/function libraryInsertionFieldLabel\\(field:PromptInputField\\):string\\{[^\n]*field==='lora'\\?'LoRA'/);
 assert.match(rust,/fn lora_is_a_first_class_insertion_target_for_physical_and_routed_windows/);
 console.log('Revision278: expanded LoRA insertion, caret snapshots, native routing, and existing Undo path passed.');
 '''
@@ -531,16 +531,16 @@ for rel in ["package.json","src-tauri/tauri.conf.json","src-tauri/Cargo.toml"]:
     content=p.read_text(encoding="utf-8")
     if "0.3.242" not in content:
         raise SystemExit(f"{rel}: expected source version 0.3.242")
-    p.write_text(content.replace("0.3.242","0.3.243"),encoding="utf-8",newline="\\n")
+    p.write_text(content.replace("0.3.242","0.3.243"),encoding="utf-8",newline="\n")
 lock_path=root/"src-tauri/Cargo.lock"
 lock=lock_path.read_text(encoding="utf-8")
-anchor='name = "prompt-studio"\\nversion = "0.3.242"'
+anchor='name = "prompt-studio"\nversion = "0.3.242"'
 if lock.count(anchor)!=1: raise SystemExit("Cargo.lock prompt-studio package version anchor is not unique")
-lock_path.write_text(lock.replace(anchor,'name = "prompt-studio"\\nversion = "0.3.243"'),encoding="utf-8",newline="\\n")
+lock_path.write_text(lock.replace(anchor,'name = "prompt-studio"\nversion = "0.3.243"'),encoding="utf-8",newline="\n")
 npm_lock=json.loads(read("package-lock.json"))
 npm_lock["version"]="0.3.243"
 npm_lock.setdefault("packages",{}).setdefault("",{})["version"]="0.3.243"
-write("package-lock.json",json.dumps(npm_lock,ensure_ascii=False,indent=2)+"\\n")
+write("package-lock.json",json.dumps(npm_lock,ensure_ascii=False,indent=2)+"\n")
 for rel in ["src/lib/Editor.svelte","src/lib/Library.svelte"]:
     ui=read(rel)
     if ui.count("0.3.242")!=1: raise SystemExit(f"{rel}: visible version label must be unique")
@@ -549,7 +549,7 @@ updated_checks=0
 for check_path in (root/"scripts").glob("check-revision*.mjs"):
     content=check_path.read_text(encoding="utf-8")
     if "0.3.242" in content:
-        check_path.write_text(content.replace("0.3.242","0.3.243"),encoding="utf-8",newline="\\n")
+        check_path.write_text(content.replace("0.3.242","0.3.243"),encoding="utf-8",newline="\n")
         updated_checks+=1
 if updated_checks < 50:
     raise SystemExit(f"Expected at least 50 pinned regression assertions to be version-bumped; found {updated_checks}")

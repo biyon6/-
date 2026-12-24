@@ -672,3 +672,14 @@ EXEファイル名、Tauri `productName`、Tauri `identifier = jp.promptstudio`�
 詳細：https://github.com/biyon6/souko/blob/main/LotPrompt/DATA-DIRECTORY-MIGRATION-DESIGN-2026-12-25.md
 
 **設計記録のみ。コード・実行ファイル・ユーザーデータ・ビルドは未変更。**
+
+
+## 15. 対応方針の明確化：prompt-studio.exeの表示は放置せず独立して解決
+
+ユーザーは、データ読み込み不全の危険がある変更は慎重に行う一方、LotPromptがTask Managerで `prompt-studio.exe` と表示される問題を放置したくないと明示した。よって「リスクがありそうなので延期／放置」とは扱わず、まず表示名の根本原因を特定し、EXE名だけの変更で修正可能かを検査する。
+
+データ保存先、Tauri identifier、WebView2プロファイル、localStorageキーは同時変更しない。NSIS更新、旧EXE残存、ショートカット、シングルインスタンス、既存データの読み込みをテストし、Windows実機のTask Manager「詳細」で確認する。安全に分離できない場合も、保留理由と具体的な次の調査手順を記録する。
+
+詳細：https://github.com/biyon6/souko/blob/main/LotPrompt/DATA-DIRECTORY-MIGRATION-DESIGN-2026-12-25.md
+
+**未実装。設計方針と優先度のみ記録。**

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Build trigger: collect exact Windows startup stage before accepting the legacy migration path.
 from pathlib import Path
 import sys
 

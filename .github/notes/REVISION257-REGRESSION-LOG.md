@@ -1,6 +1,6 @@
-# LotPrompt handoff / regression log — current through v0.3.237 Revision270
+# LotPrompt handoff / regression log — current through v0.3.238 Revision271
 
-> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.237.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.237.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
+> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.238.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.237.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
 
 ## Scope
 Fix only the 保管庫 top-right 一括登録 background so it matches the adjacent 一括追加 button. Keep the click action, button sizing/position, text and border feedback, the adjacent 一括追加 and 前面固定 controls, editor-open behavior, startup pane title, and existing save/restore/selection/tab behavior unchanged.
@@ -389,3 +389,28 @@ The first successful upload confirmed that the release asset name existed and re
 - Size: 54,074,702 bytes
 - SHA-256: `afbbe4b45a6e263ac8a073d08403e3c63e756e5a6dc3d3b7bf5bc95ba9c4855a`
 - 手動Windows GUI確認は未実施。対象PC上でIME変換、全一致ハイライト、検索入力のドラッグ選択、閉じるボタン、Mini境界リサイズとピン切替を実操作で確認すること。自動検証を手動GUI確認済みと扱わない。
+
+
+## Revision271 — Miniボタン追従／タイトルバー検索／保管庫モード切替スクロール保持（v0.3.238、2026-12-24）
+
+### 症状と原因
+- Miniの4主操作ボタンが37px固定のため、ウィンドウだけ拡大してもクリック領域が大きくならない。
+- 検索パネルが入力欄の本文レイアウト内に置かれて表示高さを削り、対象／件数表示の追加行も不要な領域を使っていた。
+- 保管庫モード変更でDOMを組み直す際に発生する一時的な先頭スクロールイベントが、復元前のスクロールスナップショットを上書きしていた。
+
+### 修正内容
+- Miniの主操作ボタンを可変4列にしてウィンドウ拡大時にボタンと内部表示も拡大。最大寸法を設け、既存のMiniピン／リサイズ機能は維持。
+- 検索バーをタイトルバー内のウィンドウ表示部と内容スロット切替の間に移動し、検索入力は no-drag／テキスト選択可に設定。対象／件数の追加行と不要CSSを削除。全一致ハイライト、現在一致、IME動作、前後検索は維持。
+- モード変更からスクロール復元完了まで `paneScrollRestoring` ガードを使用。一時的な `scrollTop=0` を保存せず、行アンカーを復元してから復元後の状態を保存する。新規の永続状態や重いキャッシュは追加しない。
+
+### 回帰防止・失敗履歴
+- `check:revision271-titlebar-search-responsive-mini` と `check:revision271-library-mode-scroll-guard` を新設。
+- Version依存のテスト文字列だけ更新し、過去の回帰チェックは削除せず維持。
+- ローカル74/74 PASS、source redundancy/dead-code audit PASS、CIの全74回帰テスト／Svelte/Vite build PASS。
+- Rust unit tests／Windows NSIS／公開EXE read-back検証はCI実行中。未完了工程の成果を完成扱いにしない。
+
+### 最終検証・公開
+- CI: https://github.com/biyon6/-/actions/runs/51495335140
+- Release: v0.3.238 公開・照合完了後に記入
+- EXE size / SHA-256: 公開EXEを読み戻して照合後に記入
+- 手動Windows GUI受け入れ試験は未実施。実機でMiniのボタン追従、検索欄のテキスト選択・IME、モード切替後の位置保持を確認する。

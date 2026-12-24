@@ -1,6 +1,6 @@
-# LotPrompt handoff / regression log — current through v0.3.236 Revision269
+# LotPrompt handoff / regression log — current through v0.3.237 Revision270
 
-> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.236.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.234.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
+> **現行機能の基準仕様:** [LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.237.md](https://github.com/biyon6/-/blob/main/.github/notes/LOT-PROMPT-CURRENT-FUNCTIONAL-BASELINE-v0.3.237.md) を先に確認すること。Revision260で確定した保管庫ツールバーの通常時／ホバー時配色、ウィンドウと内容スロットの分離、保存・復旧・Undo/Redoの境界、既存機能を壊さないための回帰チェックをまとめた現行基準である。
 
 ## Scope
 Fix only the 保管庫 top-right 一括登録 background so it matches the adjacent 一括追加 button. Keep the click action, button sizing/position, text and border feedback, the adjacent 一括追加 and 前面固定 controls, editor-open behavior, startup pane title, and existing save/restore/selection/tab behavior unchanged.
@@ -353,3 +353,39 @@ The first successful upload confirmed that the release asset name existed and re
 - サイズ: 54,069,640 bytes
 - SHA-256: a977f43d2788f00b00fc3ad6c0835ae058c06b6f3bf92fa04e27f11c9cd4cae0
 - 手動GUI受け入れ確認は未実施。自動検証だけで実際のWindows操作を済ませたとは扱わない。実機ではCtrl+F4で暗色パネルが表示されること、前／次とEscape、Mini pinを切り替えて前後関係が変わること、通常モードへ戻した際に以前のpin設定が保持されることを確認する。
+
+
+## Revision270 — 検索の従来動作復元／IME・検索位置・Miniタイトルバー修正（v0.3.237、2026-12-24）
+
+### 根本原因
+- Revision269の検索パネルでは、検索一致を選択中の1件として表示するのみで、ほかの入力位置にある同じ語を強調していなかった。ユーザー依頼は「検索のデザイン変更」であり、元の検索ハイライト／対象の見分け方を変えるべきではなかった。
+- 検索語入力イベントの途中で対象textareaへフォーカスを移してから検索欄へ戻していた。このフォーカス往復が日本語IMEの合成入力を分断し、「はい」から変換して「high」と入力すると「はhigh」になる問題を引き起こした。
+- 検索パネルをfixed配置したことでタイトルバーのドラッグ判定領域と被り、検索入力の範囲選択がウィンドウ移動へ吸われた。また入力欄・閉じるボタンのレイアウトが重なって操作を妨げた。
+- Miniタイトルバーは20px、ボタンは16pxで押しづらく、Miniウィンドウはネイティブ側で境界リサイズが有効になっていなかった。
+
+### 修正
+- `PromptField` の既存テキストオーバーレイ機構へ検索ハイライトを追加。表示中のPositive／Negative／Trigger／LoRA欄それぞれで全一致範囲を淡いライム色にし、現在一致を別スタイルで強調する。検索対象と欄別件数を検索パネル内に表示。
+- 検索パネルはPositiveのタブ／操作ボタン群の下へ移動。fixedの浮動パネルをやめて通常レイアウトに置き、タイトルバーのドラッグ領域とは重ならないようにした。入力欄と前後／閉じるボタンを別領域へ分離。
+- 検索語は入力欄に直接バインド。検索更新・前後移動ではプロンプトtextareaへフォーカスを奪わず、IME変換中は`isComposing` とキーコード229を尊重する。
+- Miniタイトルバーを20pxから30pxへ（1.5倍）、操作ボタンを16pxから24pxへ拡大。MiniのリサイズをWebViewとTauriネイティブ側の両方で有効化し、Mini最小高さを72pxにする。Miniのピン切替は既存どおり通常ウィンドウの保存済み前面表示設定と分離。
+- `findPromptRanges` は正規表現メタ文字をエスケープし、大文字小文字を無視して文字列一致位置を返す。範囲配列は検索パネルが開いている間の表示中入力欄だけに保持し、閉じる際に消去。本文の複製、localStorage/sessionStorage、永続キャッシュ、新しいグローバルkeydownリスナーは増やさない。スクロール位置計算の一時DOMミラーは生成後に必ず破棄する。
+
+### 回帰防止／失敗履歴
+- `check:revision270-search-behavior-ime-highlights-layout-mini-resize` は全一致ハイライト、現在一致、リテラル一致（`a.b`）、大小文字無視、IMEフォーカス不変、検索パネル配置、入力／閉じるボタンの分離、Miniタイトルバーとボタン寸法、リサイズ、クローズ時の状態クリアを検査する。
+- `check:revision270-memory-audit` は追加キャッシュ／永続ストレージ／二重keydownリスナーがないこと、検索終了時の一時状態の消去を検査する。
+- 初回ローカル検証では現行版数へ更新されていない古いテストがCargo.lockの旧バージョン表記を固定して失敗した。該当テストを削除せず、版数依存の期待値だけ現行版に追従させて全件を再実行した。
+- 回帰テストが通っていてもコンパイル失敗がある場合は公開しない。テストの弱体化／削除で済ませず、Svelte/Vite、Rust、NSIS、公開EXEの読み戻しハッシュ照合まで通してから配布する。
+
+### 最終検証結果
+- Revision203～270回帰チェック：72/72 PASS。
+- Source redundancy／dead-code audit：PASS。
+- Svelte/Vite production build：PASS。
+- Rust unit tests：PASS。
+- Windows NSIS installer build：PASS。
+- GitHub Releaseから取得した公開EXEのサイズとSHA-256はActions成果物から展開したEXEと一致。
+- CI: https://github.com/biyon6/-/actions/runs/51479741807
+- Release: https://github.com/biyon6/-/releases/tag/v0.3.237
+- Installer: `Lot.Prompt_0.3.237_x64-setup.exe`
+- Size: 54,074,702 bytes
+- SHA-256: `afbbe4b45a6e263ac8a073d08403e3c63e756e5a6dc3d3b7bf5bc95ba9c4855a`
+- 手動Windows GUI確認は未実施。対象PC上でIME変換、全一致ハイライト、検索入力のドラッグ選択、閉じるボタン、Mini境界リサイズとピン切替を実操作で確認すること。自動検証を手動GUI確認済みと扱わない。

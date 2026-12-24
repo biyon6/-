@@ -63,8 +63,13 @@ foreach ($relativePath in $scriptPaths) {
     $content = [System.IO.File]::ReadAllText($absolutePath)
     foreach ($line in [regex]::Split($content, "\r\n|\n|\r")) {
         if ($line -match '(?i)version|version-tag|Cargo\.(?:toml|lock)') {
-            foreach ($versionMatch in [regex]::Matches($line, '(?<!\d)\d+\.\d+\.\d+(?!\d)')) {
-                $version = $versionMatch.Value
+            $versionMatches = @(
+                [regex]::Matches($line, '(?<!\d)\d+\.\d+\.\d+(?!\d)') |
+                    ForEach-Object { $_.Value }
+                [regex]::Matches($line, '(?<!\d)\d+\\\.\d+\\\.\d+(?!\d)') |
+                    ForEach-Object { $_.Value.Replace('\\.', '.') }
+            )
+            foreach ($version in $versionMatches) {
                 if (-not $versionCounts.ContainsKey($version)) {
                     $versionCounts[$version] = 0
                 }
@@ -101,9 +106,13 @@ foreach ($relativePath in $scriptPaths) {
 
     for ($index = 0; $index -lt $lines.Length; $index++) {
         if ($lines[$index] -match '(?i)version|version-tag|Cargo\.(?:toml|lock)') {
-            $count = [regex]::Matches($lines[$index], [regex]::Escape($previousVersion)).Count
+            $plainCount = [regex]::Matches($lines[$index], [regex]::Escape($previousVersion)).Count
+            $escapedPreviousVersion = $previousVersion.Replace(".", "\\.")
+            $escapedTargetVersion = $targetVersion.Replace(".", "\\.")
+            $escapedCount = [regex]::Matches($lines[$index], [regex]::Escape($escapedPreviousVersion)).Count
+            $count = $plainCount + $escapedCount
             if ($count -gt 0) {
-                $lines[$index] = $lines[$index].Replace($previousVersion, $targetVersion)
+                $lines[$index] = $lines[$index].Replace($previousVersion, $targetVersion).Replace($escapedPreviousVersion, $escapedTargetVersion)
                 $replacedReferences += $count
                 $fileChanged = $true
             }
@@ -128,8 +137,9 @@ if ($replacedReferences -ne $staleReferenceCount -or $changedFiles -eq 0) {
 foreach ($relativePath in $scriptPaths) {
     $absolutePath = Join-Path $SourcePath $relativePath
     foreach ($line in [regex]::Split([System.IO.File]::ReadAllText($absolutePath), "\r\n|\n|\r")) {
+        $escapedPreviousVersion = $previousVersion.Replace(".", "\\.")
         if ($line -match '(?i)version|version-tag|Cargo\.(?:toml|lock)' -and
-            $line.Contains($previousVersion)) {
+            ($line.Contains($previousVersion) -or $line.Contains($escapedPreviousVersion))) {
             throw "Stale regression version contract remains in $relativePath."
         }
     }

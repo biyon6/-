@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import base64
-import gzip
+import lzma
 import hashlib
 import json
 import subprocess
@@ -10,9 +10,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-EXPECTED_PAYLOAD_SHA256 = "696bbebf363a8fedd79052ff46d842d77ab24951bc00749d196d8c70c7fda353"
+EXPECTED_PAYLOAD_SHA256 = "0f2ee3fdd7e2eb03d8c6662db61a8d9f9a45b44a4b9054a4f47828cbd6a263e4"
 EXPECTED_PATCH_SHA256 = "2837b04f6c9f9633e23243d731f53743297b929db83aab5e510909376ca2cd0e"
-EXPECTED_CHUNKS = [f"{index:02d}.b64" for index in range(7)]
+EXPECTED_CHUNKS = [f"{index:02d}.b64" for index in range(6)]
 
 
 def fail(message: str) -> None:
@@ -37,7 +37,7 @@ def main() -> None:
         fail(f"payload SHA-256 mismatch: {payload_hash}")
 
     try:
-        patch = gzip.decompress(base64.b64decode(payload, validate=True))
+        patch = lzma.decompress(base64.b64decode(payload, validate=True))
     except Exception as error:
         fail(f"payload decode failed: {error}")
     patch_hash = hashlib.sha256(patch).hexdigest()

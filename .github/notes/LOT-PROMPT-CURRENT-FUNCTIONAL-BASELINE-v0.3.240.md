@@ -661,3 +661,14 @@ Tauriの `appDirectoriesOverride` を実行時に構築前設定する方法も�
 詳細：https://github.com/biyon6/souko/blob/main/LotPrompt/DATA-DIRECTORY-MIGRATION-DESIGN-2026-12-25.md
 
 **状態：設計記録のみ。アプリコード、ユーザーデータ、ビルド、リリースは未変更。**
+
+
+## 14. 未実装設計案：Windowsプロセス名／EXE名のLotPrompt統一
+
+2026-12-25のユーザー報告によると、タスクマネージャーではLotPromptが `prompt-studio.exe` と表示される。バンドル実行ファイル名を `LotPrompt.exe` 等へ統一する可能性を調査し、製品名・プロセス名の不整合を解消する案を記録した。
+
+EXEファイル名、Tauri `productName`、Tauri `identifier = jp.promptstudio`、Rust crate名、内部識別子は別管理する。EXE名変更にidentifierの変更を混ぜず、NSISで旧EXEの併存／削除、ショートカット、更新、起動動作、シングルインスタンスを検証する。Windows実機でTask Managerのプロセス名を手動確認する。ユーザーデータ移行先 `%LOCALAPPDATA%\\LotPrompt_userdata` とは別の変更軸として扱う。
+
+詳細：https://github.com/biyon6/souko/blob/main/LotPrompt/DATA-DIRECTORY-MIGRATION-DESIGN-2026-12-25.md
+
+**設計記録のみ。コード・実行ファイル・ユーザーデータ・ビルドは未変更。**

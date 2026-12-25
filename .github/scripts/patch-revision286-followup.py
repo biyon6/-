@@ -386,7 +386,8 @@ replacements = [
     ("assert.ok(handler.indexOf('positivePromptTabSets=Array.from({length:9}')<restoreAt,", "assert.ok(handler.indexOf('positivePromptTabSets=cacheOnlySelectedTabSet(loadedPositiveSets,activePositivePromptTabSet)')<restoreAt,", 1),
     ("assert.ok(handler.indexOf('negativePromptTabSets=Array.from({length:9}')<restoreAt,", "assert.ok(handler.indexOf('negativePromptTabSets=cacheOnlySelectedTabSet(loadedNegativeSets,activeNegativePromptTabSet)')<restoreAt,", 1),
     ("assert.ok(editor.includes('positivePromptTabSets[activePositivePromptTabSet-1]=cloneEditorTabsSetting(snapshot)'));", "assert.ok(editor.includes('savedPositiveSets[activePositivePromptTabSet-1]=cloneEditorTabsSetting(snapshot)'));", 1),
-    ("assert.ok(editor.includes('negativePromptTabSets[activeNegativePromptTabSet-1]=cloneEditorTabsSetting(snapshot)'));", "assert.ok(editor.includes('savedNegativeSets[activeNegativePromptTabSet-1]=cloneEditorTabsSetting(snapshot)'));", 1)
+    ("assert.ok(editor.includes('negativePromptTabSets[activeNegativePromptTabSet-1]=cloneEditorTabsSetting(snapshot)'));", "assert.ok(editor.includes('savedNegativeSets[activeNegativePromptTabSet-1]=cloneEditorTabsSetting(snapshot)'));", 1),
+    ("  'negativePromptTabSets=Array.from({length:9}',", "  'negativePromptTabSets=cacheOnlySelectedTabSet(loadedNegativeSets,activeNegativePromptTabSet)',", 1)
 ]
 edit(path, replacements)
 
@@ -404,3 +405,35 @@ if "function cacheOnlySelectedTabSet(value:unknown,selectedNumber:number)" not i
     s = s.replace(marker, marker + "\nassert.ok(editor.includes('function cacheOnlySelectedTabSet(value:unknown,selectedNumber:number)'), 'inactive sets are loaded from durable JSON on demand');", 1)
 write(path, s)
 print("Revision286 follow-up: R243/R244 tests now verify durable all-set preservation and active-only runtime caching.")
+
+
+# Remove stale wording from the normal-draft close path. Completed autosave no longer exists;
+# keep the same wait/flush safety for regular drafts and never weaken the close guard.
+path = "src/lib/Editor.svelte"
+s = read(path)
+old_message = "if(!saved)notify('完成品の自動保存を完了できませんでした。追加入力ウィンドウのローカル下書きは保存済みです。');"
+new_message = "if(!saved)notify('追加入力ウィンドウの下書き保存の完了を確認できませんでした。ローカル下書きは保存済みです。');"
+if old_message in s:
+    if s.count(old_message) != 1: raise SystemExit("Revision286: stale completed-autosave notification appeared more than once")
+    s = s.replace(old_message, new_message, 1)
+elif new_message not in s:
+    raise SystemExit("Revision286: expected regular-draft close notification anchor was not found")
+old_comment = "      // Closing always flushes the debounced local draft write and any completed-record\n      // autosave. Individual close"
+new_comment = "      // Closing always flushes the debounced local draft write and waits for regular\n      // in-flight draft persistence. Individual close"
+if old_comment in s:
+    if s.count(old_comment) != 1: raise SystemExit("Revision286: stale completed-autosave comment appeared more than once")
+    s = s.replace(old_comment, new_comment, 1)
+elif new_comment not in s:
+    raise SystemExit("Revision286: expected close-comment anchor was not found")
+write(path, s)
+
+# Guard against reintroducing completed autosave terminology in the remaining normal-draft path.
+path = "scripts/check-revision286-completed-removal.mjs"
+s = read(path)
+msg_assert = "assert.ok(!editor.includes('完成品の自動保存'), 'normal draft close path must not reference removed completed autosave');"
+if msg_assert not in s:
+    marker = "console.log('Revision286 completed-runtime removal, event-driven sync, legacy-data retention, and draft-exit-flush contract passed.');"
+    if s.count(marker) != 1: raise SystemExit("Revision286: completion audit test output anchor missing")
+    s = s.replace(marker, msg_assert + "\n" + marker, 1)
+write(path, s)
+print("Revision286 follow-up: align active-set cache regression contract and remove stale completed-autosave wording.")

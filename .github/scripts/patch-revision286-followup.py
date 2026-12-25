@@ -374,3 +374,33 @@ extra = """
 if "## Rust compile correction discovered after the frontend passed" not in s: s += extra
 write(path, s)
 print("Revision286 follow-up: restored ordinary draft-load IPC and exhaustive bulk-import match.")
+
+
+# Update earlier regression contracts that previously required all nine tab sets in the
+# long-lived runtime arrays. The new contract keeps complete arrays in durable JSON and caches
+# only the selected set in memory; this is a design change, not a reduction in backup coverage.
+path = "scripts/check-revision243-backup-tabset-authority.mjs"
+s = read(path)
+replacements = [
+    ("  'positivePromptTabSets=Array.from({length:9}',", "  'const loadedPositiveSets=normalizeStoredPromptTabSets(storedPositiveSets)',\n  'const loadedNegativeSets=normalizeStoredPromptTabSets(storedNegativeSets)',\n  'positivePromptTabSets=cacheOnlySelectedTabSet(loadedPositiveSets,activePositivePromptTabSet)',\n  'negativePromptTabSets=cacheOnlySelectedTabSet(loadedNegativeSets,activeNegativePromptTabSet)',", 1),
+    ("assert.ok(handler.indexOf('positivePromptTabSets=Array.from({length:9}')<restoreAt,", "assert.ok(handler.indexOf('positivePromptTabSets=cacheOnlySelectedTabSet(loadedPositiveSets,activePositivePromptTabSet)')<restoreAt,", 1),
+    ("assert.ok(handler.indexOf('negativePromptTabSets=Array.from({length:9}')<restoreAt,", "assert.ok(handler.indexOf('negativePromptTabSets=cacheOnlySelectedTabSet(loadedNegativeSets,activeNegativePromptTabSet)')<restoreAt,", 1),
+    ("assert.ok(editor.includes('positivePromptTabSets[activePositivePromptTabSet-1]=cloneEditorTabsSetting(snapshot)'));", "assert.ok(editor.includes('savedPositiveSets[activePositivePromptTabSet-1]=cloneEditorTabsSetting(snapshot)'));", 1),
+    ("assert.ok(editor.includes('negativePromptTabSets[activeNegativePromptTabSet-1]=cloneEditorTabsSetting(snapshot)'));", "assert.ok(editor.includes('savedNegativeSets[activeNegativePromptTabSet-1]=cloneEditorTabsSetting(snapshot)'));", 1)
+]
+edit(path, replacements)
+
+path = "scripts/check-revision244-durable-editor-state.mjs"
+s = read(path)
+old = "assert.ok(editor.includes('const durablePrivateEditorStateOverrides=new Map<string,PrivateEditorState>()'));"
+new = "assert.ok(editor.includes('const durablePrivateEditorStateOverrides=new Map<string,string>()'), 'serialized fallback avoids a second full private-state object graph');"
+if old in s:
+    s = s.replace(old, new, 1)
+elif new not in s:
+    raise SystemExit("Revision286 cache follow-up: Revision244 durable override assertion anchor missing")
+if "function cacheOnlySelectedTabSet(value:unknown,selectedNumber:number)" not in s:
+    marker = "assert.ok(editor.includes('function primePrivateEditorStateFromSerialized('));"
+    if s.count(marker) != 1: raise SystemExit("Revision286 cache follow-up: Revision244 cache assertion anchor missing")
+    s = s.replace(marker, marker + "\nassert.ok(editor.includes('function cacheOnlySelectedTabSet(value:unknown,selectedNumber:number)'), 'inactive sets are loaded from durable JSON on demand');", 1)
+write(path, s)
+print("Revision286 follow-up: R243/R244 tests now verify durable all-set preservation and active-only runtime caching.")

@@ -136,6 +136,63 @@ editor = replace_once(editor, old_handler, new_handler,
                       "Restrict native context-menu suppression to direct blank-surface hits")
 write(root, editor_path, editor)
 
+# Update the inherited source-contract checks to the new precise event scope. These tests
+# previously required a direct event.currentTarget.matches(...) expression and did not assert
+# that descendant events return before preventDefault(). Keep all checks and custom-menu
+# wiring assertions; change only assertions that encoded the previous handler implementation.
+path273 = "scripts/check-revision273-tab-blank-context-menu.mjs"
+test273 = read(root, path273)
+test273 = replace_once(test273,
+    '''assert.ok(editor.includes("if(target?.closest('.prompt-tab,button,input,textarea,select,[role=\"button\"],[contenteditable=\"true\"]'))return;"));''',
+    '''assert.ok(editor.includes("if(target&&target!==current)return;"));
+assert.ok(editor.includes("if(target?.closest('.prompt-tab,button,input,textarea,select,[role=\"button\"],[contenteditable=\"true\"]'))return;"));''',
+    "Revision273 test asserts descendant events return before suppression")
+test273 = replace_once(test273,
+    '''assert.ok(editor.includes("event.currentTarget.matches('.prompt-tab-strip,.field-heading.prompt-field-heading,.field-heading.trigger-heading')"));''',
+    '''assert.ok(editor.includes("current.matches('.prompt-tab-strip,.field-heading.prompt-field-heading,.field-heading.trigger-heading')"));''',
+    "Revision273 test follows the normalized currentTarget local")
+write(root, path273, test273)
+
+path274 = "scripts/check-revision274-input-tab-blank-context-menu.mjs"
+test274 = read(root, path274)
+test274 = replace_once(test274,
+    String.raw`assert.match(editor, /if\(target\?\.closest\('\.prompt-tab,button,input,textarea,select,\[role="button"\],\[contenteditable="true"\]'\)\)return;/);`,
+    String.raw`assert.match(editor, /if\(target&&target!==current\)return;/);
+assert.match(editor, /if\(target\?\.closest\('\.prompt-tab,button,input,textarea,select,\[role="button"\],\[contenteditable="true"\]'\)\)return;/);`,
+    "Revision274 test requires strict blank-hit guard and preserves child controls")
+test274 = replace_once(test274,
+    String.raw`assert.match(editor, /event\.currentTarget\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);`,
+    String.raw`assert.match(editor, /current\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);`,
+    "Revision274 test follows currentTarget local")
+write(root, path274, test274)
+
+path277 = "scripts/check-revision277-context-menu.mjs"
+test277 = read(root, path277)
+test277 = replace_once(test277,
+    String.raw`assert.match(fn,/event\.currentTarget\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);`,
+    String.raw`assert.match(fn,/current\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);
+assert.match(fn,/if\(target&&target!==current\)return/);`,
+    "Revision277 check follows precise direct-hit scope")
+write(root, path277, test277)
+
+path281 = "scripts/check-revision281-editor-tab-blank-context-menu.mjs"
+test281 = read(root, path281)
+test281 = replace_once(test281,
+    String.raw`assert.match(editor, /event\.currentTarget\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);`,
+    String.raw`assert.match(editor, /current\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);
+assert.match(editor, /if\(target&&target!==current\)return/);`,
+    "Revision281 Editor check follows precise direct-hit scope")
+write(root, path281, test281)
+
+path281Storage = "scripts/check-revision281-storage-locked-webview-cache.mjs"
+test281Storage = read(root, path281Storage)
+test281Storage = replace_once(test281Storage,
+    String.raw`assert.match(editor, /event\.currentTarget\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);`,
+    String.raw`assert.match(editor, /current\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);
+assert.match(editor, /if\(target&&target!==current\)return/);`,
+    "Revision281 storage check follows Editor direct-hit scope")
+write(root, path281Storage, test281Storage)
+
 # Add a regression check for the precise bug and the retained data-safety rules.
 new_test = r'''import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

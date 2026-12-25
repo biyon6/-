@@ -231,8 +231,9 @@ write(path, s)
 # and the preceding R286 note. Dependency lock entries are never mass-replaced.
 for p in (root / "scripts").glob("check-revision*.mjs"):
     text = p.read_text(encoding="utf-8")
-    if "0.3.250" in text:
-        p.write_text(text.replace("0.3.250", "0.3.251"), encoding="utf-8", newline="")
+    updated = text.replace("0.3.250", "0.3.251").replace(r"0\.3\.250", r"0\.3\.251")
+    if updated != text:
+        p.write_text(updated, encoding="utf-8", newline="")
 for rel in ["src/lib/Editor.svelte", "src/lib/Library.svelte", "docs/REVISION286_COMPLETED_REMOVAL.md", "SOURCE-PATCH-MANIFEST.txt"]:
     p = root / rel
     if p.exists():

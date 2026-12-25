@@ -207,8 +207,8 @@ for rel, pairs in replacements.items():
 # Cargo.lock contains many third-party package versions; change only the LotPrompt package stanza.
 path = "src-tauri/Cargo.lock"
 s = read(path)
-old_stanza = 'name = "lot-prompt"\nversion = "0.3.250"'
-new_stanza = 'name = "lot-prompt"\nversion = "0.3.251"'
+old_stanza = 'name = "prompt-studio"\nversion = "0.3.250"'
+new_stanza = 'name = "prompt-studio"\nversion = "0.3.251"'
 if old_stanza in s:
     if s.count(old_stanza) != 1:
         raise SystemExit("Revision287: unexpected duplicate LotPrompt package stanzas in Cargo.lock")

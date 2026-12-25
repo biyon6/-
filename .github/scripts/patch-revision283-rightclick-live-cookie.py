@@ -149,32 +149,32 @@ write(root, path273, test273)
 path274 = "scripts/check-revision274-input-tab-blank-context-menu.mjs"
 test274 = read(root, path274)
 test274 = replace_once(test274,
-    r'''assert.match(editor, /event\\.currentTarget\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);''',
-    r'''assert.match(editor, /current\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);''',
+    r'''assert.match(editor, /event\.currentTarget\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);''',
+    r'''assert.match(editor, /current\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);''',
     "Revision274 check follows currentTarget local")
 write(root, path274, test274)
 
 path277 = "scripts/check-revision277-context-menu.mjs"
 test277 = read(root, path277)
 test277 = replace_once(test277,
-    r'''assert.match(fn,/event\\.currentTarget\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);''',
-    r'''assert.match(fn,/current\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);''',
+    r'''assert.match(fn,/event\.currentTarget\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);''',
+    r'''assert.match(fn,/current\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);''',
     "Revision277 check follows currentTarget local")
 write(root, path277, test277)
 
 path281 = "scripts/check-revision281-editor-tab-blank-context-menu.mjs"
 test281 = read(root, path281)
 test281 = replace_once(test281,
-    r'''assert.match(editor, /event\\.currentTarget\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);''',
-    r'''assert.match(editor, /current\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);''',
+    r'''assert.match(editor, /event\.currentTarget\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);''',
+    r'''assert.match(editor, /current\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);''',
     "Revision281 Editor check follows currentTarget local")
 write(root, path281, test281)
 
 path281Storage = "scripts/check-revision281-storage-locked-webview-cache.mjs"
 test281Storage = read(root, path281Storage)
 test281Storage = replace_once(test281Storage,
-    r'''assert.match(editor, /event\\.currentTarget\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);''',
-    r'''assert.match(editor, /current\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);''',
+    r'''assert.match(editor, /event\.currentTarget\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);''',
+    r'''assert.match(editor, /current\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);''',
     "Revision281 storage check follows currentTarget local")
 write(root, path281Storage, test281Storage)
 

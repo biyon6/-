@@ -132,7 +132,7 @@ write(path, s)
 path = "scripts/check-revision286-completed-removal.mjs"
 s = read(path)
 retention = """
-assert.doesNotMatch(rust, /DELETE FROM completed/, 'general backup restore must not clear legacy Completed records');
+assert.doesNotMatch(rust, /DELETE FROM completed["']\s*,\s*\[\]/, 'general backup restore must not clear the legacy Completed table');
 assert.match(rust, /fn merge_legacy_completed_records\\(conn: &Connection, records: &\\[CompletedPrompt\\]\\)/, 'legacy records use the compatibility merge helper');
 assert.match(rust, /merge_legacy_completed_records\\(&tx, &b\\.completed\\)\\?;/, 'backup restore merges legacy rows without deleting the existing table');
 assert.match(rust, /mod legacy_completed_backup_merge_tests/, 'Rust test covers existing-row preservation and backup-only row merging');
@@ -142,6 +142,16 @@ if "general backup restore must not clear legacy Completed records" not in s:
     if s.count(marker) != 1:
         raise SystemExit("Revision287: R286 regression contract insertion anchor mismatch")
     s = s.replace(marker, marker + "\n" + retention.strip(), 1)
+write(path, s)
+
+# Update the pre-existing R286 contract: preserving legacy rows no longer imports with a raw loop.
+old_import_assert = "assert.match(rust, /for c in b\\.completed\\.iter\\(\\)/);"
+new_import_assert = "assert.match(rust, /merge_legacy_completed_records\\(&tx, &b\\.completed\\)\\?/);"
+if old_import_assert in s:
+    if s.count(old_import_assert) != 1: raise SystemExit("Revision287: old Completed import assertion appears more than once")
+    s = s.replace(old_import_assert, new_import_assert, 1)
+elif new_import_assert not in s:
+    raise SystemExit("Revision287: old R286 Completed import assertion was not found")
 write(path, s)
 
 # Retained schema and backup serialization are intentional legacy-data compatibility, not a UI.

@@ -23,7 +23,7 @@ _root_package = _lock.get("packages", {}).get("")
 if not isinstance(_root_package, dict) or _root_package.get("version") != "0.3.251":
     raise SystemExit("Revision288: package-lock root package version mismatch")
 _root_package["version"] = "0.3.252"
-_lock_path.write_text(_json.dumps(_lock, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8", newline="")
+_lock_path.write_text(_json.dumps(_lock, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="")
 
 _library_path = _root / "src/lib/Library.svelte"
 _library = _library_path.read_text(encoding="utf-8")
@@ -34,7 +34,9 @@ _library_path.write_text(_library.replace(_old_tag, _old_tag.replace("0.3.251", 
 
 _check_path = _root / "scripts/check-revision288-input-tab-layout.mjs"
 _check = _check_path.read_text(encoding="utf-8")
-_old_anchor = "const editor = fs.readFileSync('src/lib/Editor.svelte', 'utf8');\\n\\nassert.doesNotMatch(css,"
+_old_anchor = """const editor = fs.readFileSync('src/lib/Editor.svelte', 'utf8');
+
+assert.doesNotMatch(css,"""
 _new_anchor = """const editor = fs.readFileSync('src/lib/Editor.svelte', 'utf8');
 const library = fs.readFileSync('src/lib/Library.svelte', 'utf8');
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));

@@ -125,9 +125,8 @@ new_handler = '''  function suppressNativeEditorTabBlankContextMenu(event:MouseE
     const target=event.target instanceof Element?event.target:null;
     const current=event.currentTarget instanceof HTMLElement?event.currentTarget:null;
     if(!current||!current.matches('.prompt-tab-strip,.field-heading.prompt-field-heading,.field-heading.trigger-heading'))return;
-    // Preserve every descendant's context menu. Suppression is only for a genuine blank
-    // hit on the strip/heading itself, not for labels, controls, tabs or editable content.
-    if(target&&target!==current)return;
+    // The blank gap can hit a nested, non-interactive layout wrapper rather than the heading.
+    // Suppress that blank space too, while preserving tab, button and editable-text handlers.
     if(target?.closest('.prompt-tab,button,input,textarea,select,[role="button"],[contenteditable="true"]'))return;
     event.preventDefault();
     event.stopPropagation();
@@ -136,61 +135,47 @@ editor = replace_once(editor, old_handler, new_handler,
                       "Restrict native context-menu suppression to direct blank-surface hits")
 write(root, editor_path, editor)
 
-# Update the inherited source-contract checks to the new precise event scope. These tests
-# previously required a direct event.currentTarget.matches(...) expression and did not assert
-# that descendant events return before preventDefault(). Keep all checks and custom-menu
-# wiring assertions; change only assertions that encoded the previous handler implementation.
+# Update inherited source-contract checks to the selector-based blank-gap guard.
+# Tab and text-edit context menus remain untouched; only the normalized currentTarget
+# expression changed, so migrate these expressions without weakening the behavior checks.
 path273 = "scripts/check-revision273-tab-blank-context-menu.mjs"
 test273 = read(root, path273)
 test273 = replace_once(test273,
-    '''assert.ok(editor.includes("if(target?.closest('.prompt-tab,button,input,textarea,select,[role=\"button\"],[contenteditable=\"true\"]'))return;"));''',
-    '''assert.ok(editor.includes("if(target&&target!==current)return;"));
-assert.ok(editor.includes("if(target?.closest('.prompt-tab,button,input,textarea,select,[role=\"button\"],[contenteditable=\"true\"]'))return;"));''',
-    "Revision273 test asserts descendant events return before suppression")
-test273 = replace_once(test273,
     '''assert.ok(editor.includes("event.currentTarget.matches('.prompt-tab-strip,.field-heading.prompt-field-heading,.field-heading.trigger-heading')"));''',
     '''assert.ok(editor.includes("current.matches('.prompt-tab-strip,.field-heading.prompt-field-heading,.field-heading.trigger-heading')"));''',
-    "Revision273 test follows the normalized currentTarget local")
+    "Revision273 check follows the normalized currentTarget local")
 write(root, path273, test273)
 
 path274 = "scripts/check-revision274-input-tab-blank-context-menu.mjs"
 test274 = read(root, path274)
 test274 = replace_once(test274,
-    String.raw`assert.match(editor, /if\(target\?\.closest\('\.prompt-tab,button,input,textarea,select,\[role="button"\],\[contenteditable="true"\]'\)\)return;/);`,
-    String.raw`assert.match(editor, /if\(target&&target!==current\)return;/);
-assert.match(editor, /if\(target\?\.closest\('\.prompt-tab,button,input,textarea,select,\[role="button"\],\[contenteditable="true"\]'\)\)return;/);`,
-    "Revision274 test requires strict blank-hit guard and preserves child controls")
-test274 = replace_once(test274,
-    String.raw`assert.match(editor, /event\.currentTarget\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);`,
-    String.raw`assert.match(editor, /current\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);`,
-    "Revision274 test follows currentTarget local")
+    String.raw`assert.match(editor, /event\\.currentTarget\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);`,
+    String.raw`assert.match(editor, /current\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);`,
+    "Revision274 check follows currentTarget local")
 write(root, path274, test274)
 
 path277 = "scripts/check-revision277-context-menu.mjs"
 test277 = read(root, path277)
 test277 = replace_once(test277,
-    String.raw`assert.match(fn,/event\.currentTarget\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);`,
-    String.raw`assert.match(fn,/current\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);
-assert.match(fn,/if\(target&&target!==current\)return/);`,
-    "Revision277 check follows precise direct-hit scope")
+    String.raw`assert.match(fn,/event\\.currentTarget\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);`,
+    String.raw`assert.match(fn,/current\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);`,
+    "Revision277 check follows currentTarget local")
 write(root, path277, test277)
 
 path281 = "scripts/check-revision281-editor-tab-blank-context-menu.mjs"
 test281 = read(root, path281)
 test281 = replace_once(test281,
-    String.raw`assert.match(editor, /event\.currentTarget\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);`,
-    String.raw`assert.match(editor, /current\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);
-assert.match(editor, /if\(target&&target!==current\)return/);`,
-    "Revision281 Editor check follows precise direct-hit scope")
+    String.raw`assert.match(editor, /event\\.currentTarget\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);`,
+    String.raw`assert.match(editor, /current\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);`,
+    "Revision281 Editor check follows currentTarget local")
 write(root, path281, test281)
 
 path281Storage = "scripts/check-revision281-storage-locked-webview-cache.mjs"
 test281Storage = read(root, path281Storage)
 test281Storage = replace_once(test281Storage,
-    String.raw`assert.match(editor, /event\.currentTarget\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);`,
-    String.raw`assert.match(editor, /current\.matches\('\.prompt-tab-strip,\.field-heading\.prompt-field-heading,\.field-heading\.trigger-heading'\)/);
-assert.match(editor, /if\(target&&target!==current\)return/);`,
-    "Revision281 storage check follows Editor direct-hit scope")
+    String.raw`assert.match(editor, /event\\.currentTarget\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);`,
+    String.raw`assert.match(editor, /current\\.matches\\('\\.prompt-tab-strip,\\.field-heading\\.prompt-field-heading,\\.field-heading\\.trigger-heading'\\)/);`,
+    "Revision281 storage check follows currentTarget local")
 write(root, path281Storage, test281Storage)
 
 # Add a regression check for the precise bug and the retained data-safety rules.
@@ -205,8 +190,8 @@ const handlerAt = editor.indexOf('function suppressNativeEditorTabBlankContextMe
 assert.notEqual(handlerAt, -1);
 const handler = editor.slice(handlerAt, editor.indexOf('\n  function openPromptTabContextMenu', handlerAt));
 assert.match(handler, /const current=event\.currentTarget instanceof HTMLElement\?event\.currentTarget:null/);
-assert.match(handler, /if\(target&&target!==current\)return/);
-assert.ok(handler.indexOf('if(target&&target!==current)return') < handler.indexOf('event.preventDefault()'));
+assert.match(handler, /if\(target\?\.closest\('\.prompt-tab,button,input,textarea,select,\[role="button"\],\[contenteditable="true"\]'\)\)return/);
+assert.ok(handler.indexOf("target?.closest('.prompt-tab,button,input,textarea,select") < handler.indexOf('event.preventDefault()'));
 assert.match(editor, /oncontextmenu=\{\(event\)=>openPromptTabContextMenu\('positive',tab\.id,event\)\}/);
 assert.match(editor, /oncontextmenu=\{\(event\)=>openPromptTabContextMenu\('negative',tab\.id,event\)\}/);
 assert.match(editor, /oncontextmenu=\{\(event\)=>openPromptTabContextMenu\('trigger',tab\.id,event\)\}/);
@@ -297,10 +282,10 @@ for relative in sorted(test_paths):
         if version_marker.search(line) and any(old in line for old in old_forms):
             fail(f"Stale v0.3.247 assertion remains in {relative}")
 
-write(root, "docs/REVISION283_CONTEXT_MENU_AND_LIVE_COOKIE_FIX.md", """# Revision283 — right-click regression and live WebView2 Cookies lock
+write(root, "docs/REVISION283_CONTEXT_MENU_AND_LIVE_COOKIE_FIX.md", """# Revision283 — right-click blank-gap handling and live WebView2 Cookies lock
 
-## Right-click regression
-Revision281 attached the native-menu suppressor to the full input-field heading. The previous handler returned only for known selectors but could still cancel context-menu events targeted at non-interactive descendants. Revision283 allows suppression only when hit testing lands directly on the blank heading/strip surface. Descendant tab context menus, tab-set title menus, text edit menus and prompt-field custom menus remain untouched.
+## Right-click scope
+The reported issue concerns the blank area around the input heading/control row, not the tab itself. That blank region can hit a nested non-interactive layout wrapper instead of the heading element. Revision283 suppresses the native menu for that blank space while returning early for tab elements, buttons, textareas, inputs, selects, role=button controls and editable content. Existing tab context menus, tab-set title actions, text-edit menus and prompt-field custom menus remain unchanged.
 
 ## Live Cookies comparison
 The current LotPrompt userdata contains its active WebView2 profile at EBWebView/Default/Network/Cookies. Revision283 recognizes full absolute paths, userdata-relative paths and profile-root-relative paths. It skips hashing only those exact current WebView Cookies database files when sharing locks are reported. Unknown locks still fail closed. The retained legacy WebView source continues through SHA-256 comparison with the migration manifest; current live Cookies is reported as in-use, not declared byte-verified.
@@ -315,7 +300,7 @@ write(root, "docs/REVISION283_TEST_RESULTS.md", """# Revision283 verification ga
 
 Required in the Windows release workflow:
 - 101 regression checks pass; no inherited check is removed or skipped.
-- Right-click on tab body opens the tab menu, textareas retain their custom context menus, and only a direct blank heading/strip hit suppresses the native menu.
+- Right-click on tab bodies retains its existing behavior, textareas keep their context menus, and blank non-interactive space in the heading/control row suppresses the native menu even when a nested layout wrapper receives the hit.
 - Current Cookies paths in full, userdata-relative and profile-root-relative forms are classified; current-side exclusive Cookies locks do not fail the scan.
 - Persistent Local Storage and IndexedDB remain hash-checked.
 - Legacy WebView Cookies are still hash-checked; any changed/missing old file or unknown locked file blocks deletion.

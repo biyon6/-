@@ -313,7 +313,7 @@ fn get_draft(state: State<'_, AppState>) -> Result<Draft, String> {
 
 """
 if not re.search(r"(?m)^fn get_draft\s*\(", s):
-    anchor = "#[tauri::command]\\nfn save_draft("
+    anchor = "#[tauri::command]\nfn save_draft("
     if s.count(anchor) != 1:
         raise SystemExit("Revision286 follow-up: expected one save_draft command insertion anchor")
     s = s.replace(anchor, draft_reader + anchor, 1)

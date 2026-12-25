@@ -57,8 +57,9 @@ name: Build and publish LotPrompt v0.3.250 (Revision250-286)
       - ".github/scripts/patch-revision281-storage-locked-webview-cache.py"
       - ".github/scripts/patch-revision282-live-cookie-settings-layout.py"
       - ".github/scripts/patch-revision283-rightclick-live-cookie.py"
-      - ".github/scripts/patch-revision284-285-storage-memory.py"
+      - ".github/scripts/patch-revision284-285-storage-memory.py .github/scripts/patch-revision286-followup.py"
       - ".github/scripts/revision286-payload-chunks/**"
+      - ".github/scripts/patch-revision286-followup.py"
       - ".github/scripts/revision284-285-patch.py.gz.b64"
       - ".github/scripts/revision280-payload-chunks/00.b64"
       - ".github/scripts/revision280-payload-chunks/01.b64"
@@ -365,6 +366,9 @@ jobs:
           python $scriptPath "$env:LOT_PROMPT_SOURCE"
           if ($LASTEXITCODE -ne 0) { throw "Revision286 completed-feature removal patch failed." }
 
+      - name: Apply Revision286 production-build follow-up corrections
+        run: python .github/scripts/patch-revision286-followup.py "$LOT_PROMPT_SOURCE"
+
       - name: Add fix notes and patch manifest
         shell: pwsh
         run: |
@@ -418,6 +422,7 @@ jobs:
           $hash283Loader = (Get-FileHash ".github/scripts/patch-revision283-rightclick-live-cookie.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash284285Loader = (Get-FileHash ".github/scripts/patch-revision284-285-storage-memory.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash284285Payload = (Get-FileHash ".github/scripts/revision284-285-patch.py.gz.b64" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $hash286Followup = (Get-FileHash ".github/scripts/patch-revision286-followup.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash277Chunks = @("00","01","02","03","04","05" | ForEach-Object { (Get-FileHash ".github/scripts/revision277-payload-chunks/$_.b64" -Algorithm SHA256).Hash.ToLowerInvariant() })
           $manifest = @(
             "LotPrompt source patch manifest",
@@ -476,6 +481,7 @@ jobs:
             "Revision283 scoped right-click suppression and live Cookie path hardening patch SHA-256: $hash283Loader",
             "Revision284-285 storage/memory patch loader SHA-256: $hash284285Loader",
             "Revision284-285 compressed source payload SHA-256: $hash284285Payload",
+            "Revision286 production-build follow-up patch SHA-256: $hash286Followup",
             "Post-patch validation first updates only active regression version assertions to the package/Tauri/Cargo version; it never removes or skips tests.",
             "The source ZIP is built from the validated complete app source.",
             "The dependent Windows job runs regression checks, frontend and Rust tests, then packages and verifies the installer."

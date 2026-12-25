@@ -1,4 +1,4 @@
-name: Build and publish LotPrompt v0.3.248 (Revision250-283)
+name: Build and publish LotPrompt v0.3.249 (Revision250-285)
 # Revision257 validation rerun: test now matches the multi-line CSS comment prefix.
 # Revision280: version-contract migration is integrated into the data-safe source patch.
 
@@ -57,6 +57,8 @@ name: Build and publish LotPrompt v0.3.248 (Revision250-283)
       - ".github/scripts/patch-revision281-storage-locked-webview-cache.py"
       - ".github/scripts/patch-revision282-live-cookie-settings-layout.py"
       - ".github/scripts/patch-revision283-rightclick-live-cookie.py"
+      - ".github/scripts/patch-revision284-285-storage-memory.py"
+      - ".github/scripts/revision284-285-patch.py.gz.b64"
       - ".github/scripts/revision280-payload-chunks/00.b64"
       - ".github/scripts/revision280-payload-chunks/01.b64"
       - ".github/scripts/revision280-payload-chunks/02.b64"
@@ -92,7 +94,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: lotprompt-build-release-v0.3.248
+  group: lotprompt-build-release-v0.3.249
   cancel-in-progress: false
 
 jobs:
@@ -158,7 +160,7 @@ jobs:
 
       - name: Check patch syntax
         run: |
-          python -m py_compile .github/scripts/patch-revision250-backup-restore-exit-snapshot.py .github/scripts/patch-revision251-manual-backup-merge.py .github/scripts/patch-revision252-trigger-tab-name-part-save.py .github/scripts/patch-revision253-neutral-aux-colors.py .github/scripts/patch-revision254-pane-hierarchy-startup.py .github/scripts/patch-revision255-library-cross-pane-drag-selection.py .github/scripts/patch-revision256-toolbar-hover-pane-title.py .github/scripts/patch-revision257-bulk-register-background.py .github/scripts/patch-revision258-toolbar-target-dead-code.py .github/scripts/patch-revision259-library-batch-import-button.py .github/scripts/patch-revision260-library-batch-import-background.py .github/scripts/patch-revision261-window-content-slot-routing.py .github/scripts/patch-revision262-titlebar-cursor-and-editor-reopen.py .github/scripts/patch-revision265-context-menu-and-symbol-color.py .github/scripts/patch-revision266-editor-context-menu-lora-text-color.py .github/scripts/patch-revision267-all-parts-bulk-replace-free-pane-group-resize.py .github/scripts/patch-revision268-pane-layout-undo-redo.py .github/scripts/patch-revision269-editor-find-mini-pin.py .github/scripts/patch-revision270-search-and-mini.py .github/scripts/patch-revision271-mini-layout-search-scroll.py .github/scripts/patch-revision272-mini-find-panes.py .github/scripts/patch-revision273-scroll-rescue-mini-pin.py .github/scripts/fix-revision273-type-and-a11y.py .github/scripts/patch-revision277-startup-pane-insert-context.py .github/scripts/patch-revision277-build-lifetime-guard.py .github/scripts/patch-revision277-startup-diagnostics.py .github/scripts/patch-revision277-heap-hash-buffers.py .github/scripts/patch-revision278-lora-pane-scroll-and-cleanup.py .github/scripts/patch-revision279-bulk-replace-insertion-target.py .github/scripts/patch-revision280-pane-layout.py .github/scripts/patch-revision281-storage-locked-webview-cache.py .github/scripts/patch-revision282-live-cookie-settings-layout.py .github/scripts/patch-revision283-rightclick-live-cookie.py
+          python -m py_compile .github/scripts/patch-revision250-backup-restore-exit-snapshot.py .github/scripts/patch-revision251-manual-backup-merge.py .github/scripts/patch-revision252-trigger-tab-name-part-save.py .github/scripts/patch-revision253-neutral-aux-colors.py .github/scripts/patch-revision254-pane-hierarchy-startup.py .github/scripts/patch-revision255-library-cross-pane-drag-selection.py .github/scripts/patch-revision256-toolbar-hover-pane-title.py .github/scripts/patch-revision257-bulk-register-background.py .github/scripts/patch-revision258-toolbar-target-dead-code.py .github/scripts/patch-revision259-library-batch-import-button.py .github/scripts/patch-revision260-library-batch-import-background.py .github/scripts/patch-revision261-window-content-slot-routing.py .github/scripts/patch-revision262-titlebar-cursor-and-editor-reopen.py .github/scripts/patch-revision265-context-menu-and-symbol-color.py .github/scripts/patch-revision266-editor-context-menu-lora-text-color.py .github/scripts/patch-revision267-all-parts-bulk-replace-free-pane-group-resize.py .github/scripts/patch-revision268-pane-layout-undo-redo.py .github/scripts/patch-revision269-editor-find-mini-pin.py .github/scripts/patch-revision270-search-and-mini.py .github/scripts/patch-revision271-mini-layout-search-scroll.py .github/scripts/patch-revision272-mini-find-panes.py .github/scripts/patch-revision273-scroll-rescue-mini-pin.py .github/scripts/fix-revision273-type-and-a11y.py .github/scripts/patch-revision277-startup-pane-insert-context.py .github/scripts/patch-revision277-build-lifetime-guard.py .github/scripts/patch-revision277-startup-diagnostics.py .github/scripts/patch-revision277-heap-hash-buffers.py .github/scripts/patch-revision278-lora-pane-scroll-and-cleanup.py .github/scripts/patch-revision279-bulk-replace-insertion-target.py .github/scripts/patch-revision280-pane-layout.py .github/scripts/patch-revision281-storage-locked-webview-cache.py .github/scripts/patch-revision282-live-cookie-settings-layout.py .github/scripts/patch-revision283-rightclick-live-cookie.py .github/scripts/patch-revision284-285-storage-memory.py
 
       - name: Apply Revision250
         run: |
@@ -328,6 +330,9 @@ jobs:
       - name: Apply Revision283 scoped right-click suppression and live Cookie path hardening
         run: python .github/scripts/patch-revision283-rightclick-live-cookie.py "$LOT_PROMPT_SOURCE"
 
+      - name: Apply Revision284-285 WebView migration integrity and bounded-memory fixes
+        run: python .github/scripts/patch-revision284-285-storage-memory.py "$LOT_PROMPT_SOURCE"
+
       - name: Add fix notes and patch manifest
         shell: pwsh
         run: |
@@ -379,10 +384,12 @@ jobs:
           $hash281Loader = (Get-FileHash ".github/scripts/patch-revision281-storage-locked-webview-cache.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash282Loader = (Get-FileHash ".github/scripts/patch-revision282-live-cookie-settings-layout.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash283Loader = (Get-FileHash ".github/scripts/patch-revision283-rightclick-live-cookie.py" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $hash284285Loader = (Get-FileHash ".github/scripts/patch-revision284-285-storage-memory.py" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $hash284285Payload = (Get-FileHash ".github/scripts/revision284-285-patch.py.gz.b64" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash277Chunks = @("00","01","02","03","04","05" | ForEach-Object { (Get-FileHash ".github/scripts/revision277-payload-chunks/$_.b64" -Algorithm SHA256).Hash.ToLowerInvariant() })
           $manifest = @(
             "LotPrompt source patch manifest",
-            "Target version: 0.3.248 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260 + Revision261 + Revision262 + Revision263 + Revision264 + Revision265 + Revision266 + Revision267 + Revision268 + Revision269 + Revision270 + Revision271 + Revision272 + Revision273 + Revision274 + Revision275 + Revision276 + Revision277 + Revision278 + Revision279 + Revision280 + Revision281 + Revision282)",
+            "Target version: 0.3.249 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260 + Revision261 + Revision262 + Revision263 + Revision264 + Revision265 + Revision266 + Revision267 + Revision268 + Revision269 + Revision270 + Revision271 + Revision272 + Revision273 + Revision274 + Revision275 + Revision276 + Revision277 + Revision278 + Revision279 + Revision280 + Revision281 + Revision282 + Revision283 + Revision284 + Revision285)",
             "Base: 0.3.217 (Revision249)",
             "Revision250 patch SHA-256: $hash250",
             "Revision251 patch SHA-256: $hash251",
@@ -431,10 +438,12 @@ jobs:
             "Revision279 BulkReplace active-input insertion priority patch SHA-256: $hash279Loader",
             "Revision280 pane layout and shared resize snap patch SHA-256: $hash280Loader",
             "Revision280 source payload SHA-256: $hash280Payload",
-            "Apply order: Revision250, inherited test-contract migration, Revision251, Revision252, Revision253, Revision254, Revision255, Revision256, Revision257, Revision258, Revision259, Revision260, Revision261, Revision262, Revision263, Revision264, Revision265, Revision266, Revision267, Revision268, Revision269, Revision270, Revision271, Revision272, Revision273, Revision273-type-a11y-fixup, Revision274-276-verified-patch, Revision277 startup and hash fixes, Revision278 LoRA and workspace scroll fixes, Revision279 BulkReplace active-input routing, Revision280 pane layout and shared resize snap, Revision281 cache comparison fixes, Revision282 live-Cookie handling and compact Settings layout, Revision283 scoped right-click suppression and live-Cookie path hardening.",
+            "Apply order: Revision250, inherited test-contract migration, Revision251, Revision252, Revision253, Revision254, Revision255, Revision256, Revision257, Revision258, Revision259, Revision260, Revision261, Revision262, Revision263, Revision264, Revision265, Revision266, Revision267, Revision268, Revision269, Revision270, Revision271, Revision272, Revision273, Revision273-type-a11y-fixup, Revision274-276-verified-patch, Revision277 startup and hash fixes, Revision278 LoRA and workspace scroll fixes, Revision279 BulkReplace active-input routing, Revision280 pane layout and shared resize snap, Revision281 cache comparison fixes, Revision282 live-Cookie handling and compact Settings layout, Revision283 scoped right-click suppression and live-Cookie path hardening, Revision284 storage integrity, and Revision285 bounded memory.",
             "Revision281 WebView locked-cache/Editor hit-area patch SHA-256: $hash281Loader",
             "Revision282 live Cookie comparison and compact Settings layout patch SHA-256: $hash282Loader",
             "Revision283 scoped right-click suppression and live Cookie path hardening patch SHA-256: $hash283Loader",
+            "Revision284-285 storage/memory patch loader SHA-256: $hash284285Loader",
+            "Revision284-285 compressed source payload SHA-256: $hash284285Payload",
             "Post-patch validation first updates only active regression version assertions to the package/Tauri/Cargo version; it never removes or skips tests.",
             "The source ZIP is built from the validated complete app source.",
             "The dependent Windows job runs regression checks, frontend and Rust tests, then packages and verifies the installer."
@@ -448,8 +457,8 @@ jobs:
           $source = $env:LOT_PROMPT_SOURCE
           $package = Get-Content (Join-Path $source "package.json") -Raw | ConvertFrom-Json
           $tauri = Get-Content (Join-Path $source "src-tauri/tauri.conf.json") -Raw | ConvertFrom-Json
-          if ($package.version -ne "0.3.248" -or $tauri.version -ne "0.3.248") { throw "Version mismatch after patches." }
-          foreach ($f in @("src/lib/Editor.svelte","src/lib/Library.svelte","src/lib/SettingsPanel.svelte","src-tauri/src/lib.rs","docs/REVISION274-276-DATA-PROTECTION-LOG.md","docs/REVISION277_DATA_PROTECTION_AUDIT.md","docs/REVISION277_TEST_RESULTS.md","docs/REVISION278_DATA_PROTECTION_AUDIT.md","docs/REVISION278_TEST_RESULTS.md","docs/REVISION279_BULK_REPLACE_INSERTION.md","docs/REVISION279_TEST_RESULTS.md","scripts/check-revision277-pane-geometry.mjs","scripts/check-revision277-insertion-priority.mjs","scripts/check-revision277-startup-lock.mjs","scripts/check-revision277-context-menu.mjs","scripts/check-revision278-lora-insertion-routing.mjs","scripts/check-revision278-pane-workspace-scroll.mjs","scripts/check-revision279-bulk-replace-insertion-target.mjs","scripts/check-revision280-pane-geometry-safety.mjs","docs/REVISION280_DATA_PROTECTION_AUDIT.md","docs/REVISION280_TEST_RESULTS.md","scripts/check-revision281-storage-locked-webview-cache.mjs","scripts/check-revision281-editor-tab-blank-context-menu.mjs","docs/REVISION281_STORAGE_COMPARISON_LOCKED_CACHE.md","docs/REVISION281_TEST_RESULTS.md","scripts/check-revision282-live-cookie-settings-layout.mjs","docs/REVISION282_LIVE_WEBVIEW_COOKIE_AND_SETTINGS_LAYOUT.md","docs/REVISION282_TEST_RESULTS.md","scripts/check-revision283-rightclick-live-cookie.mjs","docs/REVISION283_CONTEXT_MENU_AND_LIVE_COOKIE_FIX.md","docs/REVISION283_TEST_RESULTS.md","SOURCE-PATCH-MANIFEST.txt")) {
+          if ($package.version -ne "0.3.249" -or $tauri.version -ne "0.3.249") { throw "Version mismatch after patches." }
+          foreach ($f in @("src/lib/Editor.svelte","src/lib/Library.svelte","src/lib/SettingsPanel.svelte","src-tauri/src/lib.rs","docs/REVISION274-276-DATA-PROTECTION-LOG.md","docs/REVISION277_DATA_PROTECTION_AUDIT.md","docs/REVISION277_TEST_RESULTS.md","docs/REVISION278_DATA_PROTECTION_AUDIT.md","docs/REVISION278_TEST_RESULTS.md","docs/REVISION279_BULK_REPLACE_INSERTION.md","docs/REVISION279_TEST_RESULTS.md","scripts/check-revision277-pane-geometry.mjs","scripts/check-revision277-insertion-priority.mjs","scripts/check-revision277-startup-lock.mjs","scripts/check-revision277-context-menu.mjs","scripts/check-revision278-lora-insertion-routing.mjs","scripts/check-revision278-pane-workspace-scroll.mjs","scripts/check-revision279-bulk-replace-insertion-target.mjs","scripts/check-revision280-pane-geometry-safety.mjs","docs/REVISION280_DATA_PROTECTION_AUDIT.md","docs/REVISION280_TEST_RESULTS.md","scripts/check-revision281-storage-locked-webview-cache.mjs","scripts/check-revision281-editor-tab-blank-context-menu.mjs","docs/REVISION281_STORAGE_COMPARISON_LOCKED_CACHE.md","docs/REVISION281_TEST_RESULTS.md","scripts/check-revision282-live-cookie-settings-layout.mjs","docs/REVISION282_LIVE_WEBVIEW_COOKIE_AND_SETTINGS_LAYOUT.md","docs/REVISION282_TEST_RESULTS.md","scripts/check-revision283-rightclick-live-cookie.mjs","docs/REVISION283_CONTEXT_MENU_AND_LIVE_COOKIE_FIX.md","docs/REVISION283_TEST_RESULTS.md","scripts/check-revision284-storage-mutable-webview.mjs","scripts/check-revision285-bounded-pane-preload.mjs","scripts/check-revision285-memory-audit.mjs","docs/REVISION284_WEBVIEW_MIGRATION_INTEGRITY.md","docs/REVISION285_MEMORY_LIFECYCLE.md","docs/REVISION285_TEST_RESULTS.md","SOURCE-PATCH-MANIFEST.txt")) {
             if (-not (Test-Path (Join-Path $source $f) -PathType Leaf)) { throw "Missing final source file: $f" }
           }
 
@@ -458,7 +467,7 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $source = $env:LOT_PROMPT_SOURCE
-          $out = Join-Path $env:RUNNER_TEMP "LotPrompt-v0.3.248-Revision250-283-CompleteSource.zip"
+          $out = Join-Path $env:RUNNER_TEMP "LotPrompt-v0.3.249-Revision250-285-CompleteSource.zip"
           Compress-Archive -Path (Join-Path $source "*") -DestinationPath $out -CompressionLevel Optimal -Force
           $verify = Join-Path $env:RUNNER_TEMP "source-zip-readback"
           Expand-Archive -LiteralPath $out -DestinationPath $verify -Force
@@ -470,8 +479,8 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: LotPrompt-v0.3.248-Revision250-283-CompleteSource
-          path: ${{ runner.temp }}/LotPrompt-v0.3.248-Revision250-283-CompleteSource.zip
+          name: LotPrompt-v0.3.249-Revision250-285-CompleteSource
+          path: ${{ runner.temp }}/LotPrompt-v0.3.249-Revision250-285-CompleteSource.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -493,7 +502,7 @@ jobs:
       - name: Download patched complete source artifact
         uses: actions/download-artifact@v4
         with:
-          name: LotPrompt-v0.3.248-Revision250-283-CompleteSource
+          name: LotPrompt-v0.3.249-Revision250-285-CompleteSource
           path: ${{ runner.temp }}/source-artifact
 
       - name: Expand patched source
@@ -502,12 +511,12 @@ jobs:
           $ErrorActionPreference = "Stop"
           $archive = Get-ChildItem (Join-Path $env:RUNNER_TEMP "source-artifact") -Filter "*.zip" -File | Select-Object -First 1
           if (-not $archive) { throw "Patched complete-source ZIP artifact was not downloaded." }
-          $source = Join-Path $env:RUNNER_TEMP "lotprompt-v0.3.248-build-source"
+          $source = Join-Path $env:RUNNER_TEMP "lotprompt-v0.3.249-build-source"
           if (Test-Path $source) { Remove-Item $source -Recurse -Force }
           Expand-Archive -LiteralPath $archive.FullName -DestinationPath $source -Force
           $package = Get-Content (Join-Path $source "package.json") -Raw | ConvertFrom-Json
           $tauri = Get-Content (Join-Path $source "src-tauri/tauri.conf.json") -Raw | ConvertFrom-Json
-          if ($package.version -ne "0.3.248" -or $tauri.version -ne "0.3.248") { throw "Patched source version mismatch." }
+          if ($package.version -ne "0.3.249" -or $tauri.version -ne "0.3.249") { throw "Patched source version mismatch." }
           Add-Content $env:GITHUB_ENV "LOT_PROMPT_SOURCE=$source"
 
       - name: Install JavaScript dependencies
@@ -520,7 +529,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "npm ci failed with exit code $LASTEXITCODE" }
           } finally { Pop-Location }
 
-      - name: Run inherited Revision203-249 and new Revision250-283 regression checks
+      - name: Run inherited Revision203-249 and new Revision250-285 regression checks
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -528,9 +537,9 @@ jobs:
           try {
             $package = Get-Content "package.json" -Raw | ConvertFrom-Json
             $checks = @($package.scripts.PSObject.Properties.Name |
-              Where-Object { $_ -match '^check:revision(20[3-9]|2[1-4][0-9]|2[5-6][0-9]|26[7-9]|270|271|272|273|274|275|276|277|278|279|280|281|282|283)(?:-|$)' } |
+              Where-Object { $_ -match '^check:revision(20[3-9]|2[1-4][0-9]|2[5-6][0-9]|26[7-9]|27[0-9]|28[0-5])(?:-|$)' } |
               Sort-Object)
-            if ($checks.Count -ne 101) { throw "Expected exactly 101 Revision203-283 inherited and new checks; found $($checks.Count)." }
+            if ($checks.Count -ne 104) { throw "Expected exactly 104 Revision203-285 inherited and new checks; found $($checks.Count)." }
             if (-not ($checks -contains "check:revision250-backup-restore-exit-snapshot")) { throw "Revision250 restore/exit snapshot regression check is missing." }
             if (-not ($checks -contains "check:revision251-manual-backup-merge")) { throw "Revision251 full manual-save regression check is missing." }
             if (-not ($checks -contains "check:revision252-trigger-tab-name-part-save")) { throw "Revision252 tab-name/part-save regression check is missing." }
@@ -586,6 +595,9 @@ jobs:
             if (-not ($checks -contains "check:revision281-editor-tab-blank-context-menu")) { throw "Revision281 actual Editor blank-tab-gap context-menu regression check is missing." }
             if (-not ($checks -contains "check:revision282-live-cookie-settings-layout")) { throw "Revision282 live WebView Cookie and Settings layout regression check is missing." }
             if (-not ($checks -contains "check:revision283-rightclick-live-cookie")) { throw "Revision283 right-click/live-Cookie regression check is missing." }
+            if (-not ($checks -contains "check:revision284-storage-mutable-webview")) { throw "Revision284 WebView migration integrity regression check is missing." }
+            if (-not ($checks -contains "check:revision285-bounded-pane-preload")) { throw "Revision285 bounded preload regression check is missing." }
+            if (-not ($checks -contains "check:revision285-memory-audit")) { throw "Revision285 memory lifecycle/dead-code regression audit is missing." }
             $failures = @()
             foreach ($check in $checks) {
               Write-Host "RUN_REGRESSION_CHECK=$check"
@@ -648,13 +660,13 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $bundles = Join-Path $env:RUNNER_TEMP "lotprompt-target/release/bundle"
-          $exe = Get-ChildItem (Join-Path $bundles "nsis") -Filter "*0.3.248*x64-setup.exe" -File | Select-Object -First 1
+          $exe = Get-ChildItem (Join-Path $bundles "nsis") -Filter "*0.3.249*x64-setup.exe" -File | Select-Object -First 1
           if (-not $exe) {
             Get-ChildItem $bundles -Recurse -File -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName | ForEach-Object { Write-Host $_ }
-            throw "Expected v0.3.248 NSIS installer was not created."
+            throw "Expected v0.3.249 NSIS installer was not created."
           }
           if ($exe.Length -lt 1000000) { throw "Installer is unexpectedly small." }
-          $releaseExe = Join-Path $env:RUNNER_TEMP "Lot.Prompt_0.3.248_x64-setup.exe"
+          $releaseExe = Join-Path $env:RUNNER_TEMP "Lot.Prompt_0.3.249_x64-setup.exe"
           Copy-Item -LiteralPath $exe.FullName -Destination $releaseExe -Force
           $hash = (Get-FileHash -LiteralPath $releaseExe -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "INSTALLER_NAME=$(Split-Path $releaseExe -Leaf)"
@@ -777,8 +789,8 @@ jobs:
       - name: Preserve built EXE as an artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Lot.Prompt_0.3.248_x64-setup.exe
-          path: ${{ runner.temp }}/Lot.Prompt_0.3.248_x64-setup.exe
+          name: Lot.Prompt_0.3.249_x64-setup.exe
+          path: ${{ runner.temp }}/Lot.Prompt_0.3.249_x64-setup.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -788,10 +800,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = "Stop"
-          $tag = "v0.3.248"
+          $tag = "v0.3.249"
           $notes = Join-Path $env:RUNNER_TEMP "release-notes.md"
           @'
-          Lot Prompt v0.3.248 — data protection, storage migration and LotPrompt.exe
+          Lot Prompt v0.3.249 — data protection, storage migration and LotPrompt.exe
 
           - Fix bulk replacement when parts are selected from the "すべてのパーツ" hierarchy. Selected part IDs remain the authority; an absent category is allowed and a valid category is used only as the dialog anchor. Stale category IDs and unknown selected parts still fail closed.
           - In free pane layout, Ctrl/Meta-clicking a pane title selects/deselects it for group resizing. Group resize applies the same pointer delta independently to each selected pane's starting rectangle, preserves different initial widths/heights and the undragged opposite edge, and constrains each pane against its own neighboring blockers.
@@ -835,7 +847,9 @@ jobs:
           - For BulkReplace launched from the synthetic all-parts hierarchy, use explicit selected part IDs as the target authority even when there is no category ID. Keep category-wide mode category-bound, and abort on unknown part IDs or stale category references.
           - Keep the old PromptStudio and WebView data in place; verify seeded legacy SQLite/WebView migration, old-folder retention, stale-lock recovery and a second launch from the manifest-backed new data root on Windows CI.
           - Fix the Windows legacy-migration stack overflow: 1 MiB stack-local buffers in storage/translation SHA-256 processing are replaced with 64 KiB heap-backed buffers; multi-chunk hashing is covered by Rust tests.
-          - Run all 101 Revision203–283 regression checks, source redundancy/dead-code audit, production frontend build, Rust tests, Windows NSIS packaging, seeded legacy migration/restart smoke test and published-installer SHA-256 read-back.
+          - Revision284: classify WebView2 LevelDB filename rotation as expected only after verified migration copy, successful cross-process persistence probe, and a healthy destination CURRENT/MANIFEST/data-file chain; otherwise preserve deletion blockers. Only BrowserMetrics spare files are treated as regenerable.
+          - Revision285: reduce the eager pane payload from 100 to 32 parts, limit parallel pane requests to batches of three, and avoid the redundant all-pane preload when starting in Compact mode. Old prompt records remain stored and accessible through existing paging/search. This is a structural reduction, not a measured claim of under 300 MiB RSS.
+          - Run all 104 Revision203–285 regression checks, source redundancy/dead-code audit, production frontend build, Rust tests, Windows NSIS packaging, seeded legacy migration/restart smoke test and published-installer SHA-256 read-back.
 
           The automated checks do not replace manual interactive Windows GUI acceptance.
 
@@ -846,23 +860,23 @@ jobs:
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --clobber
             if ($LASTEXITCODE -ne 0) { throw "Could not update the verified installer release asset." }
-            gh release edit $tag --repo biyon6/- --title "Lot Prompt v0.3.248 — data protection, storage migration and LotPrompt.exe" --notes-file $notes
+            gh release edit $tag --repo biyon6/- --title "Lot Prompt v0.3.249 — data protection, storage migration and LotPrompt.exe" --notes-file $notes
             if ($LASTEXITCODE -ne 0) { throw "Could not update the release title and verified migration notes." }
           } else {
             $global:LASTEXITCODE = 0
-            gh release create $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --title "Lot Prompt v0.3.248 — data protection, storage migration and LotPrompt.exe" --notes-file $notes
+            gh release create $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --title "Lot Prompt v0.3.249 — data protection, storage migration and LotPrompt.exe" --notes-file $notes
             if ($LASTEXITCODE -ne 0) { throw "Could not publish the verified installer release." }
           }
           $release = gh release view $tag --repo biyon6/- --json url,assets | ConvertFrom-Json
-          $publishedAsset = $release.assets | Where-Object { $_.name -eq "Lot.Prompt_0.3.248_x64-setup.exe" } | Select-Object -First 1
+          $publishedAsset = $release.assets | Where-Object { $_.name -eq "Lot.Prompt_0.3.249_x64-setup.exe" } | Select-Object -First 1
           if (-not $publishedAsset) { throw "Release installer asset read-back failed." }
 
           # Verify the bytes actually served by GitHub Releases, not just the staged local EXE.
           $readbackDir = Join-Path $env:RUNNER_TEMP "release-asset-readback"
           New-Item -ItemType Directory -Path $readbackDir -Force | Out-Null
-          gh release download $tag --repo biyon6/- --pattern "Lot.Prompt_0.3.248_x64-setup.exe" --dir $readbackDir
+          gh release download $tag --repo biyon6/- --pattern "Lot.Prompt_0.3.249_x64-setup.exe" --dir $readbackDir
           if ($LASTEXITCODE -ne 0) { throw "Could not download the published installer for byte-for-byte verification." }
-          $downloadedExe = Join-Path $readbackDir "Lot.Prompt_0.3.248_x64-setup.exe"
+          $downloadedExe = Join-Path $readbackDir "Lot.Prompt_0.3.249_x64-setup.exe"
           if (-not (Test-Path -LiteralPath $downloadedExe -PathType Leaf)) { throw "Downloaded release installer is missing." }
           $localSize = (Get-Item -LiteralPath $env:LOT_PROMPT_RELEASE_EXE).Length
           $remoteSize = (Get-Item -LiteralPath $downloadedExe).Length

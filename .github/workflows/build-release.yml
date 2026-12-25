@@ -421,7 +421,7 @@ jobs:
           $hash277Chunks = @("00","01","02","03","04","05" | ForEach-Object { (Get-FileHash ".github/scripts/revision277-payload-chunks/$_.b64" -Algorithm SHA256).Hash.ToLowerInvariant() })
           $manifest = @(
             "LotPrompt source patch manifest",
-            "Target version: 0.3.250 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260 + Revision261 + Revision262 + Revision263 + Revision264 + Revision265 + Revision266 + Revision267 + Revision268 + Revision269 + Revision270 + Revision271 + Revision272 + Revision273 + Revision274 + Revision275 + Revision276 + Revision277 + Revision278 + Revision279 + Revision280 + Revision281 + Revision282 + Revision283 + Revision284 + Revision285)",
+            "Target version: 0.3.250 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260 + Revision261 + Revision262 + Revision263 + Revision264 + Revision265 + Revision266 + Revision267 + Revision268 + Revision269 + Revision270 + Revision271 + Revision272 + Revision273 + Revision274 + Revision275 + Revision276 + Revision277 + Revision278 + Revision279 + Revision280 + Revision281 + Revision282 + Revision283 + Revision284 + Revision285 + Revision286)",
             "Base: 0.3.217 (Revision249)",
             "Revision250 patch SHA-256: $hash250",
             "Revision251 patch SHA-256: $hash251",
@@ -882,7 +882,9 @@ jobs:
           - Fix the Windows legacy-migration stack overflow: 1 MiB stack-local buffers in storage/translation SHA-256 processing are replaced with 64 KiB heap-backed buffers; multi-chunk hashing is covered by Rust tests.
           - Revision284: classify WebView2 LevelDB filename rotation as expected only after verified migration copy, successful cross-process persistence probe, and a healthy destination CURRENT/MANIFEST/data-file chain; otherwise preserve deletion blockers. Only BrowserMetrics spare files are treated as regenerable.
           - Revision285: reduce the eager pane payload from 100 to 32 parts, limit parallel pane requests to batches of three, and avoid the redundant all-pane preload when starting in Compact mode. Old prompt records remain stored and accessible through existing paging/search. This is a structural reduction, not a measured claim of under 300 MiB RSS.
-          - Run all 104 Revision203–285 regression checks, source redundancy/dead-code audit, production frontend build, Rust tests, Windows NSIS packaging, seeded legacy migration/restart smoke test and published-installer SHA-256 read-back.
+          - Revision286 removes completed-set runtime UI, saving, autosave, import parsing, Library mode, IPC commands and dead styles; SQLite rows and old backup compatibility data remain preserved.
+          - Revision286 replaces the 250 ms title polling with title-change events and changes detached-tab readiness to a one-shot event after listeners are registered. Draft exit flush/wait remains required.
+          - Run all 105 Revision203–286 regression checks, source redundancy/dead-code audit, production frontend build, Rust tests, Windows NSIS packaging, seeded legacy migration/restart/old-data-retention smoke tests and published-installer SHA-256 read-back.
 
           The automated checks do not replace manual interactive Windows GUI acceptance.
 

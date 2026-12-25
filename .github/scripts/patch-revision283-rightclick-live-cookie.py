@@ -36,7 +36,7 @@ if not (root / "src-tauri/src/lib.rs").is_file():
 # retained legacy tree continues through the full SHA-256 scan.
 rust_path = "src-tauri/src/lib.rs"
 rust = read(root, rust_path)
-old_classifier = r'''fn storage_is_current_webview_file_in_use(path: &str) -> bool {
+old_classifier = '''fn storage_is_current_webview_file_in_use(path: &str) -> bool {
     let normalized = path.replace('\\\\', "/");
     let parts: Vec<&str> = normalized.split('/').filter(|part| !part.is_empty()).collect();
     if parts.len() < 4 || !parts[0].eq_ignore_ascii_case("EBWebView") {
@@ -49,7 +49,7 @@ old_classifier = r'''fn storage_is_current_webview_file_in_use(path: &str) -> bo
             .iter()
             .any(|known| leaf.eq_ignore_ascii_case(known))
 }'''
-new_classifier = r'''fn storage_is_current_webview_file_in_use(path: &str) -> bool {
+new_classifier = '''fn storage_is_current_webview_file_in_use(path: &str) -> bool {
     let normalized = path.replace('\\\\', "/");
     let parts: Vec<&str> = normalized.split('/').filter(|part| !part.is_empty()).collect();
     if parts.len() < 3 {

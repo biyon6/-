@@ -298,3 +298,78 @@ extra = """
 if "## Active tab-set memory cache bound" not in s: s += extra
 write(path, s)
 print("Revision286 follow-up: active-set-only cache + serialized fallback + regression contract.")
+
+
+# Preserve the ordinary draft read command. The Completed-function range removal accidentally
+# swallowed this adjacent command, which is still required by every Editor's regular startup.
+path = "src-tauri/src/lib.rs"
+s = read(path)
+draft_reader = """#[tauri::command]
+fn get_draft(state: State<'_, AppState>) -> Result<Draft, String> {
+    let conn = state.db.lock().map_err(|e| e.to_string())?;
+    get_draft_conn(&conn)
+}
+
+"""
+if not re.search(r"(?m)^fn get_draft\\s*\\(", s):
+    anchor = "#[tauri::command]\\nfn save_draft("
+    if s.count(anchor) != 1:
+        raise SystemExit("Revision286 follow-up: expected one save_draft command insertion anchor")
+    s = s.replace(anchor, draft_reader + anchor, 1)
+write(path, s)
+
+# The completed branch was removed from this kind match. Keep the match exhaustive and fail closed.
+old_negative_arm = """            "negative" => {
+                let prompt=entry.prompt.as_deref().unwrap_or("").trim();
+                if prompt.is_empty() { skipped+=1; continue; }
+                if skip_duplicates && !known.insert(prompt.to_string()) { skipped+=1; continue; }
+                tx.execute("INSERT INTO negative_sets(id,name,prompt,updated_at) VALUES(?1,?2,?3,?4)", params![format!("neg_{}",Uuid::new_v4().simple()),name,prompt,ts]).map_err(|e|e.to_string())?;
+                imported+=1;
+            }
+        }
+    }"""
+new_negative_arm = """            "negative" => {
+                let prompt=entry.prompt.as_deref().unwrap_or("").trim();
+                if prompt.is_empty() { skipped+=1; continue; }
+                if skip_duplicates && !known.insert(prompt.to_string()) { skipped+=1; continue; }
+                tx.execute("INSERT INTO negative_sets(id,name,prompt,updated_at) VALUES(?1,?2,?3,?4)", params![format!("neg_{}",Uuid::new_v4().simple()),name,prompt,ts]).map_err(|e|e.to_string())?;
+                imported+=1;
+            }
+            _ => return Err("未対応の一括登録先です".into()),
+        }
+    }"""
+if old_negative_arm in s:
+    s = s.replace(old_negative_arm, new_negative_arm, 1)
+elif new_negative_arm not in s:
+    raise SystemExit("Revision286 follow-up: bulk_import_prompts exhaustive-match anchor missing")
+write(path, s)
+
+# Strengthen the same R286 regression test for the preserved ordinary draft read command and
+# the fail-closed fallback in the remaining bulk-import kinds.
+path = "scripts/check-revision286-completed-removal.mjs"
+s = read(path)
+test_anchor = "assert.match(library, /async function deleteNegativeImmediately\\(item:PromptSet\\)/);"
+rust_assertions = """
+assert.match(rust, /fn get_draft\\(state: State<'_, AppState>\\)/, 'ordinary draft-load IPC must remain');
+assert.match(rust, /"negative" => \\{[\\s\\S]*?_ => return Err\\("未対応の一括登録先です"\\.into\\(\\)\\)/, 'remaining bulk import match must be exhaustive and fail closed');
+"""
+if "ordinary draft-load IPC must remain" not in s:
+    if s.count(test_anchor) != 1:
+        raise SystemExit("Revision286 follow-up: Rust regression test anchor missing")
+    s = s.replace(test_anchor, test_anchor + "\n" + rust_assertions, 1)
+write(path, s)
+
+# Record the Rust compiler-discovered regressions and prevention steps in the same implementation log.
+path = "docs/REVISION286_COMPLETED_REMOVAL.md"
+s = read(path)
+extra = """
+
+## Rust compile correction discovered after the frontend passed
+
+- Root cause: the range-based Completed command removal also deleted the adjacent `get_draft` Tauri command, still required for regular Editor startup. Removing the Completed arm from `bulk_import_prompts` also left a Rust `match kind.as_str()` non-exhaustive.
+- Correction: restore `get_draft` as a normal DB read command, and add a fail-closed `_ => Err("未対応の一括登録先です")` arm to the remaining parts/negative/collection bulk import route.
+- Prevention: the Revision286 contract test now requires the normal draft-load command and exhaustive fail-closed bulk-import match. A successful Svelte check is not enough; Rust tests are a separate mandatory gate before packaging.
+"""
+if "## Rust compile correction discovered after the frontend passed" not in s: s += extra
+write(path, s)
+print("Revision286 follow-up: restored ordinary draft-load IPC and exhaustive bulk-import match.")

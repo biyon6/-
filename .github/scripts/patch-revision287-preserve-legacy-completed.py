@@ -207,107 +207,27 @@ for rel, pairs in replacements.items():
 # Cargo.lock contains many third-party package versions; change only the LotPrompt package stanza.
 path = "src-tauri/Cargo.lock"
 s = read(path)
-pattern = r'(name = "lot-prompt"\nversion = ")0\\.3\\.250(")'
-s2, count = re.subn(pattern, r'\g<1>0.3.251\2', s, count=1)
-if count == 0 and 'name = "lot-prompt"\nversion = "0.3.251"' not in s:
+old_stanza = 'name = "lot-prompt"\\nversion = "0.3.250"'
+new_stanza = 'name = "lot-prompt"\\nversion = "0.3.251"'
+if old_stanza in s:
+    if s.count(old_stanza) != 1:
+        raise SystemExit("Revision287: unexpected duplicate LotPrompt package stanzas in Cargo.lock")
+    s = s.replace(old_stanza, new_stanza, 1)
+elif new_stanza not in s:
     raise SystemExit("Revision287: Cargo.lock LotPrompt package version stanza not found")
-write(path, s2)
+write(path, s)
 
-# Bump test literals that validate the app/package version. Do not touch dependency versions.
-for rel in [
-    "scripts/check-revision204-copy-undo-tab-sets.mjs",
-    "scripts/check-revision205-tab-context-copy-rename.mjs",
-    "scripts/check-revision206-field-scoped-tab-undo.mjs",
-    "scripts/check-revision207-scroll-and-bulk-list-focus.mjs",
-    "scripts/check-revision208-display-focus-interval-autoclose.mjs",
-    "scripts/check-revision209-unchanged-part-highlights.mjs",
-    "scripts/check-revision210-display-presets-library-ui.mjs",
-    "scripts/check-revision211-dropdown-create-behavior.mjs",
-    "scripts/check-revision212-compact-part-sort-dropdown.mjs",
-    "scripts/check-revision213-content-slot-delete-mode.mjs",
-    "scripts/check-revision214-preserve-tab-titles-on-part-save.mjs",
-    "scripts/check-revision215-tab-rename-editing.mjs",
-    "scripts/check-revision216-inline-rename-caret-paste.mjs",
-    "scripts/check-revision217-inline-rename-event-guard.mjs",
-    "scripts/check-revision218-part-name-outside-click.mjs",
-    "scripts/check-revision219-focused-input-font-wheel.mjs",
-    "scripts/check-revision220-focused-input-font-wheel-capture.mjs",
-    "scripts/check-revision221-focused-input-font-wheel-active-field.mjs",
-    "scripts/check-revision222-font-setting-sync-trigger-lora.mjs",
-    "scripts/check-revision223-tab-drag-autoscroll-and-bulk-list-stability.mjs",
-    "scripts/check-revision224-tab-click-focus-recovery.mjs",
-    "scripts/check-revision225-tab-double-click-rename.mjs",
-    "scripts/check-revision226-tab-double-click-rename.mjs",
-    "scripts/check-revision227-tab-rename-close-state.mjs",
-    "scripts/check-revision228-remove-tab-pin-title-width.mjs",
-    "scripts/check-revision229-startup-pane-scroll-focus.mjs",
-    "scripts/check-revision230-tab-rename-source-caption.mjs",
-    "scripts/check-revision231-character-count-tab-labels.mjs",
-    "scripts/check-revision232-character-counter-tab-readability.mjs",
-    "scripts/check-revision233-tab-drag-popout.mjs",
-    "scripts/check-revision234-tab-popout-reliability.mjs",
-    "scripts/check-revision236-tab-popout-pointer-wiring.mjs",
-    "scripts/check-revision237-tab-popout-window-safety.mjs",
-    "scripts/check-revision238-capability-preservation.mjs",
-    "scripts/check-revision239-popout-close-titlebar.mjs",
-    "scripts/check-revision240-popout-position-insertion-routing.mjs",
-    "scripts/check-revision241-backup-restore-persistence.mjs",
-    "scripts/check-revision242-safe-backup-restore.mjs",
-    "scripts/check-revision243-backup-tabset-authority.mjs",
-    "scripts/check-revision244-durable-editor-state.mjs",
-    "scripts/check-revision245-complete-backup-restore.mjs",
-    "scripts/check-revision246-nonempty-tab-merge.mjs",
-    "scripts/check-revision247-restore-and-popout-safety.mjs",
-    "scripts/check-revision249-backup-flush-and-undo.mjs",
-    "scripts/check-revision250-backup-restore-exit-snapshot.mjs",
-    "scripts/check-revision252-trigger-tab-name-part-save.mjs",
-    "scripts/check-revision253-neutral-aux-colors.mjs",
-    "scripts/check-revision254-pane-hierarchy-startup.mjs",
-    "scripts/check-revision255-library-cross-pane-drag-selection.mjs",
-    "scripts/check-revision256-toolbar-hover-pane-title.mjs",
-    "scripts/check-revision257-bulk-register-background.mjs",
-    "scripts/check-revision258-toolbar-target-and-dead-code.mjs",
-    "scripts/check-revision259-library-batch-import-button.mjs",
-    "scripts/check-revision260-library-batch-import-background.mjs",
-    "scripts/check-revision261-window-content-slot-routing.mjs",
-    "scripts/check-revision262-titlebar-cursor-and-editor-reopen.mjs",
-    "scripts/check-revision263-bulk-list-undo-overwrite-and-search-category-sort.mjs",
-    "scripts/check-revision264-search-sort-scroll-and-bulk-copy-result.mjs",
-    "scripts/check-revision265-context-menu-and-symbol-color.mjs",
-    "scripts/check-revision266-editor-context-menu-lora-text-color.mjs",
-    "scripts/check-revision267-all-parts-bulk-replace.mjs",
-    "scripts/check-revision267-free-pane-group-resize.mjs",
-    "scripts/check-revision268-pane-layout-undo-redo.mjs",
-    "scripts/check-revision269-memory-audit.mjs",
-    "scripts/check-revision270-memory-audit.mjs",
-    "scripts/check-revision270-search-behavior-ime-highlights-layout-mini-resize.mjs",
-    "scripts/check-revision271-library-mode-scroll-guard.mjs",
-    "scripts/check-revision271-titlebar-search-responsive-mini.mjs",
-    "scripts/check-revision272-free-pane-offscreen.mjs",
-    "scripts/check-revision272-mini-geometry-persistence.mjs",
-    "scripts/check-revision272-pane-zindex-containment.mjs",
-    "scripts/check-revision272-search-toggle-drag-region.mjs",
-    "scripts/check-revision273-center-pane-and-ctrlw.mjs",
-    "scripts/check-revision273-hidden-library-scrollbars.mjs",
-    "scripts/check-revision273-memory-regression-audit.mjs",
-    "scripts/check-revision273-mini-topmost-state.mjs",
-    "scripts/check-revision273-tab-blank-context-menu.mjs",
-    "scripts/check-revision275-process-name-preserve-identifier.mjs",
-    "scripts/check-revision277-pane-geometry.mjs",
-    "scripts/check-revision280-pane-geometry-safety.mjs",
-    "scripts/check-revision281-editor-tab-blank-context-menu.mjs",
-    "scripts/check-revision281-storage-locked-webview-cache.mjs",
-    "scripts/check-revision282-live-cookie-settings-layout.mjs",
-    "scripts/check-revision283-rightclick-live-cookie.mjs",
-    "scripts/check-revision284-storage-mutable-webview.mjs",
-    "scripts/check-revision285-memory-audit.mjs",
-    "scripts/check-revision286-completed-removal.mjs",
-]:
-    p = root / rel
-    if not p.exists():
-        continue
+# Update only the app-version assertions in the source regression scripts, then source comments
+# and the preceding R286 note. Dependency lock entries are never mass-replaced.
+for p in (root / "scripts").glob("check-revision*.mjs"):
     text = p.read_text(encoding="utf-8")
-    text = text.replace("0.3.250", "0.3.251")
-    p.write_text(text, encoding="utf-8", newline="")
+    if "0.3.250" in text:
+        p.write_text(text.replace("0.3.250", "0.3.251"), encoding="utf-8", newline="")
+for rel in ["src/lib/Editor.svelte", "src/lib/Library.svelte", "docs/REVISION286_COMPLETED_REMOVAL.md", "SOURCE-PATCH-MANIFEST.txt"]:
+    p = root / rel
+    if p.exists():
+        text = p.read_text(encoding="utf-8")
+        if "0.3.250" in text:
+            p.write_text(text.replace("0.3.250", "0.3.251"), encoding="utf-8", newline="")
 
 print("Revision287 legacy Completed restore now merges safely; application version advanced to 0.3.251.")

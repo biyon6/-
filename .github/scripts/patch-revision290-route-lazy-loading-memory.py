@@ -138,6 +138,16 @@ for path in (root / "scripts").glob("check-revision*.mjs"):
 if migrated < 80:
     raise SystemExit(f"R290 migrated unexpectedly few version contracts: {migrated}")
 
+# Revision233's old assertion required the now-removed static Svelte tag. Preserve
+# its coverage by asserting that the detached-tab route is dynamically imported.
+r233 = root / "scripts/check-revision233-tab-drag-popout.mjs"
+r233_text = r233.read_text(encoding="utf-8")
+old_r233 = "assert.ok(app.includes('<PromptTabPopout />'))"
+new_r233 = "assert.ok(app.includes(\"import('./lib/PromptTabPopout.svelte')\"), 'detached-tab window must load the popout route')"
+if r233_text.count(old_r233) != 1:
+    raise SystemExit("R290 Revision233 contract migration anchor mismatch")
+r233.write_text(r233_text.replace(old_r233, new_r233, 1), encoding="utf-8", newline="")
+
 write("scripts/check-revision290-route-lazy-loading-memory.mjs", r'''import assert from 'node:assert/strict';
 import fs from 'node:fs';
 

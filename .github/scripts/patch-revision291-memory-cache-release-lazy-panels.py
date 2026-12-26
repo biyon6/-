@@ -271,6 +271,21 @@ for path in (root / "scripts").glob("check-revision*.mjs"):
 if migrated < 80:
     raise SystemExit(f"R291 migrated unexpectedly few version contracts: {migrated}")
 
+# The Library bulk-import button now lazily loads its existing panel. Migrate
+# inherited source-contract checks from the old inline boolean toggle to the
+# equivalent on-demand loader call; keep all original tests active.
+bulk_handler_migrations = 0
+old_bulk_handler = "onclick={()=>bulkImportOpen=true}"
+new_bulk_handler = "onclick={()=>void openBulkImportPanel()}"
+for path in (root / "scripts").glob("check-revision*.mjs"):
+    old = path.read_text(encoding="utf-8")
+    count = old.count(old_bulk_handler)
+    if count:
+        path.write_text(old.replace(old_bulk_handler, new_bulk_handler), encoding="utf-8", newline="")
+        bulk_handler_migrations += count
+if bulk_handler_migrations < 9:
+    raise SystemExit(f"R291 migrated unexpectedly few lazy bulk-import contracts: {bulk_handler_migrations}")
+
 check_script = r'''import assert from 'node:assert/strict';
 import fs from 'node:fs';
 

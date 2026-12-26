@@ -1,28 +1,259 @@
-# R289 follow-up: serialize editor writes, reject stale writes, and register regression check.
-import base64, gzip, sys
-_source = gzip.decompress(base64.b64decode("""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""", validate=True)).decode("utf-8")
+from pathlib import Path
+import json, sys
 
-# Keep the source-patch payload independently verifiable and apply two small additive fixes.
-_import_old = "import re, sys\\n"
-if _source.count(_import_old) != 1:
-    raise SystemExit("R289 follow-up: import anchor mismatch")
-_source = _source.replace(_import_old, "import re, sys, json\\n", 1)
+root = Path(sys.argv[1]).resolve()
 
-_marker = "# 6) Record the safety follow-up in the release's own source documentation.\\n"
-_registration = """# 6) Register the R289 safety guard as an executable npm regression check.
-p='package.json'; package=json.loads(read(p))
-scripts=package.setdefault('scripts', {})
-key='check:revision289-input-layout-selection-data-guard'
-command='node scripts/check-revision289-input-layout-selection-data-guard.mjs'
-if key in scripts and scripts[key] != command:
-    raise SystemExit('R289 regression check script name is already defined differently')
-scripts[key]=command
-write(p, json.dumps(package, ensure_ascii=False, indent=2) + '\\n')
+def read(rel):
+    return (root / rel).read_text(encoding="utf-8")
+
+def write(rel, value):
+    (root / rel).write_text(value, encoding="utf-8", newline="")
+
+def replace_once(source, old, new, label):
+    n = source.count(old)
+    if n != 1:
+        raise SystemExit(f"{label}: expected one anchor, found {n}")
+    return source.replace(old, new, 1)
+
+# Older/current copies can legitimately differ in length. Do not guess recency from length.
+p = "src/lib/Editor.svelte"
+s = read(p)
+old = """        const localScore=privateEditorStateContentScore(localState);
+        const durableScore=privateEditorStateContentScore(durableState);
+        let preferLocal=true;
+        if(localRevision>0&&durableRevision>0&&localRevision!==durableRevision)preferLocal=localRevision>durableRevision;
+        else if(localRevision>0&&durableRevision===0)preferLocal=true;
+        else if(durableRevision>0&&localRevision===0)preferLocal=false;
+        else if(localScore===0&&durableScore>0)preferLocal=false;
+        else if(durableScore===0&&localScore>0)preferLocal=true;
+"""
+new = """        // Content length is not evidence of recency. Compare revisions only;
+        // for legacy conflicts, prefer the synchronous local mirror after archiving both copies.
+        let preferLocal=true;
+        if(localRevision>0&&durableRevision>0&&localRevision!==durableRevision)preferLocal=localRevision>durableRevision;
+        else if(durableRevision>0&&localRevision===0)preferLocal=false;
+"""
+s = replace_once(s, old, new, "snapshot winner selection")
+start = s.find("  function privateEditorStateContentScore(value:PrivateEditorState|null):number{")
+end = s.find("  function privateEditorStateHasSelectedSetDivergence", start)
+if start < 0 or end < 0 or end <= start:
+    raise SystemExit("R289: content score helper boundary mismatch")
+s = s[:start] + s[end:]
+
+anchor = """  async function hydratePrivateEditorStateFromDurableStore(label:PromptContentSlotLabel):Promise<void>{
+"""
+queue = """  const privateEditorStateWriteQueues=new Map<string,Promise<void>>();
+  function queuePrivateEditorStateSave(label:string,privateStateJson:string,force=false):Promise<void>{
+    const previous=privateEditorStateWriteQueues.get(label)??Promise.resolve();
+    const queued=previous.catch(()=>undefined).then(async()=>{
+      await call('save_editor_private_state',{contentWindowLabel:label,privateStateJson,force});
+    });
+    privateEditorStateWriteQueues.set(label,queued);
+    void queued.finally(()=>{if(privateEditorStateWriteQueues.get(label)===queued)privateEditorStateWriteQueues.delete(label);}).catch(()=>undefined);
+    return queued;
+  }
 
 """
-if _source.count(_marker) != 1:
-    raise SystemExit("R289 follow-up: documentation insertion anchor mismatch")
-_source = _source.replace(_marker, _registration + _marker, 1)
+s = replace_once(s, anchor, queue + anchor, "per-slot save queue insertion")
+s = replace_once(s,
+"""    if(hadImportedTitles&&titlesRestored)delete (value as PrivateEditorState & {_importedPromptTabSetTitleState?:Record<string,string>})._importedPromptTabSetTitleState;
+    const normalizedRaw=JSON.stringify(value);
+""",
+"""    if(hadImportedTitles&&titlesRestored){
+      delete (value as PrivateEditorState & {_importedPromptTabSetTitleState?:Record<string,string>})._importedPromptTabSetTitleState;
+      value._stateRevision=Math.max(Date.now(),privateEditorStateRevision(value)+1);
+    }
+    const normalizedRaw=JSON.stringify(value);
+""", "imported metadata revision")
+s = replace_once(s,
+    "void call('save_editor_private_state',{contentWindowLabel:label,privateStateJson:normalizedRaw}).catch(error=>",
+    "void queuePrivateEditorStateSave(label,normalizedRaw).catch(error=>", "queue imported metadata save")
+s = replace_once(s,
+    "try{await call('save_editor_private_state',{contentWindowLabel:label,privateStateJson:normalizedRaw});}",
+    "try{await queuePrivateEditorStateSave(label,normalizedRaw);}", "queue hydration write")
+s = replace_once(s,
+    "return call('save_editor_private_state',{contentWindowLabel:activeWindowLabel,privateStateJson:privateStateJson!}).then(()=>undefined);",
+    "return queuePrivateEditorStateSave(activeWindowLabel,privateStateJson!).then(()=>undefined);", "queue additional-slot write")
+s = replace_once(s,
+    "await call('save_editor_private_state',{contentWindowLabel:activeWindowLabel,privateStateJson});",
+    "await queuePrivateEditorStateSave(activeWindowLabel,privateStateJson);", "queue normal editor write")
+s = replace_once(s,
+    "await call('save_editor_private_state',{contentWindowLabel:activeWindowLabel,privateStateJson:privateState});",
+    "await queuePrivateEditorStateSave(activeWindowLabel,JSON.stringify(readPrivateEditorState()),true);", "queue explicit restore write")
+write(p, s)
 
-exec(compile(_source, "<revision289-followup-save-order-guard>", "exec"),
-     {"__name__": "__main__", "__file__": __file__})
+# Native side rejects stale/ambiguous versioned saves and archives both candidates before erroring.
+p = "src-tauri/src/lib.rs"
+s = read(p)
+anchor = """fn private_editor_state_path(data_dir: &Path, label: &str) -> PathBuf {
+    data_dir.join("editor-private-state").join(format!("{label}.json"))
+}
+"""
+helper = """fn private_editor_state_path(data_dir: &Path, label: &str) -> PathBuf {
+    data_dir.join("editor-private-state").join(format!("{label}.json"))
+}
+
+fn private_editor_state_revision(body: &str) -> Option<u64> {
+    serde_json::from_str::<serde_json::Value>(body).ok()?
+        .get("_stateRevision")?.as_u64()
+}
+
+fn private_editor_state_write_is_stale(current_body: &str, incoming_body: &str) -> bool {
+    let (Ok(current), Ok(incoming)) = (
+        serde_json::from_str::<serde_json::Value>(current_body),
+        serde_json::from_str::<serde_json::Value>(incoming_body),
+    ) else { return false; };
+    if current == incoming { return false; }
+    match (
+        private_editor_state_revision(current_body),
+        private_editor_state_revision(incoming_body),
+    ) {
+        (Some(current_revision), Some(incoming_revision)) => incoming_revision <= current_revision,
+        (Some(_), None) => true,
+        _ => false,
+    }
+}
+"""
+s = replace_once(s, anchor, helper, "native revision guard insertion")
+s = replace_once(s,
+"""fn save_editor_private_state(
+    state: State<'_, AppState>,
+    content_window_label: String,
+    private_state_json: String,
+) -> Result<(), String> {
+""",
+"""fn save_editor_private_state(
+    state: State<'_, AppState>,
+    content_window_label: String,
+    private_state_json: String,
+    force: Option<bool>,
+) -> Result<(), String> {
+""", "native save signature")
+s = replace_once(s,
+"""    let directory = state.data_dir.join("editor-private-state");
+    fs::create_dir_all(&directory).map_err(|error| format!("入力ウィンドウの保存先を作成できません: {error}"))?;
+    write_file_atomically(&private_editor_state_path(&state.data_dir, &content_window_label), &private_state_json)
+}
+
+#[cfg(test)]
+mod editor_private_state_conflict_backup_tests {
+""",
+"""    let directory = state.data_dir.join("editor-private-state");
+    fs::create_dir_all(&directory).map_err(|error| format!("入力ウィンドウの保存先を作成できません: {error}"))?;
+    let path = private_editor_state_path(&state.data_dir, &content_window_label);
+    if force != Some(true) {
+        match fs::read_to_string(&path) {
+            Ok(current_body) if valid_private_editor_state_json(&current_body)
+                && private_editor_state_write_is_stale(&current_body, &private_state_json) => {
+                let recovery_path = write_editor_private_state_conflict_backup(
+                    &state.data_dir, &content_window_label, &private_state_json, &current_body,
+                )?;
+                return Err(format!("古い入力状態の保存を拒否しました。上書きせず両方を保全しました: {recovery_path}"));
+            }
+            Ok(_) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(format!("入力ウィンドウ {content_window_label} の保存状態を確認できません: {error}")),
+        }
+    }
+    write_file_atomically(&path, &private_state_json)
+}
+
+#[cfg(test)]
+mod private_editor_state_revision_guard_tests {
+    use super::{private_editor_state_revision, private_editor_state_write_is_stale};
+
+    #[test]
+    fn stale_writes_are_rejected_without_reclassifying_by_length() {
+        let current = r#"{"_stateRevision":20,"tabs":{"positive":[{"id":"p","text":"newer"}],"negative":[]}}"#;
+        let stale = r#"{"_stateRevision":19,"tabs":{"positive":[{"id":"p","text":"older"}],"negative":[]}}"#;
+        let equal_revision_conflict = r#"{"_stateRevision":20,"tabs":{"positive":[{"id":"p","text":"different"}],"negative":[]}}"#;
+        let legacy = r#"{"tabs":{"positive":[{"id":"p","text":"legacy"}],"negative":[]}}"#;
+        let newer = r#"{"_stateRevision":21,"tabs":{"positive":[{"id":"p","text":"newest"}],"negative":[]}}"#;
+        assert_eq!(private_editor_state_revision(current), Some(20));
+        assert!(private_editor_state_write_is_stale(current, stale));
+        assert!(private_editor_state_write_is_stale(current, equal_revision_conflict));
+        assert!(private_editor_state_write_is_stale(current, legacy));
+        assert!(!private_editor_state_write_is_stale(current, newer));
+        assert!(!private_editor_state_write_is_stale(current, current));
+    }
+}
+
+#[cfg(test)]
+mod editor_private_state_conflict_backup_tests {
+""", "native stale-write guard and unit test")
+write(p, s)
+
+# Tighten test coverage and correct R288's regression contract to preserve the + button's original position.
+p = "scripts/check-revision289-input-layout-selection-data-guard.mjs"
+s = read(p)
+s = replace_once(s,
+"""assert.match(editor, /privateEditorStateHasSelectedSetDivergence/);
+assert.match(editor, /base\\.positive=mergeRestoredTabArray\\(currentPositive,selected\\.positive\\)/);
+""",
+"""assert.match(editor, /privateEditorStateHasSelectedSetDivergence/);
+assert.doesNotMatch(editor, /privateEditorStateContentScore/, 'content length is not a recency marker');
+assert.match(editor, /function queuePrivateEditorStateSave\\(/, 'durable writes are serialized per content slot');
+assert.match(editor, /queuePrivateEditorStateSave\\(activeWindowLabel,privateStateJson!\\)/);
+assert.match(rust, /fn private_editor_state_revision\\(/);
+assert.match(rust, /fn private_editor_state_write_is_stale\\(/);
+assert.match(rust, /private_editor_state_write_is_stale\\(&current_body, &private_state_json\\)/);
+assert.match(rust, /force: Option<bool>/);
+assert.match(rust, /mod private_editor_state_revision_guard_tests/);
+assert.match(editor, /base\\.positive=mergeRestoredTabArray\\(currentPositive,selected\\.positive\\)/);
+""", "R289 safety regression assertions")
+write(p, s)
+
+p = "scripts/check-revision288-input-tab-layout.mjs"
+s = read(p)
+s = replace_once(s,
+"""assert.match(groupRule, /flex:\\s*1\\s+1\\s+0%\\s*!important/,
+  'tab control groups must flex into the remaining heading width');""",
+"""assert.match(groupRule, /flex:\\s*0\\s+1\\s+auto\\s*!important/,
+  'the tab group remains content-sized so + stays beside the last tab');
+assert.match(groupRule, /width:\\s*auto\\s*!important/);
+assert.match(groupRule, /max-width:\\s*calc\\(100%\\s*-\\s*190px\\)\\s*!important/);""", "R288 tab group sizing")
+s = replace_once(s,
+"""assert.match(stripRule, /overflow-x:\\s*auto\\s*!important/,
+  'tab lists must remain horizontally scrollable when the window is narrow or many tabs exist');""",
+"""assert.match(stripRule, /flex:\\s*0\\s+1\\s+auto\\s*!important/);
+assert.match(stripRule, /width:\\s*max-content\\s*!important/);
+assert.match(stripRule, /max-width:\\s*calc\\(100%\\s*-\\s*40px\\)\\s*!important/);
+assert.match(css, /\\.prompt-tab-strip\\s*\\{[^}]*overflow-x:\\s*auto/s);""", "R288 strip sizing")
+s = replace_once(s,
+"""assert.match(css, /@media\\s*\\(max-width:\\s*850px\\)[\\s\\S]*?\\.field-heading\\s*>\\s*\\.field-actions\\s*>\\s*button:not\\(\\.tab-set-selector-button\\)\\s*\\{[^}]*width:\\s*24px\\s*!important/s,
+  'input action buttons must compact before tab space collapses in smaller windows');""",
+"""assert.match(css, /@media\\s*\\(max-width:\\s*700px\\)\\s*\\{[\\s\\S]*?\\.field-heading\\s+\\{\\s*flex-wrap:\\s*nowrap\\s*!important/s,
+  'narrow input headings stay in one horizontal row');""", "R288 narrow layout")
+write(p, s)
+
+# Register the R289 regression file: the prior workflow expected 107 checks but only ran 106.
+path = "package.json"
+package = json.loads(read(path))
+scripts = package.setdefault("scripts", {})
+key = "check:revision289-input-layout-selection-data-guard"
+command = "node scripts/check-revision289-input-layout-selection-data-guard.mjs"
+if key in scripts and scripts[key] != command:
+    raise SystemExit("R289 regression script key exists with a different command")
+scripts[key] = command
+write(path, json.dumps(package, ensure_ascii=False, indent=2) + "\n")
+
+# Preserve the implementation and verification record in the app's own source docs.
+for rel, heading, body in [
+    ("docs/REVISION289_INPUT_UI_AND_DATA_SAFETY.md", "### Follow-up: queued and stale-write protection", """
+- Durable writes are serialized per logical content slot within each Editor WebView.
+- Rust rejects stale versioned writes and preserves both incoming/current snapshots in a unique recovery bundle; explicit restore is the only path that bypasses the guard.
+- Conflict resolution no longer uses text length as a recency proxy. When revisions cannot be compared, the local synchronous mirror wins after both copies are archived.
+- The R288 tab contract checks intrinsic tab sizing so the + button stays beside the tab strip.
+"""),
+    ("docs/REVISION289_TEST_RESULTS.md", "### Safety/UI follow-up", """
+- Added per-slot serialized durable writes and native stale-version rejection with non-destructive recovery bundles.
+- Removed the length-based tie-breaker for divergent input snapshots.
+- Updated R288 and R289 regression contracts and registered the R289 check in package.json.
+- CI must pass all 107 regression checks, frontend, Rust tests, installer and migration/restart smoke tests. Manual desktop GUI acceptance remains separate.
+""")
+]:
+    doc = read(rel)
+    if heading not in doc:
+        write(rel, doc + "\n\n" + heading + "\n" + body.strip() + "\n")
+
+print("R289 follow-up applied: serialized saves, stale-write protection, corrected tab contract, and registered regression test.")

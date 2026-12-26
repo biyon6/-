@@ -191,7 +191,7 @@ replace_once(
 )
 replace_once(
     "src/lib/Library.svelte",
-    '{#if bulkImportOpen}<BulkImportPanel {categories} onClose={()=>bulkImportOpen=false} onImported={(result: BulkImportResult)=>handleBulkImported(result)} />{/if}\n{#if settingsOpen}<SettingsPanel onClose={()=>settingsOpen=false} onExport={exportBackup} onImport={importBackup} onUndoRestore={undoLastBackupRestore} />{/if}',
+    '{#if bulkImportOpen}<BulkImportPanel {categories} onClose={()=>bulkImportOpen=false} onImported={(result)=>handleBulkImported(result)} />{/if}\n{#if settingsOpen}<SettingsPanel onClose={()=>settingsOpen=false} onExport={exportBackup} onImport={importBackup} onUndoRestore={undoLastBackupRestore} />{/if}',
     '{#if bulkImportOpen && BulkImportPanelView}<svelte:component this={BulkImportPanelView} {categories} onClose={()=>bulkImportOpen=false} onImported={(result: BulkImportResult)=>handleBulkImported(result)} />{/if}\n{#if settingsOpen && SettingsPanelView}<svelte:component this={SettingsPanelView} onClose={()=>settingsOpen=false} onExport={exportBackup} onImport={importBackup} onUndoRestore={undoLastBackupRestore} />{/if}',
     "render only loaded library modal chunks",
 )

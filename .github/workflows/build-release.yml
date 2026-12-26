@@ -563,7 +563,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: LotPrompt-v0.3.255-Revision250-292-CompleteSource
+          name: LotPrompt-v0.3.256-Revision250-292-CompleteSource
           path: ${{ runner.temp }}/LotPrompt-v0.3.256-Revision250-292-CompleteSource.zip
           if-no-files-found: error
           retention-days: 7
@@ -586,7 +586,7 @@ jobs:
       - name: Download patched complete source artifact
         uses: actions/download-artifact@v4
         with:
-          name: LotPrompt-v0.3.255-Revision250-291-CompleteSource
+          name: LotPrompt-v0.3.256-Revision250-292-CompleteSource
           path: ${{ runner.temp }}/source-artifact
 
       - name: Expand patched source
@@ -595,7 +595,7 @@ jobs:
           $ErrorActionPreference = "Stop"
           $archive = Get-ChildItem (Join-Path $env:RUNNER_TEMP "source-artifact") -Filter "*.zip" -File | Select-Object -First 1
           if (-not $archive) { throw "Patched complete-source ZIP artifact was not downloaded." }
-          $source = Join-Path $env:RUNNER_TEMP "lotprompt-v0.3.255-build-source"
+          $source = Join-Path $env:RUNNER_TEMP "lotprompt-v0.3.256-build-source"
           if (Test-Path $source) { Remove-Item $source -Recurse -Force }
           Expand-Archive -LiteralPath $archive.FullName -DestinationPath $source -Force
           $package = Get-Content (Join-Path $source "package.json") -Raw | ConvertFrom-Json
@@ -762,13 +762,13 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $bundles = Join-Path $env:RUNNER_TEMP "lotprompt-target/release/bundle"
-          $exe = Get-ChildItem (Join-Path $bundles "nsis") -Filter "*0.3.255*x64-setup.exe" -File | Select-Object -First 1
+          $exe = Get-ChildItem (Join-Path $bundles "nsis") -Filter "*0.3.256*x64-setup.exe" -File | Select-Object -First 1
           if (-not $exe) {
             Get-ChildItem $bundles -Recurse -File -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName | ForEach-Object { Write-Host $_ }
-            throw "Expected v0.3.255 NSIS installer was not created."
+            throw "Expected v0.3.256 NSIS installer was not created."
           }
           if ($exe.Length -lt 1000000) { throw "Installer is unexpectedly small." }
-          $releaseExe = Join-Path $env:RUNNER_TEMP "Lot.Prompt_0.3.255_x64-setup.exe"
+          $releaseExe = Join-Path $env:RUNNER_TEMP "Lot.Prompt_0.3.256_x64-setup.exe"
           Copy-Item -LiteralPath $exe.FullName -Destination $releaseExe -Force
           $hash = (Get-FileHash -LiteralPath $releaseExe -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "INSTALLER_NAME=$(Split-Path $releaseExe -Leaf)"
@@ -891,8 +891,8 @@ jobs:
       - name: Preserve built EXE as an artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Lot.Prompt_0.3.255_x64-setup.exe
-          path: ${{ runner.temp }}/Lot.Prompt_0.3.255_x64-setup.exe
+          name: Lot.Prompt_0.3.256_x64-setup.exe
+          path: ${{ runner.temp }}/Lot.Prompt_0.3.256_x64-setup.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -902,10 +902,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = "Stop"
-          $tag = "v0.3.255"
+          $tag = "v0.3.256"
           $notes = Join-Path $env:RUNNER_TEMP "release-notes.md"
           @'
-          Lot Prompt v0.3.255 — data protection, storage migration and LotPrompt.exe
+          Lot Prompt v0.3.256 — data protection, storage migration and LotPrompt.exe
 
           - Revision287 preserves legacy Completed rows across general backup restore: existing local rows remain intact and backup-only legacy rows are merged by ID without restoring any removed Completed UI/IPC.
           - Revision289 restores the original rule that keeps the + tab button immediately beside the tab strip and removes the unrequested 保管庫・一括登録 control from the LoRA row. The Library bulk-import flow itself remains.
@@ -974,23 +974,23 @@ jobs:
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --clobber
             if ($LASTEXITCODE -ne 0) { throw "Could not update the verified installer release asset." }
-            gh release edit $tag --repo biyon6/- --title "Lot Prompt v0.3.255 — data protection, storage migration and LotPrompt.exe" --notes-file $notes
+            gh release edit $tag --repo biyon6/- --title "Lot Prompt v0.3.256 — data protection, storage migration and LotPrompt.exe" --notes-file $notes
             if ($LASTEXITCODE -ne 0) { throw "Could not update the release title and verified migration notes." }
           } else {
             $global:LASTEXITCODE = 0
-            gh release create $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --title "Lot Prompt v0.3.255 — data protection, storage migration and LotPrompt.exe" --notes-file $notes
+            gh release create $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --title "Lot Prompt v0.3.256 — data protection, storage migration and LotPrompt.exe" --notes-file $notes
             if ($LASTEXITCODE -ne 0) { throw "Could not publish the verified installer release." }
           }
           $release = gh release view $tag --repo biyon6/- --json url,assets | ConvertFrom-Json
-          $publishedAsset = $release.assets | Where-Object { $_.name -eq "Lot.Prompt_0.3.255_x64-setup.exe" } | Select-Object -First 1
+          $publishedAsset = $release.assets | Where-Object { $_.name -eq "Lot.Prompt_0.3.256_x64-setup.exe" } | Select-Object -First 1
           if (-not $publishedAsset) { throw "Release installer asset read-back failed." }
 
           # Verify the bytes actually served by GitHub Releases, not just the staged local EXE.
           $readbackDir = Join-Path $env:RUNNER_TEMP "release-asset-readback"
           New-Item -ItemType Directory -Path $readbackDir -Force | Out-Null
-          gh release download $tag --repo biyon6/- --pattern "Lot.Prompt_0.3.255_x64-setup.exe" --dir $readbackDir
+          gh release download $tag --repo biyon6/- --pattern "Lot.Prompt_0.3.256_x64-setup.exe" --dir $readbackDir
           if ($LASTEXITCODE -ne 0) { throw "Could not download the published installer for byte-for-byte verification." }
-          $downloadedExe = Join-Path $readbackDir "Lot.Prompt_0.3.255_x64-setup.exe"
+          $downloadedExe = Join-Path $readbackDir "Lot.Prompt_0.3.256_x64-setup.exe"
           if (-not (Test-Path -LiteralPath $downloadedExe -PathType Leaf)) { throw "Downloaded release installer is missing." }
           $localSize = (Get-Item -LiteralPath $env:LOT_PROMPT_RELEASE_EXE).Length
           $remoteSize = (Get-Item -LiteralPath $downloadedExe).Length

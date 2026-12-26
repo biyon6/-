@@ -506,7 +506,6 @@ jobs:
             "Revision288 input-tab layout repair patch SHA-256: $hash288",
             "Revision289 input UI, text selection and Editor state conflict protection patch SHA-256: $hash289",
             "Revision289 serialized native save queue and stale-write guard patch SHA-256: $hash289Followup",
-            "Revision289 serialized native save queue and stale-write guard patch SHA-256: $hash289Followup",
             "Post-patch validation first updates only active regression version assertions to the package/Tauri/Cargo version; it never removes or skips tests.",
             "The source ZIP is built from the validated complete app source.",
             "The dependent Windows job runs regression checks, frontend and Rust tests, then packages and verifies the installer."

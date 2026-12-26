@@ -86,9 +86,21 @@ migrated_files = 0
 migrated_assertions = 0
 for path in (root / "scripts").glob("*.mjs"):
     source = path.read_text(encoding="utf-8")
-    count = source.count("0.3.255")
+    updated = source
+    count = 0
+    # App-version contracts appear as plain strings, regex literals with one escape,
+    # and RegExp/string source with two escapes. Migrate all forms without deleting tests.
+    for old_version, new_version in (
+        ("0.3.255", "0.3.256"),
+        (r"0\.3\.255", r"0\.3\.256"),
+        (r"0\\.3\\.255", r"0\\.3\\.256"),
+    ):
+        found = updated.count(old_version)
+        if found:
+            updated = updated.replace(old_version, new_version)
+            count += found
     if count:
-        path.write_text(source.replace("0.3.255", "0.3.256"), encoding="utf-8", newline="")
+        path.write_text(updated, encoding="utf-8", newline="")
         migrated_files += 1
         migrated_assertions += count
 if migrated_files < 20:

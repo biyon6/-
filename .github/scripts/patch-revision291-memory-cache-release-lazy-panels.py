@@ -23,9 +23,15 @@ def replace_once(rel, old, new, label):
 # even when those panels are never opened in a session.
 replace_once(
     "src/lib/Library.svelte",
-    "  import SettingsPanel from './SettingsPanel.svelte';\n  import BulkImportPanel from './BulkImportPanel.svelte';\n",
+    "  import SettingsPanel from './SettingsPanel.svelte';\n",
     "",
-    "remove eager modal imports",
+    "remove eager library settings import",
+)
+replace_once(
+    "src/lib/Library.svelte",
+    "  import BulkImportPanel from './BulkImportPanel.svelte';\n",
+    "",
+    "remove eager library bulk-import import",
 )
 replace_once(
     "src/lib/Library.svelte",

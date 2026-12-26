@@ -63,6 +63,7 @@ name: Build and publish LotPrompt v0.3.253 (Revision250-289)
       - ".github/scripts/patch-revision287-preserve-legacy-completed.py"
       - ".github/scripts/patch-revision288-input-tab-layout.py"
       - ".github/scripts/patch-revision289-input-layout-selection-data-guard.py"
+      - ".github/scripts/patch-revision289-followup-save-guard.py"
       - ".github/scripts/revision284-285-patch.py.gz.b64"
       - ".github/scripts/revision280-payload-chunks/00.b64"
       - ".github/scripts/revision280-payload-chunks/01.b64"
@@ -381,6 +382,9 @@ jobs:
       - name: Apply Revision289 input controls, text selection and editor-state conflict protection
         run: python .github/scripts/patch-revision289-input-layout-selection-data-guard.py "$LOT_PROMPT_SOURCE"
 
+      - name: Apply Revision289 serialized native saves and stale-write guard
+        run: python .github/scripts/patch-revision289-followup-save-guard.py "$LOT_PROMPT_SOURCE"
+
       - name: Add fix notes and patch manifest
         shell: pwsh
         run: |
@@ -438,6 +442,7 @@ jobs:
           $hash287 = (Get-FileHash ".github/scripts/patch-revision287-preserve-legacy-completed.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash288 = (Get-FileHash ".github/scripts/patch-revision288-input-tab-layout.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash289 = (Get-FileHash ".github/scripts/patch-revision289-input-layout-selection-data-guard.py" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $hash289Followup = (Get-FileHash ".github/scripts/patch-revision289-followup-save-guard.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash277Chunks = @("00","01","02","03","04","05" | ForEach-Object { (Get-FileHash ".github/scripts/revision277-payload-chunks/$_.b64" -Algorithm SHA256).Hash.ToLowerInvariant() })
           $manifest = @(
             "LotPrompt source patch manifest",
@@ -500,6 +505,8 @@ jobs:
             "Revision287 legacy Completed backup retention patch SHA-256: $hash287",
             "Revision288 input-tab layout repair patch SHA-256: $hash288",
             "Revision289 input UI, text selection and Editor state conflict protection patch SHA-256: $hash289",
+            "Revision289 serialized native save queue and stale-write guard patch SHA-256: $hash289Followup",
+            "Revision289 serialized native save queue and stale-write guard patch SHA-256: $hash289Followup",
             "Post-patch validation first updates only active regression version assertions to the package/Tauri/Cargo version; it never removes or skips tests.",
             "The source ZIP is built from the validated complete app source.",
             "The dependent Windows job runs regression checks, frontend and Rust tests, then packages and verifies the installer."

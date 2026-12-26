@@ -111,6 +111,7 @@ replace_once(
       ...Object.keys(paneLoadingById).map(Number),
       ...Object.keys(paneLoadingMoreById).map(Number),
       ...Object.keys(paneSearchPendingById).map(Number),
+      ...Object.keys(paneSearchTimers).map(Number),
     ]);
     const retainedParts = panePartsById[keepPaneId] ?? [];
     const retainedTotal = panePartTotalsById[keepPaneId] ?? 0;
@@ -120,10 +121,16 @@ replace_once(
     paneLoadingMoreById = { [keepPaneId]: false };
     paneSearchPendingById = { [keepPaneId]: false };
     const revisions = { ...paneRequestRevisions };
+    const searchTimers = { ...paneSearchTimers };
     for (const paneId of cachedIds) {
-      if (paneId !== keepPaneId) revisions[paneId] = (revisions[paneId] ?? 0) + 1;
+      if (paneId !== keepPaneId) {
+        revisions[paneId] = (revisions[paneId] ?? 0) + 1;
+        if (searchTimers[paneId]) clearTimeout(searchTimers[paneId]);
+        delete searchTimers[paneId];
+      }
     }
     paneRequestRevisions = revisions;
+    paneSearchTimers = searchTimers;
     // The compatibility alias can otherwise keep an inactive pane's array alive.
     parts = retainedParts;
   }
@@ -132,12 +139,6 @@ replace_once(
     "release inactive pane result caches",
 )
 
-replace_once(
-    "src/lib/Library.svelte",
-    "    if(individualSearchTimer){clearTimeout(individualSearchTimer);individualSearchTimer=undefined;}showIndividualPartsLibrary=false;\n    await tick();await refreshAllPaneParts();",
-    "    if(individualSearchTimer){clearTimeout(individualSearchTimer);individualSearchTimer=undefined;}showIndividualPartsLibrary=false;releaseIndividualPartsCache();\n    await tick();await refreshAllPaneParts();",
-    "ensure full collection view releases individual-part rows",
-)
 
 replace_once(
     "src/lib/Library.svelte",
@@ -147,8 +148,8 @@ replace_once(
 )
 replace_once(
     "src/lib/Library.svelte",
-    "    showIndividualPartsLibrary=false;mode='parts';paneSplitMenuOpen=false;\n",
-    "    showIndividualPartsLibrary=false;releaseIndividualPartsCache();mode='parts';paneSplitMenuOpen=false;\n",
+    "    paneResizeStart=null;categoryResizeStart=null;cancelCategoryDrag();cancelIndividualCategoryDrag();\n    showIndividualPartsLibrary=false;mode='parts';paneSplitMenuOpen=false;\n",
+    "    paneResizeStart=null;categoryResizeStart=null;cancelCategoryDrag();cancelIndividualCategoryDrag();\n    showIndividualPartsLibrary=false;releaseIndividualPartsCache();mode='parts';paneSplitMenuOpen=false;\n",
     "release individual-part cache on compact transition",
 )
 replace_once(
@@ -306,7 +307,8 @@ assert.match(library, /list_individual_parts_page[\s\S]*limit:individualPageSize
   'the persistent individual-parts pagination route must remain unchanged');
 assert.match(library, /list_parts_page[\s\S]*limit:panePartPageSize/,
   'the persistent collection pagination route must remain unchanged');
-assert.doesNotMatch(library, /delete_parts_batch|delete_individual_parts_batch/);
+assert.match(library, /call<number>\('delete_parts_batch'/, 'existing collection-part deletion path must remain available');
+assert.match(library, /call<number>\('delete_individual_parts_batch'/, 'existing individual-part deletion path must remain available');
 
 console.log('Revision291 hidden-cache release and lazy modal loading contracts passed; inherited version contracts migrated:', MIGRATED_COUNT);
 '''.replace("MIGRATED_COUNT", str(migrated))

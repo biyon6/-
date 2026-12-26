@@ -140,6 +140,11 @@ assert.ok(!app.includes('lotprompt-storage-migration-webview-probe-v1'));
 """
 replace_once("scripts/check-revision276-storage-migration-safety.mjs", old, new, "replace retired feature assertions")
 
+replace_once("scripts/check-revision290-route-lazy-loading-memory.mjs",
+    "assert.match(app, /get_storage_webview_probe/,",
+    "assert.doesNotMatch(app, /get_storage_webview_probe/,",
+    "retired WebView probe assertion")
+
 retire_test = """import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 

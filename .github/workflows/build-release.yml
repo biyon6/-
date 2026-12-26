@@ -64,6 +64,7 @@ name: Build and publish LotPrompt v0.3.253 (Revision250-289)
       - ".github/scripts/patch-revision288-input-tab-layout.py"
       - ".github/scripts/patch-revision289-input-layout-selection-data-guard.py"
       - ".github/scripts/patch-revision289-followup-save-guard.py"
+      - ".github/scripts/patch-revision289-regression-contract-migration.py"
       - ".github/scripts/revision284-285-patch.py.gz.b64"
       - ".github/scripts/revision280-payload-chunks/00.b64"
       - ".github/scripts/revision280-payload-chunks/01.b64"
@@ -384,6 +385,9 @@ jobs:
 
       - name: Apply Revision289 serialized native saves and stale-write guard
         run: python .github/scripts/patch-revision289-followup-save-guard.py "$LOT_PROMPT_SOURCE"
+
+      - name: Migrate outdated regression assertions and enforce final tab layout override
+        run: python .github/scripts/patch-revision289-regression-contract-migration.py "$LOT_PROMPT_SOURCE"
 
       - name: Add fix notes and patch manifest
         shell: pwsh

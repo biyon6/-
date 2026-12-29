@@ -662,8 +662,6 @@ jobs:
             "Revision301 regression test template SHA-256: $hash301Test",
             "Revision302 patch loader SHA-256: $hash302Loader",
             "Revision302 regression test template SHA-256: $hash302Test",
-            "Revision302 patch loader SHA-256: $hash302Loader",
-            "Revision302 regression test template SHA-256: $hash302Test",
             "Post-patch validation first updates only active regression version assertions to the package/Tauri/Cargo version; it never removes or skips tests.",
             "The source ZIP is built from the validated complete app source.",
             "The dependent Windows job runs regression checks, frontend and Rust tests, then packages and verifies the installer."
@@ -1048,7 +1046,7 @@ jobs:
           $tag = "v0.3.264"
           $notes = Join-Path $env:RUNNER_TEMP "release-notes.md"
           @'
-          Lot Prompt v0.3.264 — Library frame palette alignment
+          Lot Prompt v0.3.264 — Library titlebar and mode-switch backing correction
 
           - Revision287 preserves legacy Completed rows across general backup restore: existing local rows remain intact and backup-only legacy rows are merged by ID without restoring any removed Completed UI/IPC.
           - Revision289 restores the original rule that keeps the + tab button immediately beside the tab strip and removes the unrequested 保管庫・一括登録 control from the LoRA row. The Library bulk-import flow itself remains.
@@ -1134,11 +1132,11 @@ jobs:
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --clobber
             if ($LASTEXITCODE -ne 0) { throw "Could not update the verified installer release asset." }
-            gh release edit $tag --repo biyon6/- --title "Lot Prompt v0.3.264 — Library frame palette alignment" --notes-file $notes
+            gh release edit $tag --repo biyon6/- --title "Lot Prompt v0.3.264 — Library titlebar and mode-switch backing correction" --notes-file $notes
             if ($LASTEXITCODE -ne 0) { throw "Could not update the release title and verified migration notes." }
           } else {
             $global:LASTEXITCODE = 0
-            gh release create $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --title "Lot Prompt v0.3.264 — Library frame palette alignment" --notes-file $notes
+            gh release create $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --title "Lot Prompt v0.3.264 — Library titlebar and mode-switch backing correction" --notes-file $notes
             if ($LASTEXITCODE -ne 0) { throw "Could not publish the verified installer release." }
           }
           $release = gh release view $tag --repo biyon6/- --json url,assets | ConvertFrom-Json

@@ -499,3 +499,23 @@ The first successful upload confirmed that the release asset name existed and re
 - Changed test contracts only where the intended palette or synchronized release version actually changed; no checks removed. Revision203–299: 115/115 automated checks passed; source redundancy/dead-code audit passed.
 - Build limitation at local stage: no node_modules; npm run build stopped at svelte-check: not found, and npm ci did not complete. Do not mark frontend production build, Rust tests, Windows installer build, or published EXE verification complete until the Windows CI release workflow passes. Manual Windows GUI acceptance and target-PC memory before/after measurements are also still outstanding.
 - Regression prevention: a dedicated test fixes the expected difference between visual edge and logical slot at the 3/4 wrap boundary and asserts identical move output. Existing search ordering, stored sort direction, multi-part drag, and Undo/Redo contracts remain in the retained suite.
+
+
+---
+
+## Revision300 — 保管庫の枠・作業面を #212121 に統一（2026-12-30）
+
+### 不具合・原因
+前回の全体配色調整で CSS の基調変数 `--bg` は `#212121` になったが、保管庫の実表示を担う `.panel`、ペイン、カテゴリ一覧、パーツ一覧などに `#1a1a1a`／`#1b1b1b`／`#1c1c1c` が残っていた。そのため保管庫の枠や大きな作業領域に `#212121` がほとんど使われず、入力ウィンドウとデザインが一致して見えなかった。
+
+### 修正
+- `.app-shell.library-shell` に限定した最終 CSS 上書きを追加し、保管庫ウィンドウ外周、主要作業面、ペインの面・枠、カテゴリ閲覧面、検索結果面を `#212121` に統一。
+- 枠線は `#3b3b3b`、浮かせるカードは `#292929`、ホバー面は `#303030` とし、階層と操作可能箇所の視認性を維持。
+- 入力ウィンドウの既存配色、選択／ドロップ中の意味色、ライム／マゼンタの正確な色値は変更しない。
+- DOM、イベント、並び順、検索、ドラッグ＆ドロップの論理先、保存データ、ペイン配置、キャッシュ解放、IPC は変更しない。
+
+### 影響範囲・再発防止
+CSS の保管庫スコープのみ。入力ウィンドウ CSS にはセレクターを適用しない。Revision300 の自動回帰テストで保管庫スコープ、#212121／枠線／階層別グレー、入力ウィンドウ色、ブランド色、バージョン同期を検証する。後続の配色変更でも、グローバル変数だけでなく保管庫のハードコードされた主要サーフェスを確認する。
+
+### 検証・未解決事項
+ローカルソースにパッチを適用し、Revision300 の回帰チェックは PASS。配布可否は Windows CI の全回帰・ビルド・NSIS インストーラー生成・公開ファイル再取得による SHA-256 検証で判定する。実画面での手動 GUI 受け入れと利用者 PC のメモリ／CPU 実測は実施していないため、実施済みとは報告しない。この変更は見た目の調整であり、メモリ／CPU 改善を主張しない。

@@ -519,3 +519,7 @@ CSS の保管庫スコープのみ。入力ウィンドウ CSS にはセレク�
 
 ### 検証・未解決事項
 ローカルソースにパッチを適用し、Revision300 の回帰チェックは PASS。配布可否は Windows CI の全回帰・ビルド・NSIS インストーラー生成・公開ファイル再取得による SHA-256 検証で判定する。実画面での手動 GUI 受け入れと利用者 PC のメモリ／CPU 実測は実施していないため、実施済みとは報告しない。この変更は見た目の調整であり、メモリ／CPU 改善を主張しない。
+
+## Revision301 scope correction — Library titlebar and mode-row backdrop
+
+Revision300's palette override was broader than the user's request and recolored internal Library workspace/pane surfaces. Revision301 supersedes that scope: only the top-level Library titlebar (.app-shell.library-shell > .topbar) and the background row behind the Default/Compact controls (.app-shell.library-shell > .library-controls) receive #212121. The mode-switch surface and active/hover tab fills, panes, cards, results, and input-window styles remain on their existing rules. The Revision301 contract check rejects pane/card selectors and the source test requires exactly two target overrides.

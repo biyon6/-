@@ -11,3 +11,7 @@ No markup, event handling, persisted data, selection rules, drag/drop target, or
 
 ## Verification and limitations
 The automated regression is included in the Windows release workflow. Manual interactive GUI acceptance and user-PC memory/CPU measurements are not claimed unless actually performed. This visual-only CSS adjustment is not presented as a memory/CPU optimization.
+
+## Superseded by Revision301 — scope correction
+
+This Revision300 change is retained as a historical cause record, not as the final accepted behavior. It changed the Library workspace, pane frames, category browser, results, and cards, which exceeded the user's intended scope. Revision301 removes the appended Revision300 CSS block and applies #212121 only to the Library titlebar and the row behind the Default/Compact controls. Tab fills, pane/card surfaces, input styles, behavior and stored data are left unchanged.

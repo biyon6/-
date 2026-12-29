@@ -523,3 +523,15 @@ CSS の保管庫スコープのみ。入力ウィンドウ CSS にはセレク�
 ## Revision301 scope correction — Library titlebar and mode-row backdrop
 
 Revision300's palette override was broader than the user's request and recolored internal Library workspace/pane surfaces. Revision301 supersedes that scope: only the top-level Library titlebar (.app-shell.library-shell > .topbar) and the background row behind the Default/Compact controls (.app-shell.library-shell > .library-controls) receive #212121. The mode-switch surface and active/hover tab fills, panes, cards, results, and input-window styles remain on their existing rules. The Revision301 contract check rejects pane/card selectors and the source test requires exactly two target overrides.
+
+## Revision302 — actual Default/Compact backing correction (verified)
+
+- Cause: Revision301 changed the entire .library-controls row, whose background was already inherited from the #212121 shell. The visible mode-switch backing remained #1c1c1c, so the user correctly reported no visible change.
+- Fix: set .app-shell.library-shell .library-controls .mode-switch to #212121 !important. Keep the active button fill #383838, hover fill #2c2c2c, and all child button behavior unchanged.
+- Explicitly unchanged: pane/category/result/card backgrounds, input-window palette, search/sorting/selection/drag/drop/layout, persistence, IPC, and memory/cache lifecycle.
+- Verification: 118/118 Revision203–302 tests passed locally and in CI. Source redundancy/dead-code audit, Svelte/Vite production build, lazy-chunk checks, Rust tests, Windows NSIS packaging, legacy migration/stale-lock/restart smoke test, and release asset SHA-256 read-back all passed.
+- Release: https://github.com/biyon6/-/releases/tag/v0.3.264
+- Installer: https://github.com/biyon6/-/releases/download/v0.3.264/Lot.Prompt_0.3.264_x64-setup.exe
+- Size: 54,142,148 bytes. SHA-256: 10397501698339ebf5d67a7c3c492b166990309a9507e30663f93ce03db3d96e
+- CI run: https://github.com/biyon6/-/actions/runs/52566828301
+- Manual desktop GUI acceptance remains unperformed. No memory/CPU improvement is claimed for this CSS-only change.

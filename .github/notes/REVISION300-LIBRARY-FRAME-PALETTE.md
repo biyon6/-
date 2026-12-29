@@ -15,3 +15,7 @@ The automated regression is included in the Windows release workflow. Manual int
 ## Superseded by Revision301 — scope correction
 
 This Revision300 change is retained as a historical cause record, not as the final accepted behavior. It changed the Library workspace, pane frames, category browser, results, and cards, which exceeded the user's intended scope. Revision301 removes the appended Revision300 CSS block and applies #212121 only to the Library titlebar and the row behind the Default/Compact controls. Tab fills, pane/card surfaces, input styles, behavior and stored data are left unchanged.
+
+## Superseded scope and final outcome — Revision302
+
+Revision300's broad workspace/pane recoloring was out of scope and was removed by Revision301. Revision301 then targeted the toolbar row instead of the visible dark backing behind the Default/Compact buttons, producing no visible change there. Revision302 corrects the actual target: the .mode-switch backing is #212121; active/hover button fills and pane/card backgrounds are preserved. Do not use Revision300 or v0.3.263 as the accepted visual correction. The final correction is v0.3.264.

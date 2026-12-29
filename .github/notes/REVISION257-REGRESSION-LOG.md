@@ -488,3 +488,14 @@ The first successful upload confirmed that the release asset name existed and re
 - SHA-256: `eead389765191ca49e5b55b44730f3dac98e86c8b25aba9885ccb2e037f3129a`
 - Direct download: https://github.com/biyon6/-/releases/download/v0.3.240/Lot.Prompt_0.3.240_x64-setup.exe
 - Manual Windows interactive GUI acceptance test: not performed.
+
+
+## Revision299 — wrap-edge insertion indicator / neutral dark-gray palette (2026-12-29)
+
+- Root cause: Revision298 canonicalized equivalent after-previous / before-next targets for storage and passed that same canonicalized target to the visual bar. The logical slot was correct, but the bar no longer reflected the actual side of the card under the pointer.
+- Fix: introduced findPartReorderPointerTargetFromPointer, returning logicalHit and raw pointer-side indicatorHit separately. Library.svelte persists the logical target into the existing reorder fields and uses reorderIndicatorPartId / reorderIndicatorPosition for display only. The existing single indicator state and pseudo-element remain; the drop handler still uses/re-resolves logical fields.
+- Correctness/performance: reuse the eligible row list for canonicalization instead of allocating a second Set and filtered array on every pointermove. No timer, polling loop, cache, data deletion, or new background watcher added.
+- Theme: darkest root background #212121; layered surface values #292929, #303030, #383838; borders #484848, #3b3b3b; foreground hierarchy #eeeeee, #c2c2c2, #9e9e9e. Existing magenta (#F0128B, #FF3C9D, #351527, #FF83BF) and lime (#D7F83A, #E3FF59, #293018) accent values preserved.
+- Changed test contracts only where the intended palette or synchronized release version actually changed; no checks removed. Revision203–299: 115/115 automated checks passed; source redundancy/dead-code audit passed.
+- Build limitation at local stage: no node_modules; npm run build stopped at svelte-check: not found, and npm ci did not complete. Do not mark frontend production build, Rust tests, Windows installer build, or published EXE verification complete until the Windows CI release workflow passes. Manual Windows GUI acceptance and target-PC memory before/after measurements are also still outstanding.
+- Regression prevention: a dedicated test fixes the expected difference between visual edge and logical slot at the 3/4 wrap boundary and asserts identical move output. Existing search ordering, stored sort direction, multi-part drag, and Undo/Redo contracts remain in the retained suite.

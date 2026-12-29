@@ -145,9 +145,10 @@ for rel in ("src/lib/Library.svelte", "src/lib/Editor.svelte"):
 # Keep every inherited revision contract aligned; never delete or skip checks.
 for path in sorted((root / "scripts").glob("check-revision*.mjs")):
     content = path.read_text(encoding="utf-8")
+    # Rewrite bare versions plus both one- and two-backslash JavaScript regex spellings.
     migrated = (content.replace(OLD, NEW)
                 .replace(OLD.replace(".", r"\."), NEW.replace(".", r"\."))
-                .replace(OLD.replace(".", r"\\"), NEW.replace(".", r"\\")))
+                .replace(OLD.replace(".", r"\\."), NEW.replace(".", r"\\.")))
     if migrated != content:
         path.write_text(migrated, encoding="utf-8", newline="\n")
 

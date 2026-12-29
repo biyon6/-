@@ -51,7 +51,7 @@ css += r"""
 .app-shell.library-shell .pane-category-panel .panel-head.category-head,
 .app-shell.library-shell .pane-category-panel .breadcrumbs,
 .app-shell.library-shell .target-pane-head,
-.app-shell.library-shell .pane-results-head,
+.app-shell.library-shell .pane-results-head:not(.multi-selected),
 .app-shell.library-shell .pane-search-sort-toolbar,
 .app-shell.library-shell .pane-list-footer {
   background-color: var(--library-frame);
@@ -73,7 +73,7 @@ css += r"""
 .app-shell.library-shell .pane-part-list .part-row {
   border-bottom-color: var(--library-divider);
 }
-.app-shell.library-shell .pane-part-list .part-row:hover {
+.app-shell.library-shell .pane-part-list .part-row:not(.selected):hover {
   background-color: var(--library-control);
   border-color: var(--library-border);
 }
@@ -95,15 +95,11 @@ css += r"""
 }
 .app-shell.library-shell .category-tile-wrap:not(.selected) .category-tile:hover {
   background-color: #333333;
-  border-color: #555555;
+  border-color: #485523;
 }
 .app-shell.library-shell .library-controls .toolbar-icon-action {
   background-color: var(--library-control);
   border-color: var(--library-border);
-}
-.app-shell.library-shell .library-controls .toolbar-icon-action:hover {
-  background-color: #333333;
-  border-color: #555555;
 }
 """
 write("src/app.css", css)
@@ -158,6 +154,18 @@ for rel in ("scripts/check-revision300-library-frame-palette.mjs",
         test = test.replace(OLD, NEW)
     write(rel, test)
 
+# Update inherited version assertions without dropping or skipping regression checks.
+script_dir = root / "scripts"
+updated_tests = []
+for path in sorted(script_dir.glob("check-revision*.mjs")):
+    content = path.read_text(encoding="utf-8")
+    migrated = content.replace(OLD, NEW).replace(OLD.replace(".", r"\\."), NEW.replace(".", r"\\."))
+    if migrated != content:
+        path.write_text(migrated, encoding="utf-8", newline="\\n")
+        updated_tests.append(path.name)
+if not updated_tests:
+    raise SystemExit("Revision303 did not find any inherited stale version assertions")
+
 check = r'''import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = p => readFileSync(p, 'utf8').replace(/\r\n?/g, '\n');
@@ -177,7 +185,7 @@ for (const token of [
   '--library-frame: #212121;', '--library-content: #1f1f1f;',
   '--library-control: #272727;', '--library-divider: #303030;',
   '--library-border: #3a3a3a;', 'background-color: #333333;',
-  'background-color: var(--library-content);', 'border-color: #555555;',
+  'background-color: var(--library-content);', 'border-color: #485523;',
 ]) assert.ok(patch.includes(token), 'palette token: ' + token);
 for (const selector of patch.split('\n').filter(line => line.trim().startsWith('.'))) {
   assert.ok(selector.startsWith('.app-shell.library-shell'), 'unscoped selector: ' + selector);
@@ -187,6 +195,8 @@ for (const selector of [
   '.app-shell.library-shell .pane-category-panel',
   '.app-shell.library-shell .pane-results',
   '.app-shell.library-shell .pane-part-list',
+  '.app-shell.library-shell .pane-results-head:not(.multi-selected)',
+  '.app-shell.library-shell .pane-part-list .part-row:not(.selected):hover',
   '.app-shell.library-shell .pane-search-sort-toolbar',
   '.app-shell.library-shell .category-tile-wrap:not(.selected) .category-tile',
   '.app-shell.library-shell .library-controls .search-box',
@@ -196,10 +206,11 @@ assert.doesNotMatch(patch, /(?:^|[;{\n])\s*(?:display|position|width|height|min-
   'palette patch must not alter geometry or behavior');
 assert.doesNotMatch(patch, /\.editor-shell|\.field-body|\.field-heading|\.prompt-tab|\.positive|\.negative/,
   'input-window UI must not be targeted');
-assert.doesNotMatch(patch, /\.category-tile-wrap\.selected|\.part-row\.selected|\.part-row\.favorite-part|\.mode-switch button\.(?:active|selected)|\.mode-switch button:hover/,
+assert.doesNotMatch(patch, /\.category-tile-wrap\.selected|\.part-row\.selected|\.part-row\.favorite-part|\.mode-switch button\.(?:active|selected)|\.mode-switch button:hover|\.toolbar-icon-action:hover/,
   'selected states, favorites and existing mode tab states must remain untouched');
 assert.match(css, /\.editor-shell\s*\{[^}]*background:\s*#151515;/s);
 assert.match(css, /\.field-body\s*\{[^}]*background:\s*#1f1f1f;/s);
+assert.match(css, /\.library-controls \.toolbar-icon-action:hover\s*\{[^}]*background:\s*#2B321B;/s, 'existing lime toolbar hover remains unchanged');
 for (const accent of ['#D7F83A', '#E3FF59', '#293018', '#F0128B', '#FF3C9D', '#351527', '#FF83BF'])
   assert.ok(css.includes(accent), 'accent preserved: ' + accent);
 for (const file of [pkg, lock, tauri]) assert.equal(file.version, '0.3.265');
@@ -226,11 +237,11 @@ The user's request is to borrow the input-window's neutral color language for th
 - Toolbar/search-sort controls and ordinary category tiles: #272727.
 - Section separators: #303030.
 - Pane/control outlines: #3a3a3a.
-- Hover: #333333 with #555555 outline.
+- Ordinary category-tile hover: #333333 with its existing muted lime border. Toolbar-icon hover preserves the existing lime-tinted treatment.
 
 ## Preserved
 - Library layout, pane dimensions, position, scrolling, stacking, resizing and interactions.
-- Lime and pink accents, selected-category fills, selected part rows, favorite outlines and tab states.
+- Lime and pink accents, selected-category fills, selected part rows, favorite outlines and tab states. Selected-part hover and group-selected pane headers retain their state colors.
 - Input-window CSS and layout.
 
 Revision301/302 only affected the titlebar and mode-switch backing, not the content surfaces shown in the screenshot. Revision303 corrects the actual Library frame, category, result, search and toolbar surfaces.

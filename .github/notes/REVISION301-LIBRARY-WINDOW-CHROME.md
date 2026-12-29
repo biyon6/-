@@ -12,3 +12,12 @@ The mode-switch itself and its active/hover fills are preserved. Pane, category,
 
 ## Verification contract
 Revision301's source test asserts exactly two targeted overrides and checks preserved tab/pane/input colors and version metadata. The release workflow must pass the inherited regression suite, source audit, production build, Rust tests, Windows packaging, migration/restart smoke tests and release asset SHA-256 read-back. CI does not substitute for manual Windows GUI acceptance.
+
+## Final result — 2026-12-30 JST
+
+- GitHub Actions run: PASS — https://github.com/biyon6/-/actions/runs/52562192044
+- 117 regression checks, source redundancy audit, Svelte/Vite production build, lazy-chunk checks, Rust tests, NSIS packaging, migration/restart smoke tests and release asset SHA-256 read-back: all PASS.
+- Published installer: https://github.com/biyon6/-/releases/download/v0.3.263/Lot.Prompt_0.3.263_x64-setup.exe
+- Size: 54,141,286 bytes.
+- SHA-256: c6baf2f91a4032370f785a9d6bb51091586659e8dc696e18e7b0611879100fb3
+- Manual visual verification on the user's Windows desktop was not performed. The fix is limited to two CSS backgrounds; memory/CPU improvements were not measured or claimed.

@@ -535,3 +535,31 @@ Revision300's palette override was broader than the user's request and recolored
 - Size: 54,142,148 bytes. SHA-256: 10397501698339ebf5d67a7c3c492b166990309a9507e30663f93ce03db3d96e
 - CI run: https://github.com/biyon6/-/actions/runs/52566828301
 - Manual desktop GUI acceptance remains unperformed. No memory/CPU improvement is claimed for this CSS-only change.
+
+
+---
+
+## Revision303 — Library palette alignment to Editor window theme (v0.3.265)
+
+- User's two screenshots specify: URL1 = Library window, URL2 = input window. Apply the input window's neutral dark-surface hierarchy to the Library, but retain Library-specific structure and controls; do not copy the Positive/Negative/Trigger/LoRA editor layout.
+- Revision301/302 only changed titlebar and Default/Compact backing and did not change the main content surfaces. The previous "unchanged" report was valid.
+- Revision303 palette: frame/category panel/section headers #212121; results/list/search surfaces #1f1f1f; regular controls and ordinary category tiles #272727; separators #303030; outlines #3a3a3a; ordinary tile hover #333333 with muted lime border. Existing toolbar-icon lime hover, selected category/part, multi-selected pane header, favorite pink and all accents remain intact.
+- CSS selectors are restricted to .app-shell.library-shell. No geometry, spacing, display, overflow, pointer, interaction, IPC, storage or input-window declarations are changed.
+- Regression selector boundaries prevent the Revision300/301/302 tests from accidentally testing later revisions' CSS. Revision303 has its own contract check.
+- Windows CI succeeded: 119/119 regression checks, source redundancy/dead-code audit, Svelte/Vite production build, lazy chunks, Rust tests (71 passed), Windows NSIS installer, legacy migration/repeat-startup/old-data-retention smoke tests and release asset byte read-back.
+- Local rerun of all 119 checks on the generated source ZIP: 119/119 passed. The source ZIP passed archive integrity validation.
+- Release: https://github.com/biyon6/-/releases/tag/v0.3.265
+- Installer: https://github.com/biyon6/-/releases/download/v0.3.265/Lot.Prompt_0.3.265_x64-setup.exe
+- Size 54,140,389 bytes. SHA-256 e2f32eac994ff210fe32cabf08a07a16759cccf04ca0faf298f7023f1e02dcca. Downloaded PE artifact's local SHA-256 and size match the published asset.
+- Build warnings inspected: retired helper storage_relative_key, non-Windows data_dir fallback flagged on Windows, intentionally ignored legacy Tauri argument active_completed_id, unnecessary test mut, and third-party/tool deprecations. Revision304 addresses the first four without changing IPC/data contracts; lucide-svelte and Node tooling deprecations remain.
+- Manual palette acceptance on the user's Windows desktop remains unperformed. CI startup smoke does not validate screenshot-level color rendering. No memory/CPU improvement is claimed for the palette-only change.
+
+## Revision304 — retired storage-comparison dead-code cleanup (v0.3.266)
+
+- Remove the unreferenced storage_relative_key helper left after retirement of old/new storage comparison.
+- Keep data_dir because non-Windows storage_ensure_migrated depends on it; scope it with cfg(not(windows)) to avoid a Windows-target unused warning without removing non-Windows support.
+- Keep the legacy Tauri save_draft active_completed_id parameter name for old callers; bind it to an underscore variable to show its value is intentionally ignored.
+- Remove unnecessary mut from one in-memory SQLite test connection.
+- Dedicated regression test and all metadata version bump to v0.3.266; no SQLite schema/data, migration, IPC key name, Revision303 CSS or Library behavior change.
+- Windows CI run: https://github.com/biyon6/-/actions/runs/52591202338 (running/pending at note update). Do not treat v0.3.266 as complete until 120 regression tests, audit/build/Rust/migration smoke/NSIS/release SHA-256 verification pass.
+- Third-party lucide-svelte@0.468.0 deprecation and Node punycode/Buffer()/url.parse() warnings remain unaddressed and must be reported.

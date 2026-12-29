@@ -159,9 +159,9 @@ script_dir = root / "scripts"
 updated_tests = []
 for path in sorted(script_dir.glob("check-revision*.mjs")):
     content = path.read_text(encoding="utf-8")
-    migrated = content.replace(OLD, NEW).replace(OLD.replace(".", r"\\."), NEW.replace(".", r"\\."))
+    migrated = content.replace(OLD, NEW).replace(OLD.replace(".", r"\."), NEW.replace(".", r"\."))
     if migrated != content:
-        path.write_text(migrated, encoding="utf-8", newline="\\n")
+        path.write_text(migrated, encoding="utf-8", newline="\n")
         updated_tests.append(path.name)
 if not updated_tests:
     raise SystemExit("Revision303 did not find any inherited stale version assertions")

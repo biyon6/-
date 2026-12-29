@@ -13,6 +13,7 @@ for (const token of [
   '.app-shell.library-shell .pane-results',
   '.app-shell.library-shell .pane-part-list',
   '.app-shell.library-shell .category-tile-wrap:not(.selected)',
+  String.raw`OLD.replace(".", r"\\.")`,
   'check:revision305-library-palette-correction',
   'REVISION305_LIBRARY_PALETTE_CORRECTION.md',
 ]) assert.ok(patch.includes(token), 'Revision305 patch contract includes ' + token);

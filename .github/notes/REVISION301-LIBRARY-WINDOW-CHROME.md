@@ -21,3 +21,7 @@ Revision301's source test asserts exactly two targeted overrides and checks pres
 - Size: 54,141,286 bytes.
 - SHA-256: c6baf2f91a4032370f785a9d6bb51091586659e8dc696e18e7b0611879100fb3
 - Manual visual verification on the user's Windows desktop was not performed. The fix is limited to two CSS backgrounds; memory/CPU improvements were not measured or claimed.
+
+## User-reported no-op and final correction — Revision302
+
+Revision301's .library-controls target did not visibly change the dark rectangle behind Default/Compact because that row already inherited #212121 from the shell. The correct visible element is .mode-switch, which was #1c1c1c. Revision302 sets only that backing to #212121 and preserves active/hover button fills. v0.3.264 supersedes this ineffective target selection. Full CI and release asset verification passed: https://github.com/biyon6/-/actions/runs/52566828301

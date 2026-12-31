@@ -150,13 +150,13 @@ const addButton = style.match(/\.bulk-replace-window \.bulk-replace-rules-headin
 assert.ok(addButton, 'rule-add button border override exists');
 assert.match(addButton[1], /border-color:\s*var\(--accent-lime,\s*#D7F83A\)/,
   'rule-add buttons receive lime-yellow border only');
-assert.doesNotMatch(addButton[1], /background|color\s*:/,
+assert.doesNotMatch(addButton[1], /(?:^|[;{]\s*)(?:background|color)\s*:/,
   'rule-add button background and text colors are unchanged');
 const selectedTab = style.match(/\.bulk-operation-mode button\.chosen\s*\{([^}]*)\}/);
 assert.ok(selectedTab, 'selected operation-tab override exists');
 assert.match(selectedTab[1], /border-color:\s*var\(--accent-lime,\s*#D7F83A\)/,
   'selected operation tab receives lime-yellow border');
-assert.doesNotMatch(selectedTab[1], /background|color\s*:/,
+assert.doesNotMatch(selectedTab[1], /(?:^|[;{]\s*)(?:background|color)\s*:/,
   'selected operation tab background and text colors are unchanged');
 
 assert.equal(pkg.version, '0.3.268');

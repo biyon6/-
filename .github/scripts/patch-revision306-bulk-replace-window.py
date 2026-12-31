@@ -120,6 +120,16 @@ for path in sorted((root / "scripts").glob("check-revision*.mjs")):
     if migrated != content:
         path.write_text(migrated, encoding="utf-8", newline="\n")
 
+# Revision208 also guards the interval-rule default. Update its expected value
+# to the new requested default; do not remove or skip that existing regression.
+interval_check = once(
+    read("scripts/check-revision208-display-focus-interval-autoclose.mjs"),
+    "endMarker: '【女の表情】'",
+    "endMarker: '【女の'",
+    "Revision208 default end-marker assertion",
+)
+write("scripts/check-revision208-display-focus-interval-autoclose.mjs", interval_check)
+
 check = r'''import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = p => readFileSync(p, 'utf8').replace(/\r\n?/g, '\n');
@@ -129,6 +139,7 @@ const lock = JSON.parse(read('package-lock.json'));
 const tauri = JSON.parse(read('src-tauri/tauri.conf.json'));
 const cargo = read('src-tauri/Cargo.toml');
 const cargoLock = read('src-tauri/Cargo.lock');
+const intervalTest = read('scripts/check-revision208-display-focus-interval-autoclose.mjs');
 const marker = '/* Revision306: bulk window identity and lime-yellow controls. */';
 const start = window.lastIndexOf(marker);
 assert.notEqual(start, -1, 'Revision306 color block exists');
@@ -136,6 +147,10 @@ const style = window.slice(start, window.lastIndexOf('</style>'));
 
 assert.match(window, /startMarker: '【女の服】', endMarker: '【女の', replacement: ''/,
   'only interval rule 2 defaults to the requested end marker');
+assert.ok(intervalTest.includes("endMarker: '【女の'"),
+  'Revision208 existing regression expects the new second-rule default');
+assert.ok(!intervalTest.includes("endMarker: '【女の表情】'"),
+  'Revision208 no longer asserts the superseded second-rule default');
 assert.match(window, /aria-label="区間ルールを削除"[^>]*><Icon name="trash" size=\{13\}\/><\/button>/,
   'interval rule deletion uses the same trash icon as literal-string rules');
 assert.equal((window.match(/<Icon name="trash" size=\{13\}\/>/g) || []).length, 2,

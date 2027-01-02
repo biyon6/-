@@ -50,10 +50,12 @@ if len(serials) != 1:
     raise RuntimeError(f"Expected one serialized full manual snapshot; got {len(serials)}.")
 serial = serials[0]
 body_var = serial.group("var")
-latest_re = re.compile(r'write_file_atomically\([ \t]*&latest_path[ \t]*,[ \t]*&' + re.escape(body_var) + r'[ \t]*\)[ \t]*\?;')
+latest_re = re.compile(r'write_file_atomically\([^;\n]*&' + re.escape(body_var) + r'[^;\n]*\)\?;')
 latest_writes = list(latest_re.finditer(fn_body))
-if len(latest_writes) != 1 or latest_writes[0].start() <= serial.end():
-    raise RuntimeError("Could not verify the mutable recovery write location/order.")
+if '"LotPrompt-Recovery.json"' not in fn_body and "'LotPrompt-Recovery.json'" not in fn_body:
+    raise RuntimeError("Revision311 could not verify the rolling recovery file target.")
+if not latest_writes or all(match.start() <= serial.end() for match in latest_writes):
+    raise RuntimeError("Could not verify an atomic write of the serialized recovery body after snapshot creation.")
 insert = "\n" + serial.group("indent") + f"write_recovery_version_snapshot(&directory, &{body_var})?;"
 fn_body = fn_body[:serial.end()] + insert + fn_body[serial.end():]
 rust = rust[:start] + fn_body + rust[end:]

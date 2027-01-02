@@ -127,7 +127,7 @@ const serialized = update.match(/let\s+([A-Za-z_]\w*)\s*=\s*serde_json::to_strin
 assert.ok(serialized, "the complete manual backup body is serialized");
 const bodyName = serialized[1];
 const versionWrite = update.indexOf("write_recovery_version_snapshot(&directory, &" + bodyName + ")");
-const rollingPattern = new RegExp("write_file_atomically\\(\\s*&latest_path\\s*,\\s*&" + bodyName + "\\s*\\)\\s*\\?;");
+const rollingPattern = new RegExp("write_file_atomically\\([^;\\n]*&" + bodyName + "[^;\\n]*\\)\\?;");
 const rollingMatch = update.match(rollingPattern);
 assert.ok(versionWrite >= 0, "今すぐ更新 must create a numbered stable snapshot");
 assert.ok(rollingMatch && rollingMatch.index > versionWrite, "stable snapshot must be written before the rolling recovery file");

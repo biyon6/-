@@ -84,10 +84,10 @@ assert.deepEqual(latestTen(Array.from({length:15}, (_,i)=>i+1)), Array.from({len
 
     r289_path = scripts / "check-revision289-input-layout-selection-data-guard.mjs"
     r289 = r289_path.read_text(encoding="utf-8")
-    old_preview = r"promptTextColorPreviewFor\\('lora'\\)"
-    new_preview = r"promptTextColorPreviewFor\\('lora',promptTextColorPicker\\)"
-    old_context = r"promptContextSelectionFor\\('lora'\\)"
-    new_context = r"promptContextSelectionFor\\('lora',promptTextColorPicker,promptInputContextMenu\\)"
+    old_preview = r"promptTextColorPreviewFor\('lora'\)"
+    new_preview = r"promptTextColorPreviewFor\('lora',promptTextColorPicker\)"
+    old_context = r"promptContextSelectionFor\('lora'\)"
+    new_context = r"promptContextSelectionFor\('lora',promptTextColorPicker,promptInputContextMenu\)"
     preview_count = r289.count(old_preview)
     context_count = r289.count(old_context)
     if preview_count < 2 or context_count < 2:
@@ -103,8 +103,8 @@ assert.deepEqual(latestTen(Array.from({length:15}, (_,i)=>i+1)), Array.from({len
 
     r308_path = scripts / "check-revision308-selected-text-color-and-tabset-titles.mjs"
     r308 = r308_path.read_text(encoding="utf-8")
-    old_positive = r"promptTextColorPreviewFor\\('positive'\\)"
-    new_positive = r"promptTextColorPreviewFor\\('positive',promptTextColorPicker\\)"
+    old_positive = r"promptTextColorPreviewFor\('positive'\)"
+    new_positive = r"promptTextColorPreviewFor\('positive',promptTextColorPicker\)"
     if r308.count(old_positive) != 1:
         raise RuntimeError("Revision312 could not locate the inherited Positive live-preview assertion.")
     r308 = r308.replace(old_positive, new_positive, 1)
@@ -114,7 +114,7 @@ assert.deepEqual(latestTen(Array.from({length:15}, (_,i)=>i+1)), Array.from({len
     assert "RECOVERY_VERSION_HISTORY_LIMIT: usize = 10" in updated
     assert "const latestTen =" in updated and "const latestFour =" not in updated
     preview_check = r308_path.read_text(encoding="utf-8")
-    assert r"promptTextColorPreviewFor\\('positive',promptTextColorPicker\\)" in preview_check
+    assert r"promptTextColorPreviewFor\('positive',promptTextColorPicker\)" in preview_check
     print("Revision312 inherited regression contracts PASS: ten-version retention fixtures and updated live-preview/LoRA source contracts; tests retained.")
 
 

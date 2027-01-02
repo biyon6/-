@@ -17,7 +17,7 @@ for (const token of [
   'EXPECTED_CHUNKS = 14',
   'git apply --check',
   'git apply',
-  'Revision308-payload-chunks',
+  'revision308-payload-chunks',
 ]) {
   assert.ok(workflow.includes(token) || loader.includes(token),
     'Revision308 CI/build pipeline contract is missing: ' + token);

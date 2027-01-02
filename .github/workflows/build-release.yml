@@ -1,7 +1,7 @@
-name: Build and publish LotPrompt v0.3.270 (Revision250-308)
+name: Build and publish LotPrompt v0.3.270 (Revision250-309)
 # Revision257 validation rerun: test now matches the multi-line CSS comment prefix.
 # Revision280: version-contract migration is integrated into the data-safe source patch.
-# Revision308 retry after correcting the patch-loader contract assertions.
+# Revision309 repairs selection visibility and expands Positive/Negative tab sets to 18.
 
 'on':
   push:
@@ -100,6 +100,9 @@ name: Build and publish LotPrompt v0.3.270 (Revision250-308)
       - ".github/scripts/patch-revision308-selected-text-color-and-tabset-titles.py"
       - ".github/scripts/revision308-check.mjs"
       - ".github/scripts/revision308-payload-chunks/**"
+      - ".github/scripts/patch-revision309-selection-color-tab-titles.py"
+      - ".github/scripts/revision309-patch.bz2.b64"
+      - ".github/scripts/revision309-check.mjs"
       - ".github/scripts/revision284-285-patch.py.gz.b64"
       - ".github/scripts/revision280-payload-chunks/00.b64"
       - ".github/scripts/revision280-payload-chunks/01.b64"
@@ -555,6 +558,13 @@ jobs:
           node .github/scripts/revision308-check.mjs
           python .github/scripts/patch-revision308-selected-text-color-and-tabset-titles.py "$LOT_PROMPT_SOURCE"
 
+      - name: Revision309 repairs actual selection overlay and expands Positive/Negative tab sets to 18
+        shell: bash
+        run: |
+          python -m py_compile .github/scripts/patch-revision309-selection-color-tab-titles.py
+          node .github/scripts/revision309-check.mjs
+          python .github/scripts/patch-revision309-selection-color-tab-titles.py "$LOT_PROMPT_SOURCE"
+
       - name: Add fix notes and patch manifest
         shell: pwsh
         run: |
@@ -647,10 +657,13 @@ jobs:
           $hash308Loader = (Get-FileHash ".github/scripts/patch-revision308-selected-text-color-and-tabset-titles.py" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash308Test = (Get-FileHash ".github/scripts/revision308-check.mjs" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash308Chunks = @(Get-ChildItem ".github/scripts/revision308-payload-chunks/*.b64" -File | Sort-Object Name | ForEach-Object { (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() })
+          $hash309Loader = (Get-FileHash ".github/scripts/patch-revision309-selection-color-tab-titles.py" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $hash309Test = (Get-FileHash ".github/scripts/revision309-check.mjs" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $hash309Payload = (Get-FileHash ".github/scripts/revision309-patch.bz2.b64" -Algorithm SHA256).Hash.ToLowerInvariant()
           $hash277Chunks = @("00","01","02","03","04","05" | ForEach-Object { (Get-FileHash ".github/scripts/revision277-payload-chunks/$_.b64" -Algorithm SHA256).Hash.ToLowerInvariant() })
           $manifest = @(
             "LotPrompt source patch manifest",
-            "Target version: 0.3.270 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260 + Revision261 + Revision262 + Revision263 + Revision264 + Revision265 + Revision266 + Revision267 + Revision268 + Revision269 + Revision270 + Revision271 + Revision272 + Revision273 + Revision274 + Revision275 + Revision276 + Revision277 + Revision278 + Revision279 + Revision280 + Revision281 + Revision282 + Revision283 + Revision284 + Revision285 + Revision286 + Revision287 + Revision288 + Revision289 + Revision290 + Revision291 + Revision292 + Revision293 + Revision294 + Revision295 + Revision296 + Revision297 + Revision298 + Revision299 + Revision300 + Revision301 + Revision302 + Revision303 + Revision304 + Revision305 + Revision306 + Revision307 + Revision308)",
+            "Target version: 0.3.270 (Revision250 + Revision251 + Revision252 + Revision253 + Revision254 + Revision255 + Revision256 + Revision257 + Revision258 + Revision259 + Revision260 + Revision261 + Revision262 + Revision263 + Revision264 + Revision265 + Revision266 + Revision267 + Revision268 + Revision269 + Revision270 + Revision271 + Revision272 + Revision273 + Revision274 + Revision275 + Revision276 + Revision277 + Revision278 + Revision279 + Revision280 + Revision281 + Revision282 + Revision283 + Revision284 + Revision285 + Revision286 + Revision287 + Revision288 + Revision289 + Revision290 + Revision291 + Revision292 + Revision293 + Revision294 + Revision295 + Revision296 + Revision297 + Revision298 + Revision299 + Revision300 + Revision301 + Revision302 + Revision303 + Revision304 + Revision305 + Revision306 + Revision307 + Revision308 + Revision309)",
             "Base: 0.3.217 (Revision249)",
             "Revision250 patch SHA-256: $hash250",
             "Revision251 patch SHA-256: $hash251",
@@ -745,6 +758,10 @@ jobs:
              "Revision308 CI contract test SHA-256: $hash308Test",
              "Revision308 compressed patch payload chunk SHA-256: $($hash308Chunks -join ';')",
             "Revision308 adds selection-based text colours, internal-copy range metadata with plain-text OS clipboard compatibility, colour metadata Undo/Redo, and independent Positive/Negative tab-set titles.",
+            "Revision309 patch loader SHA-256: $hash309Loader",
+            "Revision309 CI contract test SHA-256: $hash309Test",
+            "Revision309 compressed patch payload SHA-256: $hash309Payload",
+            "Revision309 expands Positive/Negative tab sets from 9 to 18, fixes right-click selection/caret visibility, and migrates older shared title lists into independent persisted arrays.",
             "Post-patch validation first updates only active regression version assertions to the package/Tauri/Cargo version; it never removes or skips tests.",
             "The source ZIP is built from the validated complete app source.",
             "The dependent Windows job runs regression checks, frontend and Rust tests, then packages and verifies the installer."
@@ -759,7 +776,7 @@ jobs:
           $package = Get-Content (Join-Path $source "package.json") -Raw | ConvertFrom-Json
           $tauri = Get-Content (Join-Path $source "src-tauri/tauri.conf.json") -Raw | ConvertFrom-Json
           if ($package.version -ne "0.3.270" -or $tauri.version -ne "0.3.270") { throw "Version mismatch after patches." }
-          foreach ($f in @("src/lib/Editor.svelte","src/lib/Library.svelte","src/lib/SettingsPanel.svelte","src-tauri/src/lib.rs","docs/REVISION274-276-DATA-PROTECTION-LOG.md","docs/REVISION277_DATA_PROTECTION_AUDIT.md","docs/REVISION277_TEST_RESULTS.md","docs/REVISION278_DATA_PROTECTION_AUDIT.md","docs/REVISION278_TEST_RESULTS.md","docs/REVISION279_BULK_REPLACE_INSERTION.md","docs/REVISION279_TEST_RESULTS.md","scripts/check-revision277-pane-geometry.mjs","scripts/check-revision277-insertion-priority.mjs","scripts/check-revision277-startup-lock.mjs","scripts/check-revision277-context-menu.mjs","scripts/check-revision278-lora-insertion-routing.mjs","scripts/check-revision278-pane-workspace-scroll.mjs","scripts/check-revision279-bulk-replace-insertion-target.mjs","scripts/check-revision280-pane-geometry-safety.mjs","docs/REVISION280_DATA_PROTECTION_AUDIT.md","docs/REVISION280_TEST_RESULTS.md","scripts/check-revision281-storage-locked-webview-cache.mjs","scripts/check-revision281-editor-tab-blank-context-menu.mjs","docs/REVISION281_STORAGE_COMPARISON_LOCKED_CACHE.md","docs/REVISION281_TEST_RESULTS.md","scripts/check-revision282-live-cookie-settings-layout.mjs","docs/REVISION282_LIVE_WEBVIEW_COOKIE_AND_SETTINGS_LAYOUT.md","docs/REVISION282_TEST_RESULTS.md","scripts/check-revision283-rightclick-live-cookie.mjs","docs/REVISION283_CONTEXT_MENU_AND_LIVE_COOKIE_FIX.md","docs/REVISION283_TEST_RESULTS.md","scripts/check-revision284-storage-mutable-webview.mjs","scripts/check-revision285-bounded-pane-preload.mjs","scripts/check-revision285-memory-audit.mjs","docs/REVISION284_WEBVIEW_MIGRATION_INTEGRITY.md","docs/REVISION285_MEMORY_LIFECYCLE.md","docs/REVISION285_TEST_RESULTS.md","docs/REVISION286_COMPLETED_REMOVAL.md","docs/REVISION286_TEST_RESULTS.md","docs/REVISION287_LEGACY_COMPLETED_BACKUP_RETENTION.md","scripts/check-revision286-completed-removal.mjs","scripts/check-revision288-input-tab-layout.mjs","docs/REVISION288_INPUT_TAB_LAYOUT_FIX.md","docs/REVISION288_TEST_RESULTS.md","scripts/check-revision289-input-layout-selection-data-guard.mjs","scripts/check-revision290-route-lazy-loading-memory.mjs","scripts/verify-revision290-lazy-chunks.mjs","scripts/check-revision291-memory-cache-release-lazy-panels.mjs","scripts/verify-revision291-lazy-modal-chunks.mjs","scripts/check-revision292-compact-category-tree-cache.mjs","docs/REVISION292_CATEGORY_TREE_CACHE.md","docs/REVISION292_TEST_RESULTS.md","docs/REVISION294_R293_RUST_TEST_CLEANUP.md","docs/REVISION295_R293_MANIFEST_BYTE_SCAN_FIX.md","src-tauri/src/memory_trim.rs","scripts/check-revision293-retire-comparison-and-idle-memory.mjs","docs/REVISION293_IDLE_MEMORY_AND_COMPARISON_RETIREMENT.md","docs/REVISION293_TEST_RESULTS.md","docs/REVISION289_INPUT_UI_AND_DATA_SAFETY.md","docs/REVISION289_TEST_RESULTS.md","docs/REVISION290_WEBVIEW_LAZY_LOADING.md","docs/REVISION290_TEST_RESULTS.md","docs/REVISION291_MEMORY_CACHE_RELEASE.md","docs/REVISION291_TEST_RESULTS.md","scripts/check-revision296-ime-composition-visibility.mjs","scripts/check-revision297-pane-order-scroll-category-search.mjs","docs/REVISION296_IME_COMPOSITION_VISIBILITY.md","docs/REVISION297_PANE_SORT_SCROLL_AND_SEARCH_CATEGORIES.md","docs/REVISION297_TEST_RESULTS.md","scripts/check-revision298-search-order-and-drag-insertion.mjs","scripts/check-revision300-library-frame-palette.mjs","docs/REVISION298_SEARCH_ORDER_AND_DRAG_INSERTION.md","docs/REVISION300_LIBRARY_FRAME_PALETTE.md","docs/REVISION298_TEST_RESULTS.md","scripts/check-revision301-library-window-chrome.mjs","docs/REVISION301_LIBRARY_WINDOW_CHROME.md","scripts/check-revision302-mode-switch-backing.mjs","docs/REVISION302_MODE_SWITCH_BACKING.md","scripts/check-revision303-library-palette.mjs","docs/REVISION303_LIBRARY_PALETTE_ALIGNMENT.md","scripts/check-revision304-storage-comparison-dead-code-cleanup.mjs","docs/REVISION304_STORAGE_COMPARISON_DEAD_CODE_CLEANUP.md","scripts/check-revision305-library-palette-correction.mjs","docs/REVISION305_LIBRARY_PALETTE_CORRECTION.md","scripts/check-revision306-bulk-replace-window-appearance.mjs","docs/REVISION306_BULK_REPLACE_WINDOW_APPEARANCE.md","src/lib/promptCopyHistoryPersistence.ts","scripts/check-revision307-copy-undo-history-quota.mjs","docs/REVISION307_COPY_UNDO_HISTORY_QUOTA.md","src/lib/promptTextColors.ts","scripts/check-revision308-selected-text-color-and-tabset-titles.mjs","docs/REVISION308_SELECTED_TEXT_COLOR_AND_TABSET_TITLES.md","docs/REVISION308_TEST_RESULTS.md","SOURCE-PATCH-MANIFEST.txt")) {
+          foreach ($f in @("src/lib/Editor.svelte","src/lib/Library.svelte","src/lib/SettingsPanel.svelte","src-tauri/src/lib.rs","docs/REVISION274-276-DATA-PROTECTION-LOG.md","docs/REVISION277_DATA_PROTECTION_AUDIT.md","docs/REVISION277_TEST_RESULTS.md","docs/REVISION278_DATA_PROTECTION_AUDIT.md","docs/REVISION278_TEST_RESULTS.md","docs/REVISION279_BULK_REPLACE_INSERTION.md","docs/REVISION279_TEST_RESULTS.md","scripts/check-revision277-pane-geometry.mjs","scripts/check-revision277-insertion-priority.mjs","scripts/check-revision277-startup-lock.mjs","scripts/check-revision277-context-menu.mjs","scripts/check-revision278-lora-insertion-routing.mjs","scripts/check-revision278-pane-workspace-scroll.mjs","scripts/check-revision279-bulk-replace-insertion-target.mjs","scripts/check-revision280-pane-geometry-safety.mjs","docs/REVISION280_DATA_PROTECTION_AUDIT.md","docs/REVISION280_TEST_RESULTS.md","scripts/check-revision281-storage-locked-webview-cache.mjs","scripts/check-revision281-editor-tab-blank-context-menu.mjs","docs/REVISION281_STORAGE_COMPARISON_LOCKED_CACHE.md","docs/REVISION281_TEST_RESULTS.md","scripts/check-revision282-live-cookie-settings-layout.mjs","docs/REVISION282_LIVE_WEBVIEW_COOKIE_AND_SETTINGS_LAYOUT.md","docs/REVISION282_TEST_RESULTS.md","scripts/check-revision283-rightclick-live-cookie.mjs","docs/REVISION283_CONTEXT_MENU_AND_LIVE_COOKIE_FIX.md","docs/REVISION283_TEST_RESULTS.md","scripts/check-revision284-storage-mutable-webview.mjs","scripts/check-revision285-bounded-pane-preload.mjs","scripts/check-revision285-memory-audit.mjs","docs/REVISION284_WEBVIEW_MIGRATION_INTEGRITY.md","docs/REVISION285_MEMORY_LIFECYCLE.md","docs/REVISION285_TEST_RESULTS.md","docs/REVISION286_COMPLETED_REMOVAL.md","docs/REVISION286_TEST_RESULTS.md","docs/REVISION287_LEGACY_COMPLETED_BACKUP_RETENTION.md","scripts/check-revision286-completed-removal.mjs","scripts/check-revision288-input-tab-layout.mjs","docs/REVISION288_INPUT_TAB_LAYOUT_FIX.md","docs/REVISION288_TEST_RESULTS.md","scripts/check-revision289-input-layout-selection-data-guard.mjs","scripts/check-revision290-route-lazy-loading-memory.mjs","scripts/verify-revision290-lazy-chunks.mjs","scripts/check-revision291-memory-cache-release-lazy-panels.mjs","scripts/verify-revision291-lazy-modal-chunks.mjs","scripts/check-revision292-compact-category-tree-cache.mjs","docs/REVISION292_CATEGORY_TREE_CACHE.md","docs/REVISION292_TEST_RESULTS.md","docs/REVISION294_R293_RUST_TEST_CLEANUP.md","docs/REVISION295_R293_MANIFEST_BYTE_SCAN_FIX.md","src-tauri/src/memory_trim.rs","scripts/check-revision293-retire-comparison-and-idle-memory.mjs","docs/REVISION293_IDLE_MEMORY_AND_COMPARISON_RETIREMENT.md","docs/REVISION293_TEST_RESULTS.md","docs/REVISION289_INPUT_UI_AND_DATA_SAFETY.md","docs/REVISION289_TEST_RESULTS.md","docs/REVISION290_WEBVIEW_LAZY_LOADING.md","docs/REVISION290_TEST_RESULTS.md","docs/REVISION291_MEMORY_CACHE_RELEASE.md","docs/REVISION291_TEST_RESULTS.md","scripts/check-revision296-ime-composition-visibility.mjs","scripts/check-revision297-pane-order-scroll-category-search.mjs","docs/REVISION296_IME_COMPOSITION_VISIBILITY.md","docs/REVISION297_PANE_SORT_SCROLL_AND_SEARCH_CATEGORIES.md","docs/REVISION297_TEST_RESULTS.md","scripts/check-revision298-search-order-and-drag-insertion.mjs","scripts/check-revision300-library-frame-palette.mjs","docs/REVISION298_SEARCH_ORDER_AND_DRAG_INSERTION.md","docs/REVISION300_LIBRARY_FRAME_PALETTE.md","docs/REVISION298_TEST_RESULTS.md","scripts/check-revision301-library-window-chrome.mjs","docs/REVISION301_LIBRARY_WINDOW_CHROME.md","scripts/check-revision302-mode-switch-backing.mjs","docs/REVISION302_MODE_SWITCH_BACKING.md","scripts/check-revision303-library-palette.mjs","docs/REVISION303_LIBRARY_PALETTE_ALIGNMENT.md","scripts/check-revision304-storage-comparison-dead-code-cleanup.mjs","docs/REVISION304_STORAGE_COMPARISON_DEAD_CODE_CLEANUP.md","scripts/check-revision305-library-palette-correction.mjs","docs/REVISION305_LIBRARY_PALETTE_CORRECTION.md","scripts/check-revision306-bulk-replace-window-appearance.mjs","docs/REVISION306_BULK_REPLACE_WINDOW_APPEARANCE.md","src/lib/promptCopyHistoryPersistence.ts","scripts/check-revision307-copy-undo-history-quota.mjs","docs/REVISION307_COPY_UNDO_HISTORY_QUOTA.md","src/lib/promptTextColors.ts","scripts/check-revision308-selected-text-color-and-tabset-titles.mjs","docs/REVISION308_SELECTED_TEXT_COLOR_AND_TABSET_TITLES.md","docs/REVISION308_TEST_RESULTS.md","src/lib/promptTabSets.ts","src/lib/promptSelectionOverlay.ts","scripts/check-revision309-selection-color-tab-titles.mjs","docs/REVISION309_SELECTION_AND_TABSET_CORRECTION.md","SOURCE-PATCH-MANIFEST.txt")) {
             if (-not (Test-Path (Join-Path $source $f) -PathType Leaf)) { throw "Missing final source file: $f" }
           }
 
@@ -768,7 +785,7 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $source = $env:LOT_PROMPT_SOURCE
-          $out = Join-Path $env:RUNNER_TEMP "LotPrompt-v0.3.270-Revision250-308-CompleteSource.zip"
+          $out = Join-Path $env:RUNNER_TEMP "LotPrompt-v0.3.270-Revision250-309-CompleteSource.zip"
           Compress-Archive -Path (Join-Path $source "*") -DestinationPath $out -CompressionLevel Optimal -Force
           $verify = Join-Path $env:RUNNER_TEMP "source-zip-readback"
           Expand-Archive -LiteralPath $out -DestinationPath $verify -Force
@@ -780,8 +797,8 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: LotPrompt-v0.3.270-Revision250-308-CompleteSource
-          path: ${{ runner.temp }}/LotPrompt-v0.3.270-Revision250-308-CompleteSource.zip
+          name: LotPrompt-v0.3.270-Revision250-309-CompleteSource
+          path: ${{ runner.temp }}/LotPrompt-v0.3.270-Revision250-309-CompleteSource.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -803,7 +820,7 @@ jobs:
       - name: Download patched complete source artifact
         uses: actions/download-artifact@v4
         with:
-          name: LotPrompt-v0.3.270-Revision250-308-CompleteSource
+          name: LotPrompt-v0.3.270-Revision250-309-CompleteSource
           path: ${{ runner.temp }}/source-artifact
 
       - name: Expand patched source
@@ -830,7 +847,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "npm ci failed with exit code $LASTEXITCODE" }
           } finally { Pop-Location }
 
-      - name: Run inherited Revision203-249 and new Revision250-308 regression checks
+      - name: Run inherited Revision203-249 and Revision250-308 regression checks plus focused Revision309 validation
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -927,7 +944,11 @@ jobs:
                 Write-Host "REGRESSION_CHECK_FAILED=$check"
               }
             }
+            Write-Host "RUN_REGRESSION_CHECK=check:revision309-selection-color-tab-titles"
+            npm run check:revision309-selection-color-tab-titles
+            if ($LASTEXITCODE -ne 0) { $failures += "check:revision309-selection-color-tab-titles (exit $LASTEXITCODE)" }
             Write-Host "REVISION_REGRESSION_CHECK_COUNT=$($checks.Count)"
+            Write-Host "REVISION_TOTAL_CHECK_COUNT=$($checks.Count + 1)"
             if ($failures.Count -gt 0) { throw ("Regression checks failed: " + ($failures -join "; ")) }
           } finally { Pop-Location }
 
@@ -1135,7 +1156,7 @@ jobs:
           $tag = "v0.3.270"
           $notes = Join-Path $env:RUNNER_TEMP "release-notes.md"
           @'
-          Lot Prompt v0.3.270 — Selected text colour and independent Positive/Negative tab-set titles
+          Lot Prompt v0.3.270 — Fixed selection visibility and 18 independent Positive/Negative tab sets
 
           - Revision287 preserves legacy Completed rows across general backup restore: existing local rows remain intact and backup-only legacy rows are merged by ID without restoring any removed Completed UI/IPC.
           - Revision289 restores the original rule that keeps the + tab button immediately beside the tab strip and removes the unrequested 保管庫・一括登録 control from the LoRA row. The Library bulk-import flow itself remains.
@@ -1215,7 +1236,8 @@ jobs:
           - Revision306 makes the bulk-processing window identifiable with a lime-yellow titlebar and checkbox accents; adds lime-only outlines to rule-add buttons and the selected operation tab; matches interval-rule deletion to the trash icon; and changes only interval rule 2’s default end marker to 【女の.
            - Revision307 limits copy Undo/Redo histories to six entries per direction and 96 KiB of serialized JSON per content slot. If localStorage remains full or one snapshot is oversized, only the relevant history key is cleared and the current session retains bounded history in memory; copied tab-set/window state stays applied, and unrelated saved prompt/tab-set data is never removed.
           - Revision308 adds selected-range text colour formatting, range metadata support for internal copy/paste and Undo/Redo while the OS clipboard remains plain text, and independently persisted Positive/Negative tab-set names.
-          - Run all 124 Revision203–308 regression checks, source redundancy/dead-code audit, production frontend build, verify route-specific view chunks and lazy modal chunks, Rust tests, Windows NSIS packaging, seeded legacy migration/restart/old-data-retention smoke tests and published-installer SHA-256 read-back. Automated source tests do not replace final manual Windows GUI acceptance.
+          - Revision309 fixes visible selection/caret rendering while the right-click menu owns focus, enables overlay text for uncolored ranges in all four prompt fields, and expands Positive/Negative sets from 9 to 18 with legacy title migration preserving indices 1–9.
+          - Run all 124 Revision203–308 regression checks plus the focused Revision309 selection/18-set migration check, source redundancy/dead-code audit, production frontend build, verify route-specific view chunks and lazy modal chunks, Rust tests, Windows NSIS packaging, seeded legacy migration/restart/old-data-retention smoke tests and published-installer SHA-256 read-back. Automated source tests do not replace final manual Windows GUI acceptance.
 
           The automated checks do not replace manual interactive Windows GUI acceptance.
 
@@ -1226,11 +1248,11 @@ jobs:
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --clobber
             if ($LASTEXITCODE -ne 0) { throw "Could not update the verified installer release asset." }
-            gh release edit $tag --repo biyon6/- --title "Lot Prompt v0.3.270 — Selected text colour and independent Positive/Negative tab-set titles" --notes-file $notes
+            gh release edit $tag --repo biyon6/- --title "Lot Prompt v0.3.270 — Fixed selection visibility and 18 independent Positive/Negative tab sets" --notes-file $notes
             if ($LASTEXITCODE -ne 0) { throw "Could not update the release title and verified migration notes." }
           } else {
             $global:LASTEXITCODE = 0
-            gh release create $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --title "Lot Prompt v0.3.270 — Selected text colour and independent Positive/Negative tab-set titles" --notes-file $notes
+            gh release create $tag $env:LOT_PROMPT_RELEASE_EXE --repo biyon6/- --title "Lot Prompt v0.3.270 — Fixed selection visibility and 18 independent Positive/Negative tab sets" --notes-file $notes
             if ($LASTEXITCODE -ne 0) { throw "Could not publish the verified installer release." }
           }
           $release = gh release view $tag --repo biyon6/- --json url,assets | ConvertFrom-Json

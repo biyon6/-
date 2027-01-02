@@ -10,7 +10,7 @@ for (const token of [
   'Expected exactly 124 Revision203-308',
   'if ($checks.Count -ne 124)',
   'Lot.Prompt_0.3.270_x64-setup.exe',
-  'LotPrompt-v0.3.270-Revision250-308-CompleteSource.zip',
+  'LotPrompt-v0.3.270-Revision250-309-CompleteSource.zip',
   'v0.3.270',
   'EXPECTED_PATCH_SHA256',
   'EXPECTED_B64_SHA256',

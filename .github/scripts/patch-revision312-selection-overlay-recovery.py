@@ -13,7 +13,7 @@ def migrate_current_version_contracts(source_root: Path) -> None:
     too; changing only package metadata otherwise makes unrelated historic
     behavior checks fail before testing that behavior.
     """
-    pattern = re.compile(r'0(\\*)\\.3(\\*)\\.271')
+    pattern = re.compile(r'0(\\*)\.3(\\*)\.271')
     test_files = sorted((source_root / "scripts").glob("check-revision*.mjs"))
     if not test_files:
         raise RuntimeError("Revision312 could not find inherited revision contract tests.")
@@ -82,3 +82,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

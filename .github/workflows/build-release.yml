@@ -838,7 +838,7 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $source = $env:LOT_PROMPT_SOURCE
-          $out = Join-Path $env:RUNNER_TEMP "LotPrompt-v0.3.272-Revision250-311-CompleteSource.zip"
+          $out = Join-Path $env:RUNNER_TEMP "LotPrompt-v0.3.272-Revision250-312-CompleteSource.zip"
           Compress-Archive -Path (Join-Path $source "*") -DestinationPath $out -CompressionLevel Optimal -Force
           $verify = Join-Path $env:RUNNER_TEMP "source-zip-readback"
           Expand-Archive -LiteralPath $out -DestinationPath $verify -Force
@@ -850,8 +850,8 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: LotPrompt-v0.3.272-Revision250-311-CompleteSource
-          path: ${{ runner.temp }}/LotPrompt-v0.3.272-Revision250-311-CompleteSource.zip
+          name: LotPrompt-v0.3.272-Revision250-312-CompleteSource
+          path: ${{ runner.temp }}/LotPrompt-v0.3.272-Revision250-312-CompleteSource.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -873,7 +873,7 @@ jobs:
       - name: Download patched complete source artifact
         uses: actions/download-artifact@v4
         with:
-          name: LotPrompt-v0.3.272-Revision250-311-CompleteSource
+          name: LotPrompt-v0.3.272-Revision250-312-CompleteSource
           path: ${{ runner.temp }}/source-artifact
 
       - name: Expand patched source

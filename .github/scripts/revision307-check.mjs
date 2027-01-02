@@ -1,3 +1,4 @@
+// Revision308 CI retry: trigger through a path already watched by the default-branch workflow.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const patch = readFileSync('.github/scripts/patch-revision307-copy-undo-history-quota.py', 'utf8');

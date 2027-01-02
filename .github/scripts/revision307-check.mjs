@@ -21,6 +21,7 @@ assert.ok(workflow.includes('.github/scripts/revision307-check.mjs'), 'workflow 
 assert.ok(workflow.includes('Apply Revision307 bounded copy Undo history persistence'), 'workflow applies Revision307 after Revision306');
 assert.ok(workflow.includes('check:revision307-copy-undo-history-quota'), 'workflow requires the generated quota regression test');
 assert.ok(workflow.includes('Expected exactly 123 Revision203-307'), 'workflow enforces all 123 inherited/current checks');
+assert.ok(workflow.includes('if ($checks.Count -ne 123)'), 'workflow compares the actual regression count against 123');
 assert.ok(workflow.includes('Revision307 copy Undo history quota patch SHA-256'), 'manifest records Revision307 patch hash');
 assert.ok(workflow.includes('scripts/check-revision307-copy-undo-history-quota.mjs'), 'workflow requires the generated regression test');
 assert.ok(workflow.includes('docs/REVISION307_COPY_UNDO_HISTORY_QUOTA.md'), 'workflow requires the generated handoff note');

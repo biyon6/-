@@ -15,8 +15,8 @@ for (const token of [
   'EXPECTED_PATCH_SHA256',
   'EXPECTED_B64_SHA256',
   'EXPECTED_CHUNKS = 14',
-  'subprocess.run(["git", "apply", "--check", str(patch_path)]',
-  'subprocess.run(["git", "apply", str(patch_path)]',
+  'subprocess.run(["git", "apply", "--check", "--exclude=SOURCE-PATCH-MANIFEST.txt", str(patch_path)]',
+  'subprocess.run(["git", "apply", "--exclude=SOURCE-PATCH-MANIFEST.txt", str(patch_path)]',
   'revision308-payload-chunks',
 ]) {
   assert.ok(workflow.includes(token) || loader.includes(token),

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 const workflow = readFileSync('.github/workflows/build-release.yml', 'utf8');
 const loader = readFileSync('.github/scripts/patch-revision310-live-text-color-picker.py', 'utf8');
 for (const token of [
-  'Build and publish LotPrompt v0.3.271 (Revision250-311)',
+  'Build and publish LotPrompt v0.3.272 (Revision250-312)',
   'Revision310 fixes live selected-text coloring, visible selection and color-picker behavior',
   '.github/scripts/patch-revision310-live-text-color-picker.py',
   '.github/scripts/revision310-patch.bz2.b64',
@@ -11,7 +11,7 @@ for (const token of [
   'check:revision310-live-text-color-picker',
   'RUN_REGRESSION_CHECK=check:revision310-live-text-color-picker',
   'REVISION_TOTAL_CHECK_COUNT=$($checks.Count + 3)',
-  'LotPrompt-v0.3.271-Revision250-311-CompleteSource.zip',
+  'LotPrompt-v0.3.272-Revision250-312-CompleteSource.zip',
   'Revision310 patch loader SHA-256: $hash310Loader',
   'Revision310 CI contract test SHA-256: $hash310Test',
   'Revision310 compressed patch payload SHA-256: $hash310Payload',

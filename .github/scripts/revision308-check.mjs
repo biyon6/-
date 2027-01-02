@@ -9,9 +9,9 @@ for (const token of [
   'check:revision308-selected-text-color-and-tabset-titles',
   'Expected exactly 124 Revision203-308',
   'if ($checks.Count -ne 124)',
-  'Lot.Prompt_0.3.271_x64-setup.exe',
-  'LotPrompt-v0.3.271-Revision250-311-CompleteSource.zip',
-  'v0.3.271',
+  'Lot.Prompt_0.3.272_x64-setup.exe',
+  'LotPrompt-v0.3.272-Revision250-312-CompleteSource.zip',
+  'v0.3.272',
   'EXPECTED_PATCH_SHA256',
   'EXPECTED_B64_SHA256',
   'EXPECTED_CHUNKS = 14',
@@ -29,4 +29,4 @@ assert.ok(workflow.includes('.github/scripts/revision308-check.mjs'),
   'workflow must execute its Revision308 CI contract check');
 assert.ok(workflow.includes('scripts/check-revision308-selected-text-color-and-tabset-titles.mjs'),
   'workflow must require the Revision308 targeted source check');
-console.log('Revision308 CI contract PASS: verified payload loader, exact 14-chunk contract, 124 regressions and v0.3.271 release wiring.');
+console.log('Revision308 CI contract PASS: verified payload loader, exact 14-chunk contract, 124 regressions and v0.3.272 release wiring.');

@@ -88,8 +88,16 @@ assert.deepEqual(latestTen(Array.from({length:15}, (_,i)=>i+1)), Array.from({len
     new_preview = r"promptTextColorPreviewFor\\('lora',promptTextColorPicker\\)"
     old_context = r"promptContextSelectionFor\\('lora'\\)"
     new_context = r"promptContextSelectionFor\\('lora',promptTextColorPicker,promptInputContextMenu\\)"
-    if r289.count(old_preview) < 2 or r289.count(old_context) < 2:
-        raise RuntimeError("Revision312 could not locate the inherited LoRA overlay assertions.")
+    preview_count = r289.count(old_preview)
+    context_count = r289.count(old_context)
+    if preview_count < 2 or context_count < 2:
+        preview_lines = [line.strip() for line in r289.splitlines() if "promptTextColorPreviewFor" in line]
+        context_lines = [line.strip() for line in r289.splitlines() if "promptContextSelectionFor" in line]
+        raise RuntimeError(
+            "Revision312 LoRA contract migration diagnostics: "
+            f"preview matches={preview_count}, context matches={context_count}; "
+            f"preview lines={preview_lines!r}; context lines={context_lines!r}"
+        )
     r289 = r289.replace(old_preview, new_preview).replace(old_context, new_context)
     r289_path.write_text(r289, encoding="utf-8", newline="\n")
 

@@ -1,6 +1,7 @@
 name: Build and publish LotPrompt v0.3.270 (Revision250-308)
 # Revision257 validation rerun: test now matches the multi-line CSS comment prefix.
 # Revision280: version-contract migration is integrated into the data-safe source patch.
+# Revision308 retry after correcting the patch-loader contract assertions.
 
 'on':
   push:

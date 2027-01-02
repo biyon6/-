@@ -63,7 +63,7 @@ def migrate_revision312_contract_expectations(source_root: Path) -> None:
         raise RuntimeError("Revision312 could not uniquely migrate the Revision235 retention limit.")
     r235 = r235.replace(old_constant, "assert.ok(rust.includes('RECOVERY_VERSION_HISTORY_LIMIT: usize = 10'));", 1)
     start_marker = "const latestFour ="
-    end_marker = "\\nconsole.log('Revision235 passed:"
+    end_marker = "\nconsole.log('Revision235 passed:"
     start = r235.find(start_marker)
     end = r235.find(end_marker, start)
     if start < 0 or end < 0 or r235.find(start_marker, start + 1) >= 0:

@@ -39,8 +39,8 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="revision308-") as temp_dir:
         patch_path = Path(temp_dir) / "revision308.patch"
         patch_path.write_bytes(patch_bytes)
-        subprocess.run(["git", "apply", "--check", str(patch_path)], cwd=source_root, check=True)
-        subprocess.run(["git", "apply", str(patch_path)], cwd=source_root, check=True)
+        subprocess.run(["git", "apply", "--check", "--exclude=SOURCE-PATCH-MANIFEST.txt", str(patch_path)], cwd=source_root, check=True)
+        subprocess.run(["git", "apply", "--exclude=SOURCE-PATCH-MANIFEST.txt", str(patch_path)], cwd=source_root, check=True)
 
     print(
         f"Revision308 patch applied: sha256={patch_hash}; "

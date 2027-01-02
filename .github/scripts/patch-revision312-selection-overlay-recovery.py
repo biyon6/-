@@ -48,6 +48,68 @@ def migrate_current_version_contracts(source_root: Path) -> None:
     )
 
 
+def migrate_revision312_contract_expectations(source_root: Path) -> None:
+    """Update inherited checks for behavior intentionally changed in Revision312.
+
+    Assertions are kept and retargeted to the new API/retention policy; no test
+    is skipped or removed. The focused R312 contract adds direct coverage.
+    """
+    scripts = source_root / "scripts"
+
+    r235_path = scripts / "check-revision235-slot-safe-versioned-recovery.mjs"
+    r235 = r235_path.read_text(encoding="utf-8")
+    old_constant = "assert.ok(rust.includes('RECOVERY_VERSION_HISTORY_LIMIT: usize = 4'));"
+    if r235.count(old_constant) != 1:
+        raise RuntimeError("Revision312 could not uniquely migrate the Revision235 retention limit.")
+    r235 = r235.replace(old_constant, "assert.ok(rust.includes('RECOVERY_VERSION_HISTORY_LIMIT: usize = 10'));", 1)
+    start_marker = "const latestFour ="
+    end_marker = "\\nconsole.log('Revision235 passed:"
+    start = r235.find(start_marker)
+    end = r235.find(end_marker, start)
+    if start < 0 or end < 0 or r235.find(start_marker, start + 1) >= 0:
+        raise RuntimeError("Revision312 could not uniquely migrate the Revision235 rotation fixtures.")
+    rotation_fixture = """const latestTen = (versions) => [...versions].sort((a,b)=>b-a).slice(0,10).sort((a,b)=>a-b);
+const firstTen = Array.from({length:10}, (_,i)=>i+1);
+assert.deepEqual(latestTen([1]), [1]);
+assert.deepEqual(latestTen(firstTen), firstTen);
+assert.deepEqual(latestTen([...firstTen,11]), Array.from({length:10}, (_,i)=>i+2));
+assert.deepEqual(latestTen(Array.from({length:15}, (_,i)=>i+1)), Array.from({length:10}, (_,i)=>i+6));
+"""
+    r235 = r235[:start] + rotation_fixture + r235[end:]
+    old_message = "and four exit snapshots rotate oldest-first."
+    if r235.count(old_message) != 1:
+        raise RuntimeError("Revision312 could not update the Revision235 retention diagnostic.")
+    r235 = r235.replace(old_message, "and ten retained snapshots rotate oldest-first.", 1)
+    r235_path.write_text(r235, encoding="utf-8", newline="\\n")
+
+    r289_path = scripts / "check-revision289-input-layout-selection-data-guard.mjs"
+    r289 = r289_path.read_text(encoding="utf-8")
+    old_preview = r"promptTextColorPreviewFor\\('lora'\\)"
+    new_preview = r"promptTextColorPreviewFor\\('lora',promptTextColorPicker\\)"
+    old_context = r"promptContextSelectionFor\\('lora'\\)"
+    new_context = r"promptContextSelectionFor\\('lora',promptTextColorPicker,promptInputContextMenu\\)"
+    if r289.count(old_preview) < 2 or r289.count(old_context) < 2:
+        raise RuntimeError("Revision312 could not locate the inherited LoRA overlay assertions.")
+    r289 = r289.replace(old_preview, new_preview).replace(old_context, new_context)
+    r289_path.write_text(r289, encoding="utf-8", newline="\\n")
+
+    r308_path = scripts / "check-revision308-selected-text-color-and-tabset-titles.mjs"
+    r308 = r308_path.read_text(encoding="utf-8")
+    old_positive = r"promptTextColorPreviewFor\\('positive'\\)"
+    new_positive = r"promptTextColorPreviewFor\\('positive',promptTextColorPicker\\)"
+    if r308.count(old_positive) != 1:
+        raise RuntimeError("Revision312 could not locate the inherited Positive live-preview assertion.")
+    r308 = r308.replace(old_positive, new_positive, 1)
+    r308_path.write_text(r308, encoding="utf-8", newline="\\n")
+
+    updated = r235_path.read_text(encoding="utf-8")
+    assert "RECOVERY_VERSION_HISTORY_LIMIT: usize = 10" in updated
+    assert "const latestTen =" in updated and "const latestFour =" not in updated
+    preview_check = r308_path.read_text(encoding="utf-8")
+    assert r"promptTextColorPreviewFor\\('positive',promptTextColorPicker\\)" in preview_check
+    print("Revision312 inherited regression contracts PASS: ten-version retention fixtures and updated live-preview/LoRA source contracts; tests retained.")
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("Usage: patch-revision312-selection-overlay-recovery.py <source-root>", file=sys.stderr)
@@ -76,6 +138,7 @@ def main() -> int:
             check=True,
         )
     migrate_current_version_contracts(source_root)
+    migrate_revision312_contract_expectations(source_root)
     print(f"Revision312 patch applied: sha256={patch_hash}; encoded_sha256={encoded_hash}; bytes={len(patch_bytes)}")
     return 0
 

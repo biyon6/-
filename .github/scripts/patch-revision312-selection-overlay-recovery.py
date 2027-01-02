@@ -80,7 +80,7 @@ assert.deepEqual(latestTen(Array.from({length:15}, (_,i)=>i+1)), Array.from({len
     if r235.count(old_message) != 1:
         raise RuntimeError("Revision312 could not update the Revision235 retention diagnostic.")
     r235 = r235.replace(old_message, "and ten retained snapshots rotate oldest-first.", 1)
-    r235_path.write_text(r235, encoding="utf-8", newline="\\n")
+    r235_path.write_text(r235, encoding="utf-8", newline="\n")
 
     r289_path = scripts / "check-revision289-input-layout-selection-data-guard.mjs"
     r289 = r289_path.read_text(encoding="utf-8")
@@ -91,7 +91,7 @@ assert.deepEqual(latestTen(Array.from({length:15}, (_,i)=>i+1)), Array.from({len
     if r289.count(old_preview) < 2 or r289.count(old_context) < 2:
         raise RuntimeError("Revision312 could not locate the inherited LoRA overlay assertions.")
     r289 = r289.replace(old_preview, new_preview).replace(old_context, new_context)
-    r289_path.write_text(r289, encoding="utf-8", newline="\\n")
+    r289_path.write_text(r289, encoding="utf-8", newline="\n")
 
     r308_path = scripts / "check-revision308-selected-text-color-and-tabset-titles.mjs"
     r308 = r308_path.read_text(encoding="utf-8")
@@ -100,7 +100,7 @@ assert.deepEqual(latestTen(Array.from({length:15}, (_,i)=>i+1)), Array.from({len
     if r308.count(old_positive) != 1:
         raise RuntimeError("Revision312 could not locate the inherited Positive live-preview assertion.")
     r308 = r308.replace(old_positive, new_positive, 1)
-    r308_path.write_text(r308, encoding="utf-8", newline="\\n")
+    r308_path.write_text(r308, encoding="utf-8", newline="\n")
 
     updated = r235_path.read_text(encoding="utf-8")
     assert "RECOVERY_VERSION_HISTORY_LIMIT: usize = 10" in updated

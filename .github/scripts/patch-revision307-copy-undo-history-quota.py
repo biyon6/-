@@ -41,7 +41,8 @@ function safelySerialize<TEntry extends PromptCopyHistoryEntryLike>(
   history: PromptCopyHistoryStateLike<TEntry>,
 ): string | null {
   try {
-    return JSON.stringify(history);
+    const serialized = JSON.stringify(history);
+    return typeof serialized === 'string' ? serialized : null;
   } catch {
     return null;
   }
@@ -330,6 +331,7 @@ check:revision307-copy-undo-history-quota exercises history-count trimming, seri
 ## Known limitation
 If quota prevents persistent storage, copy history survives only for the current Editor WebView session; the prompt/tab-set copy itself remains applied and saved through the existing data path.
 """
+write("docs/REVISION307_COPY_UNDO_HISTORY_QUOTA.md", doc)
 write("docs/REVISION307_COPY_UNDO_HISTORY_QUOTA.md", doc)
 changelog = read("CHANGELOG.md")
 marker = "## v0.3.269 — Revision307: コピーUndo履歴の容量超過対策"

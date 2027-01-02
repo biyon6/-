@@ -1,8 +1,8 @@
 from __future__ import annotations
 import base64, bz2, hashlib, subprocess, sys, tempfile
 from pathlib import Path
-EXPECTED_PATCH_SHA256 = "85496a860d775a2a4111e7e4183fb890af22c0d57e7ecdeab43507eeb913d138"
-EXPECTED_B64_SHA256 = "20e3c3141f5fb74c3e115a2e1006d9544958dbb78fe37fd54605422b5cc4b1f4"
+EXPECTED_PATCH_SHA256 = "6aca924252cb53a5727f3027452a32dbff1b3726e79a5afc1c5ca2a4092b151a"
+EXPECTED_B64_SHA256 = "9556ffd32b3389cd5e1acbd9c0b14d21f751b70066d149cb30ff9b19d9377b05"
 def main() -> int:
     if len(sys.argv) != 2:
         print("Usage: patch-revision310-live-text-color-picker.py <source-root>", file=sys.stderr)

@@ -509,7 +509,7 @@ jobs:
           node .github/scripts/revision302-check.mjs
           python .github/scripts/patch-revision302-mode-switch-backing.py "$LOT_PROMPT_SOURCE"
 
-      - name: Apply Revision303 Copy Undo history quota handling
+      - name: Apply Revision303 Library palette alignment and storage dead-code cleanup
         shell: bash
         run: |
           python -m py_compile .github/scripts/patch-revision303-library-palette.py
